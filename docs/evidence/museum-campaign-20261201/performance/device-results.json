@@ -1,0 +1,295 @@
+{
+  "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)",
+    "dpr": 1,
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+  },
+  "exteriorIdleAtSpawn": {
+    "frames": {
+      "frames": 591,
+      "fps": 59.2,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 33.3,
+      "max": 33.4,
+      "over33ms": 0,
+      "over50ms": 0
+    },
+    "memory": {
+      "jsHeapUsedMB": 31.1,
+      "jsHeapTotalMB": 60,
+      "domNodes": 760,
+      "geometries": 880,
+      "textures": 29,
+      "programs": 60,
+      "calls": 1264,
+      "triangles": 222475
+    },
+    "quality": null
+  },
+  "exteriorWalkingPath1": {
+    "frames": {
+      "frames": 590,
+      "fps": 59,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 33.3,
+      "max": 50,
+      "over33ms": 3,
+      "over50ms": 0
+    },
+    "memory": {
+      "jsHeapUsedMB": 68.4,
+      "jsHeapTotalMB": 106.4,
+      "domNodes": 869,
+      "geometries": 2013,
+      "textures": 136,
+      "programs": 80,
+      "calls": 498,
+      "triangles": 172285
+    }
+  },
+  "interiorAfterEntry": {
+    "prepareInteriorMs": 0,
+    "commitSyncMs": 0,
+    "activeWorld": "interior",
+    "first5s": {
+      "frames": 286,
+      "fps": 57.2,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 50,
+      "max": 50.1,
+      "over33ms": 7,
+      "over50ms": 1
+    },
+    "memory": {
+      "jsHeapUsedMB": 48.4,
+      "jsHeapTotalMB": 113.7,
+      "domNodes": 857,
+      "geometries": 2179,
+      "textures": 192,
+      "programs": 84,
+      "calls": 778,
+      "triangles": 106052
+    }
+  },
+  "interiorSteady": {
+    "frames": {
+      "frames": 600,
+      "fps": 60,
+      "p50": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "over33ms": 0,
+      "over50ms": 0
+    },
+    "memory": {
+      "jsHeapUsedMB": 61.5,
+      "jsHeapTotalMB": 113.7,
+      "domNodes": 857,
+      "geometries": 2179,
+      "textures": 192,
+      "programs": 84,
+      "calls": 778,
+      "triangles": 106052
+    }
+  },
+  "exteriorAfterReturn": {
+    "activeWorld": "exterior",
+    "first5s": {
+      "frames": 299,
+      "fps": 60,
+      "p50": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "over33ms": 0,
+      "over50ms": 0
+    },
+    "memory": {
+      "jsHeapUsedMB": 56.6,
+      "jsHeapTotalMB": 115.2,
+      "domNodes": 862,
+      "geometries": 2179,
+      "textures": 190,
+      "programs": 84,
+      "calls": 536,
+      "triangles": 191315
+    }
+  },
+  "fiveRoundTrips": [
+    {
+      "jsHeapUsedMB": 45.3,
+      "jsHeapTotalMB": 115.2,
+      "domNodes": 859,
+      "geometries": 2179,
+      "textures": 190,
+      "programs": 84,
+      "calls": 536,
+      "triangles": 191315
+    },
+    {
+      "jsHeapUsedMB": 64.3,
+      "jsHeapTotalMB": 115.2,
+      "domNodes": 873,
+      "geometries": 2179,
+      "textures": 190,
+      "programs": 84,
+      "calls": 536,
+      "triangles": 191315
+    },
+    {
+      "jsHeapUsedMB": 56.5,
+      "jsHeapTotalMB": 115.2,
+      "domNodes": 887,
+      "geometries": 2179,
+      "textures": 190,
+      "programs": 84,
+      "calls": 537,
+      "triangles": 191317
+    },
+    {
+      "jsHeapUsedMB": 60.4,
+      "jsHeapTotalMB": 112.7,
+      "domNodes": 866,
+      "geometries": 2179,
+      "textures": 190,
+      "programs": 84,
+      "calls": 536,
+      "triangles": 191315
+    },
+    {
+      "jsHeapUsedMB": 53.9,
+      "jsHeapTotalMB": 112.7,
+      "domNodes": 880,
+      "geometries": 2179,
+      "textures": 190,
+      "programs": 84,
+      "calls": 538,
+      "triangles": 191351
+    }
+  ],
+  "coldStartsProduction": [
+    {
+      "run": 1,
+      "appRenderingFramesMs": 1483,
+      "domContentLoadedMs": 141,
+      "loadEventMs": 148,
+      "firstContentfulPaintMs": 108,
+      "transferKB": 747,
+      "errors": 0
+    },
+    {
+      "run": 2,
+      "appRenderingFramesMs": 1413,
+      "domContentLoadedMs": 119,
+      "loadEventMs": 123,
+      "firstContentfulPaintMs": 60,
+      "transferKB": 747,
+      "errors": 0
+    },
+    {
+      "run": 3,
+      "appRenderingFramesMs": 1537,
+      "domContentLoadedMs": 208,
+      "loadEventMs": 221,
+      "firstContentfulPaintMs": 52,
+      "transferKB": 747,
+      "errors": 0
+    }
+  ],
+  "workshop2000": {
+    "mode": "vite dev server (unminified, local Workshop only)",
+    "baseline": {
+      "frames": {
+        "frames": 414,
+        "fps": 51.8,
+        "p50": 16.7,
+        "p95": 33.3,
+        "p99": 33.4,
+        "max": 33.4,
+        "over33ms": 3,
+        "over50ms": 0
+      },
+      "memory": {
+        "jsHeapUsedMB": 58.1,
+        "jsHeapTotalMB": 114.8,
+        "domNodes": 3384,
+        "geometries": 2035,
+        "textures": 135,
+        "programs": 81,
+        "calls": 1265,
+        "triangles": 222487
+      }
+    },
+    "load": {
+      "saved": 2000,
+      "records": 2000,
+      "liveAfterLoad": 0,
+      "replaceMs": 24
+    },
+    "after": {
+      "frames": {
+        "frames": 599,
+        "fps": 60,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over33ms": 0,
+        "over50ms": 0
+      },
+      "memory": {
+        "jsHeapUsedMB": 84.3,
+        "jsHeapTotalMB": 137.8,
+        "domNodes": 3453,
+        "geometries": 2369,
+        "textures": 136,
+        "programs": 83,
+        "calls": 694,
+        "triangles": 185271
+      },
+      "live": 384
+    },
+    "residencySweep": {
+      "frames": {
+        "frames": 719,
+        "fps": 60,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "over33ms": 0,
+        "over50ms": 0
+      },
+      "memory": {
+        "jsHeapUsedMB": 118.1,
+        "jsHeapTotalMB": 180.1,
+        "domNodes": 3637,
+        "geometries": 2587,
+        "textures": 136,
+        "programs": 83,
+        "calls": 458,
+        "triangles": 165139
+      },
+      "live": 384
+    },
+    "afterClearing": {
+      "objects": 0,
+      "memory": {
+        "jsHeapUsedMB": 118.1,
+        "jsHeapTotalMB": 180.1,
+        "domNodes": 3637,
+        "geometries": 2151,
+        "textures": 136,
+        "programs": 83,
+        "calls": 332,
+        "triangles": 159123
+      }
+    },
+    "pageErrors": []
+  }
+}

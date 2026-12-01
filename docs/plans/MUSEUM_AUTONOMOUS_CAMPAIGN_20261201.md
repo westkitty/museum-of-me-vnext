@@ -7,7 +7,7 @@
 | Starting `main` | `5614e365d680dd3d7c758c3dfbfc7b158824c7d3` |
 | Campaign branch | `campaign/museum-integration-20261201` in `/Users/andrew/museum of me/worktrees/wt-campaign-20261201` |
 | Current cycle | 1 — ordinary production bootstrap and selective world distribution |
-| Latest pushed campaign SHA | none yet |
+| Latest pushed campaign SHA at this checkpoint | `13a9691df114c01bf2d2593fc9c4c6323d52bc43` (PR #88; resolve branch for later commits) |
 | Latest merged campaign SHA | none yet |
 | Last verified published SHA | `3b59e96abdc90affae19d83bfbe8030e10f3942f` at campaign start; new deployment pending verification |
 | `pages-preview` | advanced from `de5daf3` to `5614e36` by fast-forward; workflow `46702202063` running at this checkpoint |
@@ -39,7 +39,7 @@ The source had eleven real factories and a protected promotion list, but ordinar
 
 ## Performance and preservation
 
-The V7 governing series failed 8/12, 10/12 and 9/12, including exterior p99 and second-entry misses. It has not been superseded by a matched campaign measurement. On this host at campaign start, one-minute load was 18.94 and `fileproviderd` exceeded 100% CPU, so a new governed device trial was not admissible. No threshold or route was changed. The original W01 worktree's four untracked files, all existing world worktrees, and the unrelated experimental exhibit PR #57 were left untouched.
+The V7 governing series failed 8/12, 10/12 and 9/12, including exterior p99 and second-entry misses. It has not been superseded by a matched campaign measurement. On this host at campaign start, one-minute load was 18.94 and `fileproviderd` exceeded 100% CPU. A later empty-prefix headless M1 diagnostic started within protocol limits but had incomplete host sampling; it **failed 2/12** budgets, exterior idle and walk p99 both 33.3 ms against ≤20 ms. [Raw results and limits](../evidence/museum-campaign-20261201/performance/REPORT.md). This is not a passing or admissible V7 acceptance series. No threshold or route was changed. The original W01 worktree's four untracked files, all existing world worktrees, and the unrelated experimental exhibit PR #57 were left untouched.
 
 ## Next actions
 
