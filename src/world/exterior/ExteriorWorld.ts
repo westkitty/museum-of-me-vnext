@@ -8,6 +8,7 @@ import { ExteriorIdentity } from '../ExteriorIdentity';
 import { ExteriorMuseumShell } from './ExteriorMuseumShell';
 import { IslandLandscape } from './IslandLandscape';
 import { ExteriorWildlife } from './ExteriorWildlife';
+import { NightSkyLife } from './NightSkyLife';
 import { ExteriorSignatureFeatures } from './ExteriorSignatureFeatures';
 import { ExteriorWaymarkers } from './ExteriorWaymarkers';
 import { TicketKiosk } from './TicketKiosk';
@@ -58,6 +59,8 @@ export class ExteriorWorld {
   readonly museumShell: ExteriorMuseumShell;
   readonly islandLandscape: IslandLandscape;
   readonly wildlife: ExteriorWildlife;
+  /** Fireflies and occasional shooting stars (night-only island life). */
+  readonly nightSkyLife: NightSkyLife;
   readonly signatureFeatures: ExteriorSignatureFeatures;
   readonly waymarkers: ExteriorWaymarkers;
   /** Admissions kiosk; App builds it and registers its interaction. */
@@ -120,6 +123,9 @@ export class ExteriorWorld {
 
     this.wildlife = new ExteriorWildlife(this.scope, qualityTier);
     this.root.add(this.wildlife.root);
+
+    this.nightSkyLife = new NightSkyLife(this.scope, qualityTier);
+    this.root.add(this.nightSkyLife.root);
 
     this.signatureFeatures = new ExteriorSignatureFeatures(this.scope, this.collision, qualityTier);
     this.root.add(this.signatureFeatures.root);
@@ -436,6 +442,7 @@ export class ExteriorWorld {
   setWaterQuality(tier: QualityTier): void {
     this.arrivalGarden.setWaterQuality(tier);
     this.wildlife.setQuality(tier);
+    this.nightSkyLife.setQuality(tier);
     this.islandVisitors.setQuality(tier);
   }
 
@@ -450,6 +457,7 @@ export class ExteriorWorld {
   variableUpdate(dt: number, eye: readonly [number, number, number], _zone: ZoneId, reducedMotion = false): void {
     if (!reducedMotion) landscapeClock.value = (landscapeClock.value + Math.min(dt, 0.1)) % 4096;
     this.wildlife.update(dt, eye, reducedMotion);
+    this.nightSkyLife.update(dt, eye, reducedMotion);
     this.signatureFeatures.update(dt, reducedMotion);
     this.rillDroplet.update(dt, reducedMotion);
     this.ticketKiosk.update(dt);
