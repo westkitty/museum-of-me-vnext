@@ -240,8 +240,27 @@ export async function aimAt(page: Page, target: readonly [number, number, number
     return `camera (${cam.x.toFixed(2)}, ${cam.y.toFixed(2)}, ${cam.z.toFixed(2)}); world ${String(window.__museum!.activeWorld)}; `
       + `frozen ${app.player.isFrozen}; uiCaptured ${app.input.uiCaptured}; focus ${app.interaction.currentFocus?.exhibitId ?? 'none'}`;
   });
+  const targetState = await page.evaluate((id) => {
+    const manager = window.__museum!.interaction as unknown as {
+      controls: Map<{ position: { clone(): unknown }; updateWorldMatrix(a: boolean, b: boolean): void; getWorldPosition(v: unknown): { x: number; y: number; z: number }; visible: boolean; scale: { x: number; y: number; z: number }; layers: { mask: number }; geometry?: { attributes?: { position?: { count: number } }; drawRange?: { start: number; count: number } }; material?: { side: number } }, { exhibitId: string }>;
+      raycaster: { near: number; far: number; layers: { mask: number }; ray: { origin: { x: number; y: number; z: number }; direction: { x: number; y: number; z: number } }; intersectObject(o: unknown, recursive: boolean): { distance: number }[] };
+    };
+    const entry = [...manager.controls].find(([, control]) => control.exhibitId === id);
+    if (!entry) return { registered: false, count: manager.controls.size };
+    const object = entry[0];
+    object.updateWorldMatrix(true, false);
+    const position = object.getWorldPosition(object.position.clone());
+    return {
+      registered: true, visible: object.visible, position, scale: object.scale,
+      vertexCount: object.geometry?.attributes?.position?.count,
+      drawRange: object.geometry?.drawRange, materialSide: object.material?.side,
+      objectLayer: object.layers.mask, rayLayer: manager.raycaster.layers.mask,
+      near: manager.raycaster.near, far: manager.raycaster.far, ray: manager.raycaster.ray,
+      hitDistances: manager.raycaster.intersectObject(object, true).map((hit) => hit.distance),
+    };
+  }, expectedId);
   expect(await focusedId(page), `aim at ${expectedId} from (${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)}) `
-    + `yaw ${p.yaw.toFixed(3)} pitch ${p.pitch.toFixed(3)}; ${why}`).toBe(expectedId);
+    + `yaw ${p.yaw.toFixed(3)} pitch ${p.pitch.toFixed(3)}; ${why}; target ${JSON.stringify(targetState)}`).toBe(expectedId);
 }
 
 export async function interact(page: Page): Promise<void> {

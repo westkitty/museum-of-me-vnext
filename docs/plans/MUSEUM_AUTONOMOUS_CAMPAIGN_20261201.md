@@ -8,9 +8,10 @@
 | Campaign branch | `campaign/museum-integration-20261201` in `/Users/andrew/museum of me/worktrees/wt-campaign-20261201` |
 | Current cycle | 2 — pocket-host cancellation and instance-buffer ownership |
 | Latest pushed campaign SHA at this checkpoint | `859be24985ba2198c0be402ca4c5e490db189a4b` (PR #88) |
+| Latest pushed host-correction SHA | `814b5a75146e840df068229bf29c1555a262b135` (draft PR #89; not merged) |
 | Latest merged campaign SHA | `45620aea1457c8e14caf2e79a34a82e9b9b45c8d` (PR #88 squash); exact-head main CI `46712199315` PASS |
-| Last verified published SHA | `5614e365d680dd3d7c758c3dfbfc7b158824c7d3`; deployment `46702202063` and hosted Chrome smoke PASS |
-| `pages-preview` | fast-forwarded to `45620aea`; workflow `46760681719` in progress at this checkpoint |
+| Last verified published SHA | `45620aea1457c8e14caf2e79a34a82e9b9b45c8d`; deployment `46760681719`, hosted verifier and installed-Chrome smoke PASS |
+| `pages-preview` | `45620aea`, equal to main; independent remote ref and public build-info readbacks agree |
 | Active production worlds | none; `activeWorlds.json` is `[]` |
 
 ## Cycle 1: production bootstrap
@@ -40,6 +41,8 @@ The source had eleven real factories and a protected promotion list, but ordinar
 ## Cycle 2: pocket host lifecycle correction
 
 The preserved 2026-11-28 reconstruction supplied a bounded candidate for unowned instance buffers and entry cancellation during interior preparation. New focused regressions failed on the uncorrected baseline before the host change. After correction, focused unit tests passed 17/17; the installed-Chrome cancellation suite passed 2/2; the combined-head gate passed 154 files / 1,473 tests, 12.58 MB / 20 MB and release-dist verification; and the six-world long session passed. A full world suite **failed 3/89**, all at the intermittent W09 time-dial focus point. A single isolated W09 rerun passed, which does not close the failure. Standalone build and static checks passed. Two local software-WebGL cold boots exceeded 90 seconds, but installed-Chrome/ANGLE Metal offline round trips and runtime-source QA passed (14/14 installations, 17/17 visitors, zero remote requests). The software failure remains recorded. This batch is committed locally as `3a674da` and merged with current main in isolated branch `campaign/pocket-host-20261201`; it is **not merged to main or published** at this checkpoint. See [host correction](POCKET_HOST_CORRECTION_20261201.md).
+
+Five repeated W09 keyboard routes on installed Chrome/ANGLE Metal failed 2/5 at the same dial, while three passed. On both failures the dial remained registered and visible at `(0, 1.65, 19)`, the camera was near `(0, 1.64, 20)`, and the interaction ray returned no hit. A second five-route run with expanded mesh/ray diagnostics passed 5/5, so it produced no new failure state and did not clear the first result. The bounded investigation stopped without a W09 product change. This is a reproduced failure, not a passing world gate.
 
 ## Performance and preservation
 

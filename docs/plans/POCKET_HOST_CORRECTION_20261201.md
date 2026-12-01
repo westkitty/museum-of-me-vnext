@@ -28,6 +28,8 @@ The new focused regressions failed before source changes:
 
 The long-session renderer geometry counter rose during its first pass and then held at 994 on the second pass; that counter alone does not prove instance-buffer disposal. Direct disposal spies are the ownership evidence. Browser-emulated behavior is not physical-device or owner acceptance. No new performance improvement is claimed.
 
+A separate installed-Chrome/ANGLE Metal W09 diagnostic repeated the keyboard route five times: **3 passed, 2 failed** at the first time dial. On both failures, the dial was registered and visible at `(0, 1.65, 19)`, with camera near `(0, 1.64, 20)` and a ray aimed toward it, but a direct raycast against the dial returned no hit. A second five-route run with expanded mesh/ray diagnostics passed 5/5 and did not reproduce the state; it does not clear the first failures. The bounded investigation stopped without a W09 product change. The helper now records read-only target and ray diagnostics if aim fails again.
+
 The standalone verifiers retain software WebGL by default. On this Apple Silicon host, `MUSEUM_BROWSER_EXECUTABLE='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' MUSEUM_STANDALONE_GL=metal npm run verify:standalone` selects the installed Metal backend for both browser checks; it does not change CI's default or the 90 s/60 s timeouts.
 
 ## Integration and remaining gates
