@@ -17,6 +17,8 @@ function isDisposable(v: unknown): v is Disposable {
  * INV-008: every exhibit's scope drains to zero on unmount.
  */
 export class ResourceScope {
+  /** InstancedMesh buffers belong to the scope that first claims the mesh. */
+  private static readonly instancedOwners = new WeakMap<object, ResourceScope>();
   readonly name: string;
   private readonly tracked = new Set<Disposable>();
   private disposed = false;
@@ -30,7 +32,13 @@ export class ResourceScope {
     if (this.disposed) {
       throw new Error(`ResourceScope "${this.name}": track() after dispose()`);
     }
-    if (isDisposable(resource)) this.tracked.add(resource);
+    if (isDisposable(resource)) {
+      this.tracked.add(resource);
+      if ((resource as { isInstancedMesh?: boolean }).isInstancedMesh
+        && !ResourceScope.instancedOwners.has(resource)) {
+        ResourceScope.instancedOwners.set(resource, this);
+      }
+    }
     return resource;
   }
 
@@ -50,7 +58,28 @@ export class ResourceScope {
    * GPU/canvas memory itself was freed correctly.
    */
   untrack(resource: unknown): void {
-    if (isDisposable(resource)) this.tracked.delete(resource);
+    if (isDisposable(resource)) {
+      this.tracked.delete(resource);
+      if (ResourceScope.instancedOwners.get(resource) === this) {
+        ResourceScope.instancedOwners.delete(resource);
+      }
+    }
+  }
+
+  /** Claim only mesh-owned instance buffers beneath a world root. Geometry,
+   * materials and textures retain their explicit scope or asset-lease owners. */
+  trackWorldOwnedBuffers(root: THREE.Object3D): void {
+    root.traverse((node) => {
+      const mesh = node as THREE.InstancedMesh;
+      if (!mesh.isInstancedMesh || ResourceScope.instancedOwners.has(mesh)) return;
+      if (this.disposed) {
+        // A cancelled factory may finish after its scope was closed.
+        ResourceScope.instancedOwners.set(mesh, this);
+        mesh.dispose();
+      } else {
+        this.track(mesh);
+      }
+    });
   }
 
   /**
@@ -99,6 +128,8 @@ export class ResourceScope {
         r.dispose();
       } catch (err) {
         console.error(`ResourceScope "${this.name}": dispose failed`, err);
+      } finally {
+        if (ResourceScope.instancedOwners.get(r) === this) ResourceScope.instancedOwners.delete(r);
       }
     }
     this.tracked.clear();
@@ -115,6 +146,8 @@ export class ResourceScope {
         r.dispose();
       } catch (err) {
         console.error(`ResourceScope "${this.name}": dispose failed`, err);
+      } finally {
+        if (ResourceScope.instancedOwners.get(r) === this) ResourceScope.instancedOwners.delete(r);
       }
     }
     this.tracked.clear();

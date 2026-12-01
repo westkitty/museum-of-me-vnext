@@ -375,6 +375,7 @@ function safeDisposeInstance(instance: PocketWorldInstance | undefined): void {
 
 function cleanupFailedLoad(ctx: PocketWorldContext): void {
   try {
+    ctx.scope.trackWorldOwnedBuffers(ctx.root);
     ctx.root.removeFromParent();
     ctx.root.clear();
   } catch {

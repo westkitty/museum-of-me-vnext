@@ -138,6 +138,7 @@ export class PocketWorldHost {
   private pendingLoad: PendingPocketLoad | null = null;
   private promptState: { readonly cancel: () => void } | null = null;
   private waitingForInteriorPreparation = false;
+  private queuedEntryGeneration = 0;
   private disposed = false;
 
   constructor(private readonly host: PocketHostAdapter) {}
@@ -244,6 +245,7 @@ export class PocketWorldHost {
     // A focused pocket-world press during that phase must remain a single
     // request; the director cannot open a pocket prompt until preparation ends.
     if (this.host.worldDirector.phase === 'PREPARING_INTERIOR') {
+      const generation = this.queuedEntryGeneration;
       this.waitingForInteriorPreparation = true;
       this.host.announce('Opening the passage as the galleries finish preparing.', 5);
       try {
@@ -251,6 +253,7 @@ export class PocketWorldHost {
       } finally {
         this.waitingForInteriorPreparation = false;
       }
+      if (generation !== this.queuedEntryGeneration) return false;
       if (this.disposed || this.host.isContextLost() || this.host.canEnter?.() === false) return false;
       if (this.activeSession || this.pendingLoad || this.promptState) return false;
     }
@@ -578,6 +581,10 @@ export class PocketWorldHost {
   /** Abort an in-flight entry load or entry prompt without disturbing the host world. */
   abortPendingEntry(): boolean {
     let aborted = false;
+    if (this.waitingForInteriorPreparation) {
+      this.queuedEntryGeneration++;
+      aborted = true;
+    }
     if (this.promptState) {
       const transition = this.host.getTransitionController?.() ?? null;
       const { cancel } = this.promptState;
@@ -616,6 +623,7 @@ export class PocketWorldHost {
       session.abortController.abort();
       safeDisposeInstance(session.instance);
       this.releaseInteractionUnbinds(session.interactionUnbinds);
+      session.scope.trackWorldOwnedBuffers(session.root);
       session.root.removeFromParent();
       session.root.clear();
       session.scope.dispose();
@@ -748,6 +756,7 @@ export class PocketWorldHost {
   private cleanupPendingLoad(pending: PendingPocketLoad): void {
     pending.abortController.abort();
     this.releaseInteractionUnbinds(pending.interactionUnbinds);
+    pending.scope.trackWorldOwnedBuffers(pending.root);
     pending.root.removeFromParent();
     pending.root.clear();
     pending.scope.dispose();

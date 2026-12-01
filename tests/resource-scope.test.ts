@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { ResourceScope } from '../src/assets/ResourceScope';
+import * as THREE from 'three';
 
 function disposable() {
   return { dispose: vi.fn() };
@@ -86,5 +87,38 @@ describe('ResourceScope', () => {
     expect(scope.isDisposed).toBe(false);
     scope.track(disposable());
     expect(scope.size).toBe(1);
+  });
+
+  it('leaves an instanced mesh with its existing asset lease owner', () => {
+    const lease = new ResourceScope('asset-lease');
+    const world = new ResourceScope('pocket');
+    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial(), 1);
+    const dispose = vi.spyOn(mesh, 'dispose');
+    const root = new THREE.Group();
+    root.add(mesh);
+    lease.track(mesh);
+    world.trackWorldOwnedBuffers(root);
+    expect(world.size).toBe(0);
+    world.dispose();
+    expect(dispose).not.toHaveBeenCalled();
+    lease.dispose();
+    expect(dispose).toHaveBeenCalledOnce();
+    mesh.geometry.dispose();
+    (mesh.material as THREE.Material).dispose();
+  });
+
+  it('releases mesh ownership when a scope releases its resources', () => {
+    const first = new ResourceScope('first');
+    const second = new ResourceScope('second');
+    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial(), 1);
+    const root = new THREE.Group();
+    root.add(mesh);
+    first.track(mesh);
+    first.releaseAll();
+    second.trackWorldOwnedBuffers(root);
+    expect(second.size).toBe(1);
+    second.dispose();
+    mesh.geometry.dispose();
+    (mesh.material as THREE.Material).dispose();
   });
 });

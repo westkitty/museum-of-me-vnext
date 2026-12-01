@@ -53,3 +53,37 @@ test('Esc during "Opening…" cancels the entry: focus waits on Back and the wor
   }
   expect(errors).toEqual([]);
 });
+
+test('pagehide cancels an entry queued during interior preparation before it can show a prompt', async ({ page }) => {
+  const errors = await bootPreview(page, 'w03');
+  const result = await page.evaluate(async () => {
+    const app = window.__museum!;
+    const director = app.worldDirector as unknown as {
+      currentPhase: string;
+      prepareInterior: () => Promise<void>;
+    };
+    const originalPrepare = director.prepareInterior;
+    const originalPhase = director.currentPhase;
+    let release!: () => void;
+    director.currentPhase = 'PREPARING_INTERIOR';
+    director.prepareInterior = () => new Promise<void>((resolve) => { release = resolve; });
+    try {
+      const queued = app.pocketHost.requestEntry('W03');
+      window.dispatchEvent(new Event('pagehide'));
+      release();
+      const entered = await queued;
+      window.dispatchEvent(new Event('pageshow'));
+      return {
+        entered,
+        activeWorld: app.activeWorld,
+        pocketRoots: app.scene.children.filter((c) => c.name.startsWith('pocket-world:')).length,
+      };
+    } finally {
+      director.prepareInterior = originalPrepare;
+      director.currentPhase = originalPhase;
+    }
+  });
+  expect(result).toEqual({ entered: false, activeWorld: 'exterior', pocketRoots: 0 });
+  await expect(page.getByRole('dialog', { name: APPROACHES.W03.title })).toBeHidden();
+  expect(errors).toEqual([]);
+});
