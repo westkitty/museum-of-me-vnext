@@ -1,5 +1,6 @@
 import type { PocketWorldRegistry } from './PocketWorldRegistry';
 import type { PocketWorldFactory, PocketWorldId } from './types';
+import activeWorlds from './activeWorlds.json' with { type: 'json' };
 
 /**
  * Production activation of the pocket worlds, prepared ahead of acceptance.
@@ -10,10 +11,8 @@ import type { PocketWorldFactory, PocketWorldId } from './types';
  * its title, slot, bonus flag, camera mode, return anchor and stamp gate;
  * activation only supplies `readiness: 'verified'` and the loader.
  *
- * Nothing is active: `PRODUCTION_ACTIVE_WORLDS` is empty and `main.ts` imports
- * this module only for a local rehearsal build (`VITE_POCKET_REHEARSAL=1`),
- * which ordinary builds leave unset, so the published distribution contains no
- * world chunk. Promoting a world is one reviewed edit to that list, in order.
+ * `activeWorlds.json` is the reviewed production prefix. The normal build
+ * replaces its bootstrap with an empty stand-in while that list is empty.
  */
 
 /** The protected promotion order. Worlds go live only as a prefix of it. */
@@ -25,7 +24,7 @@ export const POCKET_PROMOTION_ORDER: readonly PocketWorldId[] = Object.freeze([
  * Worlds live in production. Empty until each world's owner acceptance,
  * device acceptance and release gates pass (docs/plans/WORLD_OWNER_REVIEW_20261126.md).
  */
-export const PRODUCTION_ACTIVE_WORLDS: readonly PocketWorldId[] = Object.freeze([]);
+export const PRODUCTION_ACTIVE_WORLDS: readonly PocketWorldId[] = Object.freeze(activeWorlds as PocketWorldId[]);
 
 type FactoryModule = () => Promise<PocketWorldFactory>;
 
