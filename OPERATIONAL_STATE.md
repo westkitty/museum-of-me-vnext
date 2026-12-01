@@ -6,8 +6,8 @@
   "project_name": "Museum of Me — The Reliquary of Iterative Becoming vNext",
   "project_root": "/Users/andrew/museum of me/museum-of-me-vnext",
   "schema_version": 1,
-  "state_revision": 139,
-  "last_updated": "2026-11-27",
+  "state_revision": 140,
+  "last_updated": "2026-12-01",
   "linked_parent_state": "Museum_of_Me_vNext_Workspace/.../03_build_plan/OPERATIONAL_STATE_build_plan.md"
 }
 -->
@@ -1479,3 +1479,9 @@ V7 local continuation (2026-11-27, state revision 139):
 - **Performance.** FAILED, attribution unresolved. The final candidate ran three admissible-start trials on a frozen tree: 8/12, 10/12 and 9/12. The misses were p99s at 33 ms (two 60 Hz frames) and second-entry worst frames of 83 and 233 ms. Peak host load during those trials was 15–35, against 5 during baseline-1, which passed 12/12 on effectively the same measured code. A matched A/B on a quiet machine is the owner's call. See [TRIALS](docs/evidence/world-production-20261126/v7/performance/TRIALS.md).
 - **Not done.** Physical-device touch NOT ATTEMPTED; owner procedure in `docs/plans/WORLD_DEVICE_ACCEPTANCE_V7_20261127.md`.
 - **State.** Committed and pushed to `origin/feat/world-production-20261126` (PR #83) at the owner's request on 2026-11-27. There was no merge or deploy, and the 61 protected evidence images and the local V6 handoff stay uncommitted. Status **NOT COMPLETE FOR PRODUCTION**.
+### 2026-12-01 — autonomous campaign: ordinary pocket production path (r140, in progress)
+
+- `main` at campaign start: `5614e365`; exact-head main CI `46623537615` passed gate, browser, Workshop and standalone. The public site still served `3b59e96` when inspected. `pages-preview` was fast-forwarded to main; deployment workflow `46702202063` is pending independent hosted readback.
+- Campaign branch `campaign/museum-integration-20261201` is isolated from the dirty W01 primary checkout. The empty accepted prefix remains dormant. A normal-build bootstrap and selective factory graph have passed the source gate and a staged W01 build/boot check. Production-style rehearsal passed 5/5; standalone static/offline/runtime checks passed. Production activation is **NOT COMPLETE**. See [campaign ledger](docs/plans/MUSEUM_AUTONOMOUS_CAMPAIGN_20261201.md).
+- V7 governing performance failure, physical touch, owner visual/audio acceptance and approved W10 Dexter identity remain open. No new matched performance result or human acceptance is claimed.
+- A later headless M1 empty-prefix diagnostic failed 2/12 hard budgets (exterior idle and walk p99: 33.3 ms versus ≤20 ms). Host sampling was too sparse for V7 admissibility. Raw values and limitations: [performance report](docs/evidence/museum-campaign-20261201/performance/REPORT.md).

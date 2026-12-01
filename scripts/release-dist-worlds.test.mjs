@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-// Regression: an ordinary release build must never carry a pocket-world chunk,
+// Regression: an empty production prefix must never carry a pocket-world chunk,
 // a W01 stem (even an orphan nobody imports) or rehearsal activation code.
 const verifier = fileURLToPath(new URL('./verify-release-dist.mjs', import.meta.url));
 const headers = [
@@ -35,13 +35,13 @@ function verify(dir) {
 test('a clean ordinary build passes', () => {
   const { code, out } = verify(fixture());
   assert.equal(code, 0, out);
-  assert.match(out, /no pocket-world chunk, W01 stem or rehearsal activation code/);
+  assert.match(out, /0 production pocket worlds; no inactive world chunk or rehearsal activation code/);
 });
 
 test('an orphan W01 stem fails the release check', () => {
   const { code, out } = verify(fixture({ 'assets/w01-bass-BaA6VaRV.m4a': 'x' }));
   assert.equal(code, 1);
-  assert.match(out, /pocket-world files leaked into the ordinary build: assets\/w01-bass-BaA6VaRV\.m4a/);
+  assert.match(out, /pocket-world files leaked into the dormant build: assets\/w01-bass-BaA6VaRV\.m4a/);
 });
 
 test('a pocket-world chunk or the production activation module fails the release check', () => {

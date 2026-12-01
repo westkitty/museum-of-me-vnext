@@ -316,3 +316,14 @@ The older development rows above record their own dates. Current implementation 
 | Gate · world · rehearsal · isolation | PASS (153 / 1,462) · 83/87 on the first full run. All four failures were diagnosed and pass on rerun: two were the touch test walker on moving supports (W03 gear, W08 pad; fixed), one an unexplained intermittent W09 time-dial aim miss, and one a product defect (Esc during "Opening…" was ignored; fixed, with a new regression test) · 5/5 with Metal; a first run without Metal was invalid (0/5). The failed-load test was re-run on the final tree, 1/1 · PASS | [V7 report](evidence/world-production-20261126/v7/REPORT.md) |
 | Standard · Workshop · standalone | Standard 67/67 executed before an owner-directed stop; Workshop and standalone not re-run (V7 changes neither; V6 PASS) | — |
 | Owner decisions | PENDING OWNER | [V7 owner request](plans/WORLD_OWNER_REVIEW_20261126.md#v7-owner-request-2026-11-27) |
+### Autonomous campaign · 2026-12-01 (in progress)
+
+| Area | State | Evidence / next gate |
+|---|---|---|
+| Ordinary pocket-world production bootstrap | SOURCE AND STAGED BUILD VERIFIED; 0 ACTIVE | [Campaign ledger](plans/MUSEUM_AUTONOMOUS_CAMPAIGN_20261201.md). Normal build with temporary W01 prefix registered W01, left W02 dormant, downloaded no world asset on boot, and emitted only W01 world assets. Retained prefix is empty. |
+| Current source gate | PASS | 154 files / 1,467 tests; 12.58 MB / 20 MB; release-dist PASS on the empty-prefix branch. |
+| Production-style rehearsal | PASS 5/5, BROWSER EMULATION | Offline package, lazy entry, prefix ordering, earned progression, failure, interruption and retry in installed Chrome/ANGLE Metal. Physical device remains unverified. |
+| Standalone offline | PASS | Static package; two browser round trips; 14/14 installations, 17/17 visitors, zero remote requests. |
+| Headless M1 performance diagnostic | FAIL 2/12; NOT ACCEPTANCE | Exterior idle and walk p99 each 33.3 ms vs ≤20 ms. Host samples were below protocol frequency; no matched baseline/candidate claim. [Report](evidence/museum-campaign-20261201/performance/REPORT.md). |
+| Per-world activation | BLOCKED, 11/11 | Physical-device, owner visual/audio and governing performance gates open; W10 model and W09 time-rule decisions additionally open. |
+| Pages baseline release | PENDING HOSTED PROOF | `pages-preview` advanced to main `5614e36`; deployment run `46702202063` must complete and hosted verifier must match before publication is claimed. |
