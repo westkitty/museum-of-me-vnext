@@ -22,6 +22,10 @@ export const WATER_EASE_SECONDS = 0.45;
 /** Thickness a flying visitor treats beneath any floor or ramp surface. */
 export const FLIGHT_SLAB_DEPTH = 0.6;
 export const JUMP_SPEED = 7.2;
+/** Second, smaller jump available once per airborne period. Set, never added,
+ * so it cannot stack into a super-jump. */
+export const DOUBLE_JUMP_SPEED = 6.0;
+export const MAX_AIR_JUMPS = 1;
 const ACCEL = 34;
 const FRICTION = 14;
 const GRAVITY = 22;
@@ -80,6 +84,8 @@ export class PlayerController {
   private readonly prevPitch = { v: 0 };
   /** A jump press is consumed by the next fixed step. */
   private jumpQueued = false;
+  /** Air jumps spent since the visitor last stood on support. */
+  private airJumpsUsed = 0;
   /** Cleared on entering flight, set once the visitor has actually cleared
    * the floor -- see FLIGHT_LEAVE_GROUND_MARGIN. */
   private hasLeftGroundInFlight = false;
@@ -432,6 +438,10 @@ export class PlayerController {
       if (this.grounded) {
         this.velocity.y = JUMP_SPEED;
         this.grounded = false;
+        this.airJumpsUsed = 0;
+      } else if (this.airJumpsUsed < MAX_AIR_JUMPS) {
+        this.velocity.y = DOUBLE_JUMP_SPEED;
+        this.airJumpsUsed += 1;
       }
       // A press is one attempt. Holding Space cannot auto-bunny-hop on landing.
       this.jumpQueued = false;
@@ -461,6 +471,7 @@ export class PlayerController {
     }
 
     if (this.grounded && support !== null) this.lastSafe.copy(this.position);
+    if (this.grounded) this.airJumpsUsed = 0;
 
     // Safety net: the museum has no pits, so falling means something is wrong.
     // Return the visitor to the last spot they stood on real support. (Before

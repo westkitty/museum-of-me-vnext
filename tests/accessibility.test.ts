@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { InputManager, KEYBOARD_LOOK_SPEED } from '../src/player/Input';
-import { EYE_HEIGHT, FLIGHT_LAUNCH_SPEED, JUMP_SPEED, PlayerController } from '../src/player/PlayerController';
+import { DOUBLE_JUMP_SPEED, EYE_HEIGHT, FLIGHT_LAUNCH_SPEED, JUMP_SPEED, PlayerController } from '../src/player/PlayerController';
 import { CollisionWorld } from '../src/world/CollisionWorld';
 import { DEFAULT_PREFERENCES } from '../src/state/Preferences';
 import { detectQualityTier, QUALITY } from '../src/render/QualityTiers';
@@ -460,6 +460,27 @@ describe('rotunda flight pad (regression)', () => {
     // launch pop has fully decayed, rather than drifting under gravity.
     expect(player.position.y).toBeCloseTo(settled, 1);
     expect(player.flightMode).toBe(true);
+  });
+
+  it('allows exactly one smaller air jump per airborne period, reset on landing', () => {
+    const p = new PlayerController(flatWorld(), input);
+    p.teleport([0, 0, 0]);
+    p.fixedUpdate(1 / 60);
+    const press = () => { key('Space'); p.fixedUpdate(1 / 60); key('Space', false); };
+    press();
+    expect(p.grounded).toBe(false);
+    for (let i = 0; i < 10; i++) p.fixedUpdate(1 / 60);
+    press();
+    expect(p.velocity.y).toBeGreaterThan(DOUBLE_JUMP_SPEED - 1);
+    expect(DOUBLE_JUMP_SPEED).toBeLessThan(JUMP_SPEED);
+    for (let i = 0; i < 5; i++) p.fixedUpdate(1 / 60);
+    const before = p.velocity.y;
+    press(); // third press in the air: ignored
+    expect(p.velocity.y).toBeLessThan(before);
+    for (let i = 0; i < 240 && !p.grounded; i++) p.fixedUpdate(1 / 60);
+    expect(p.grounded).toBe(true);
+    press(); // landed: a full ground jump again
+    expect(p.velocity.y).toBeGreaterThan(DOUBLE_JUMP_SPEED);
   });
 
   it('keeps the normal jump distinct from the higher, centralized pad launch', () => {

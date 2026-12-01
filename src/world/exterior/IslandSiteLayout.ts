@@ -283,8 +283,14 @@ export function addIslandSupport(collision: CollisionWorld): number {
  * so a visitor walking or running at the water stops on the bank instead of
  * falling through the basin. Pocket-world entry (W01) will add a deliberate
  * dive interaction; nothing here strands or traps a visitor.
+ *
+ * Design intent (owner, 2026-12-01): the reason to reach the lagoon is to DIVE
+ * into it — the dive is the doorway to Lagoon Depths (W01). This wall only
+ * stops accidental falls until that dive is switched on; it must never become
+ * the thing that keeps visitors out of the water for good.
  */
-export const LAGOON_EDGE_HEIGHT = 1.4; // above the 1.18 m jump apex
+// Above the ~2.0 m double-jump apex (1.18 m jump + 0.82 m air jump) with margin.
+export const LAGOON_EDGE_HEIGHT = 2.3;
 export const LAGOON_EDGE_THICKNESS = 0.3;
 export function addLagoonEdge(collision: CollisionWorld): number {
   for (let i = 0; i < LAGOON_OUTLINE.length; i++) {
