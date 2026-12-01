@@ -7,6 +7,7 @@ import { exhibitFromParameter } from './content/collectionLinks';
 import { MuseumPlacements } from './workshop/MuseumPlacements';
 import { AuthorableSceneRegistry } from './workshop/AuthorableSceneRegistry';
 import { startPocketRehearsal } from './world/pocket/pocketRehearsal';
+import { startPocketProduction } from './world/pocket/pocketProduction';
 
 export function startMuseum(): void {
   const canvas = document.getElementById('museum-canvas') as HTMLCanvasElement | null;
@@ -22,6 +23,9 @@ export function startMuseum(): void {
   // with an in-memory passport so preview completion never writes real stamps.
   const previewRequested = import.meta.env.DEV && new URLSearchParams(window.location.search).has('preview');
   const app = new App({ canvas, uiRoot, a11yRoot, ephemeralPassport: previewRequested });
+  // Ordinary builds register only the accepted production prefix. With an
+  // empty prefix, the build swaps this entry point for an asset-free stand-in.
+  startPocketProduction(app.pocketRegistry);
   const coreBootMs = performance.now() - bootstrapStarted;
   const environmentBootMs = 0;
   const sceneRegistry = new AuthorableSceneRegistry([

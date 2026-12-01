@@ -4,6 +4,7 @@ import { readFile, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { museumWorkshopSavePlugin } from './scripts/workshop-save-plugin';
 import { museumCinemaProgrammePlugin } from './scripts/cinema-programme-plugin';
+import { pocketProductionGate } from './scripts/pocket-production-gate';
 // @ts-expect-error plain ESM build helper without type declarations
 import { pruneUnreferencedBuilderAssets } from './scripts/builder-asset-prune.mjs';
 
@@ -12,7 +13,7 @@ export default defineConfig({
   // local/release builds keep the portable relative base unless explicitly set.
   base: process.env.VITE_PUBLIC_BASE || './',
   assetsInclude: ['**/*.glb', '**/*.m4a'],
-  plugins: [museumWorkshopSavePlugin(), museumCinemaProgrammePlugin(), {
+  plugins: [museumWorkshopSavePlugin(), museumCinemaProgrammePlugin(), pocketProductionGate(), {
     // The production-activation rehearsal must not enter ordinary builds:
     // even a dead dynamic import makes Rollup load the world modules, which
     // emits their assets (the W01 stems) into dist. Swap in the empty stand-in.

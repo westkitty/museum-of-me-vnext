@@ -50,13 +50,24 @@ for (const required of [
   if (!headers.includes(required)) errors.push(`_headers is missing required release rule: ${required}`);
 }
 
-// Pocket worlds are dormant in ordinary builds (src/world/pocket/productionWorlds.ts
-// and the vite.config.ts rehearsal gate). No world chunk, no W01 stem and no
-// rehearsal activation code may reach a published dist, even as an orphan
-// asset nobody imports: a dead dynamic import still makes Rollup emit them.
+// The ordinary build contains only the accepted ordered production prefix.
+// With an empty prefix, the Vite production gate excludes every world module.
+const promotionOrder = ['W01', 'W02', 'W03', 'W04', 'W05', 'W06', 'W07', 'W08', 'W09', 'L01', 'W10'];
+const activeInput = JSON.parse(readFileSync('src/world/pocket/activeWorlds.json', 'utf8'));
+const active = Array.isArray(activeInput) ? activeInput : [];
+if (!Array.isArray(activeInput) || active.some((id, index) => id !== promotionOrder[index])) {
+  errors.push('activeWorlds.json must be an ordered prefix of the canonical world roster');
+}
 const worldFiles = rel.filter((name) => /(^|\/)(create(W\d\d|L01)World|productionWorlds|w01-(bass|drums|other))-[^/]+\.(js|m4a)$/.test(name)
   || /\.m4a$/i.test(name) && /(^|\/)w\d\d-/i.test(name));
-if (worldFiles.length) errors.push(`pocket-world files leaked into the ordinary build: ${worldFiles.join(', ')}`);
+if (active.length === 0 && worldFiles.length) errors.push(`pocket-world files leaked into the dormant build: ${worldFiles.join(', ')}`);
+for (const id of promotionOrder) {
+  const present = rel.some((name) => new RegExp(`(^|/)create${id}World-[^/]+\\.js$`).test(name));
+  if (active.includes(id) !== present) errors.push(`${id} world chunk does not match its production activation state`);
+}
+if (!active.includes('W01') && worldFiles.some((name) => /w01-(bass|drums|other)-[^/]+\.m4a$/.test(name))) {
+  errors.push('W01 music stems leaked into a build without W01');
+}
 
 const jsChunks = rel.filter((name) => /^assets\/.+\.js$/.test(name));
 for (const chunk of jsChunks) {
@@ -114,4 +125,4 @@ console.log(`  - ${(bytes / 1024 / 1024).toFixed(2)} MB uncompressed build outpu
 console.log(`  - ${jsChunks.length} JavaScript chunks`);
 console.log('  - hashed assets, cache policy, CSP and secret-file denylist verified');
 console.log('  - development-only Workshop, Choreographer and DevTools hook excluded from production');
-console.log('  - no pocket-world chunk, W01 stem or rehearsal activation code in the ordinary build');
+console.log(`  - ${active.length} production pocket worlds; no inactive world chunk or rehearsal activation code`);
