@@ -327,3 +327,15 @@ The older development rows above record their own dates. Current implementation 
 | Headless M1 performance diagnostic | FAIL 2/12; NOT ACCEPTANCE | Exterior idle and walk p99 each 33.3 ms vs ≤20 ms. Host samples were below protocol frequency; no matched baseline/candidate claim. [Report](evidence/museum-campaign-20261201/performance/REPORT.md). |
 | Per-world activation | BLOCKED, 11/11 | Physical-device, owner visual/audio and governing performance gates open; W10 model and W09 time-rule decisions additionally open. |
 | Pages baseline release | PENDING HOSTED PROOF | `pages-preview` advanced to main `5614e36`; deployment run `46702202063` must complete and hosted verifier must match before publication is claimed. |
+
+### Autonomous campaign continuation · 2026-12-01
+
+| Area | State | Evidence / next gate |
+|---|---|---|
+| Production bootstrap integration | MERGED, DORMANT | PR #88 merged as `45620aea`; exact-head main CI `46712199315` passed gate, browser, Workshop and standalone. Active prefix remains `[]`. |
+| Pages baseline release | PUBLISHED AND VERIFIED | `5614e365` deployment `46702202063`: hosted revision verifier and installed-Chrome public-site smoke passed. |
+| Next Pages release | IN PROGRESS | `pages-preview` fast-forwarded to `45620aea`; deployment `46760681719` still requires full workflow and hosted readback. |
+| Pocket host lifecycle correction | LOCAL CANDIDATE | [Correction evidence](plans/POCKET_HOST_CORRECTION_20261201.md): focused 17/17, cancellation 2/2, gate 154 files / 1,472 tests, six-world long session PASS. Full world suite **FAIL 86/89** at the W09 time-dial focus point; one rerun PASS does not clear it. Branch not merged. |
+| Standalone on host candidate | MIXED | Static build PASS; two installed-Chrome software-WebGL cold boots exceeded 90 s. Installed-Chrome/ANGLE Metal offline round trips PASS; Metal runtime-source QA PASS 14/14 installations, 17/17 visitors, zero remote requests. |
+| Production-bootstrap Pages release | PUBLISHED AND VERIFIED | `45620aea` at public URL; deployment `46760681719` passed all jobs; hosted verifier read back exact SHA and assets; installed-Chrome smoke PASS with exterior, canvas, zero page errors or failed requests. 0 worlds active. |
+| W09 dial focus | REPRODUCED FAILURE | Five installed-Chrome/ANGLE Metal keyboard routes: 3 passed, 2 failed. Failed ray had no hit despite registered visible dial. Dedicated world suite remains FAIL 86/89; diagnosis pending. |

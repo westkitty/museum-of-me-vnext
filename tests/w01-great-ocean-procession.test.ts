@@ -108,6 +108,7 @@ function makeHostEnv() {
     passport,
     registry,
     host,
+    director,
     announcements,
     setReducedMotion: (v: boolean) => { reducedMotion = v; },
     dispose: () => {
@@ -238,6 +239,101 @@ describe('W01: The Great Ocean Procession', () => {
       expect(env.passport.earnedCount).toBe(1);
       expect(env.scene.children.filter((c) => c.name.startsWith('pocket-world:'))).toHaveLength(0);
     } finally {
+      env.dispose();
+    }
+  });
+});
+
+describe('Pocket host instance-buffer ownership', () => {
+  it.each(['exit', 'failed-load'] as const)('disposes untracked world InstancedMesh buffers on %s without disposing borrowed geometry', async (route) => {
+    const env = makeHostEnv();
+    const borrowedGeometry = new THREE.BoxGeometry(1, 1, 1);
+    const borrowedDispose = vi.spyOn(borrowedGeometry, 'dispose');
+    const material = new THREE.MeshBasicMaterial();
+    const materialDispose = vi.spyOn(material, 'dispose');
+    let meshDispose: ReturnType<typeof vi.spyOn> | undefined;
+    try {
+      env.registry.registerWorld('W05', { readiness: 'verified', load: (ctx) => {
+        ctx.collision.addFloor(-5, 5, -5, 5, 0);
+        ctx.scope.track(material);
+        const mesh = new THREE.InstancedMesh(borrowedGeometry, material, 2);
+        meshDispose = vi.spyOn(mesh, 'dispose');
+        ctx.root.add(mesh);
+        if (route === 'failed-load') throw new Error('diagnostic failure');
+        return { spawnPosition: [0, 0, 0], spawnYaw: 0 };
+      } });
+      if (route === 'exit') {
+        expect(await env.host.enter('W05')).toBe(true);
+        expect(env.host.exit({ viaVhsRewind: false })).toBe(true);
+      } else {
+        const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+        try { expect(await env.host.enter('W05')).toBe(false); } finally { log.mockRestore(); }
+      }
+      expect(meshDispose).toHaveBeenCalledOnce();
+      expect(materialDispose).toHaveBeenCalledOnce();
+      expect(borrowedDispose).not.toHaveBeenCalled();
+      expect(env.scene.children.filter((c) => c.name.startsWith('pocket-world:'))).toHaveLength(0);
+    } finally {
+      env.dispose();
+      borrowedGeometry.dispose();
+    }
+  });
+
+  it('reclaims a late instance after cancellation without reopening the world', async () => {
+    const env = makeHostEnv();
+    let resume!: () => void;
+    const pause = new Promise<void>((resolve) => { resume = resolve; });
+    const borrowed = new THREE.BoxGeometry();
+    const material = new THREE.MeshBasicMaterial();
+    let disposed: ReturnType<typeof vi.spyOn> | undefined;
+    try {
+      env.registry.registerWorld('W05', { readiness: 'verified', load: async (ctx) => {
+        await pause;
+        const mesh = new THREE.InstancedMesh(borrowed, material, 1);
+        disposed = vi.spyOn(mesh, 'dispose');
+        ctx.root.add(mesh);
+        return { spawnPosition: [0, 0, 0], spawnYaw: 0 };
+      } });
+      const pending = env.host.enter('W05');
+      expect(env.host.abortPendingEntry()).toBe(true);
+      expect(await pending).toBe(false);
+      resume();
+      await vi.waitFor(() => expect(disposed).toHaveBeenCalledOnce());
+      expect(env.host.isActive).toBe(false);
+      expect(env.scene.children.filter((c) => c.name.startsWith('pocket-world:'))).toHaveLength(0);
+    } finally {
+      resume?.();
+      env.dispose();
+      borrowed.dispose();
+      material.dispose();
+    }
+  });
+});
+
+describe('Pocket entry while the museum is preparing', () => {
+  it('cancels the queued entry and permits one later retry', async () => {
+    const env = makeHostEnv();
+    let resume!: () => void;
+    const pause = new Promise<void>((resolve) => { resume = resolve; });
+    const director = env.director as unknown as { currentPhase: string; prepareInterior: () => Promise<void> };
+    try {
+      env.registry.registerWorld('W05', { readiness: 'verified', load: (ctx) => {
+        ctx.collision.addFloor(-5, 5, -5, 5, 0);
+        const mesh = new THREE.Mesh(ctx.scope.track(new THREE.BoxGeometry()), ctx.scope.track(new THREE.MeshBasicMaterial()));
+        ctx.root.add(mesh);
+        return { spawnPosition: [0, 0, 0], spawnYaw: 0 };
+      } });
+      director.currentPhase = 'PREPARING_INTERIOR';
+      director.prepareInterior = async () => { await pause; director.currentPhase = 'EXTERIOR_ACTIVE'; };
+      const queued = env.host.requestEntry('W05');
+      expect(env.host.abortPendingEntry()).toBe(true);
+      resume();
+      expect(await queued).toBe(false);
+      expect(env.host.isActive).toBe(false);
+      expect(await env.host.requestEntry('W05')).toBe(true);
+      expect(env.host.exit({ viaVhsRewind: false })).toBe(true);
+    } finally {
+      resume?.();
       env.dispose();
     }
   });
