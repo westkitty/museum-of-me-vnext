@@ -58,6 +58,24 @@ The island exterior features an authored, walkable visitor landscape featuring 1
 
 Full evidence, collision verification, and performance data are documented in `docs/evidence/exterior-omni-v2/FEATURE_MATRIX.md` with full-resolution screenshots in `docs/evidence/exterior-omni-v2/`.
 
+### Island additions (November 2026)
+
+Merged after the V3 uplift above:
+
+- **ISLAND-01b:** clumped warm-bark woodland, tighter landmark clearings, and one collision-backed perimeter tree set on every quality tier (#72).
+- **Lighthouse peninsula:** climbable southeast lighthouse (ISLAND-02A, #73).
+- **Ruined observatory:** wooded southern observatory ruin (ISLAND-02B, #74).
+- **Rootbound Hollow:** a space beneath the Ancient Tree's roots (ISLAND-02C, #76).
+- **Sky islands:** distant floating islands and a wild-island silhouette on the horizon (ISLAND-02D, #77).
+- **Rooftop café, hot dog stand, glass greenhouse and Flight Pad II** (ISLAND-03, #78).
+- **Hot Dog Man and seven island visitors** (ISLAND-04, #79).
+- **Safety and performance fixes:** lagoon bank edge, a fall safety net that returns the visitor to the last supported spot (#75), and paced interior prewarm/preloading (#81).
+
+### Pocket worlds and music — dormant by default
+
+- A shared pocket-world host, registry and passport (ISLAND-05, #80) and **eleven pocket worlds** (#83) are in the codebase. They are **dormant in ordinary production**: turning them on for visitors is an owner decision that has not been made. The latest (V7) performance qualification is recorded as **failed, cause unresolved**; see `docs/evidence/world-production-20261126/`.
+- Music support for synchronized stem reveal and crossfaded loops, with recorded source provenance (#82).
+
 ## Developer free flight and manual sky clock
 
 On the Vite dev server, open `/?edit=1` (alongside Workshop) or `/?devtools=1` (flight/sky controls without Workshop). A compact **DEV / FLIGHT + SKY** panel appears only in those development sessions, starts with normal walking, and is absent from production and ordinary visitor mode.
