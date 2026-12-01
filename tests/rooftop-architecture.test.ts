@@ -34,7 +34,7 @@ import {
 import { FLIGHT_PAD_CENTER, isOnFlightPad, type Vec3 } from '../src/world/layout';
 import { FLIGHT_LAUNCH_SPEED, PLAYER_HEIGHT, PLAYER_RADIUS, PlayerController } from '../src/player/PlayerController';
 import { walkRoute } from './helpers/walk';
-import { JUMP_SPEED } from '../src/player/PlayerController';
+import { DOUBLE_JUMP_SPEED, JUMP_SPEED } from '../src/player/PlayerController';
 import { ROOF_RAIL_COLLIDER_HEIGHT } from '../src/world/exterior/rooftopLayout';
 import { AUDITORIUM, LOBBY, WALL_T, EXIT_PASSAGE } from '../src/world/cinemaLayout';
 
@@ -300,8 +300,9 @@ describe('ISLAND-03 rooftop architecture & west flank access', () => {
   });
 
   it('keeps a running, repeatedly jumping visitor on the roof in every direction (rail colliders clear the jump apex)', () => {
-    // Analytic apex v^2 / 2g with g = 22 m/s^2 is ~1.18 m; colliders must clear it with margin.
-    expect(ROOF_RAIL_COLLIDER_HEIGHT).toBeGreaterThan((JUMP_SPEED * JUMP_SPEED) / (2 * 22) + 0.15);
+    // Jump apex 1.18 m + air-jump apex 0.82 m (v^2 / 2g, g = 22) is ~2.0 m; colliders must clear it with margin.
+    expect(ROOF_RAIL_COLLIDER_HEIGHT).toBeGreaterThan(
+      (JUMP_SPEED * JUMP_SPEED + DOUBLE_JUMP_SPEED * DOUBLE_JUMP_SPEED) / (2 * 22) + 0.15);
     const world = new ExteriorWorld('low');
     for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2, Math.PI / 4, -3 * Math.PI / 4]) {
       let jump = null as (() => void) | null;
