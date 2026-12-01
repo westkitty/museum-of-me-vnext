@@ -21,12 +21,15 @@ The new focused regressions failed before source changes:
 | Focused resource/W01 host unit tests | PASS 17/17 after red baseline (5 new failures); the seventeenth covers owner-entry release |
 | Installed Chrome/ANGLE Metal entry cancellation | PASS 2/2, including pagehide during interior preparation |
 | `npm run gate` | PASS 154 files / 1,472 tests; 12.58 MB / 20 MB; release dist PASS |
+| Combined-head `npm run gate` after owner-entry regression and main merge | PASS 154 files / 1,473 tests; 12.58 MB / 20 MB; release dist PASS; 0 production worlds |
 | Six-world long session | PASS 1/1, two passes with W01/W02/W03/W09/W10/L01, failed and interrupted loads, return to exterior with zero pocket roots and music |
 | Dedicated full world suite | **FAIL 86/89** in 1.5 h. All three failures were the W09 time-dial focus miss at z≈20, including the long session. This is the known intermittent W09 issue, but a one-case rerun PASS 1/1 does not explain or clear the original failures. |
-| Standalone build and offline browser | Build/static PASS; offline browser **FAIL** waiting 90 s for a runtime condition. The test did not identify which of its two `waitForFunction` assertions timed out. Diagnosis and rerun remain pending. |
+| Standalone build and offline browser | Build/static PASS. Two local installed-Chrome software-WebGL runs **FAIL** at the 90 s cold-boot assertion; the page initialized just after the timeout, with zero page errors. An alternative installed-Chrome/ANGLE Metal offline browser run **PASS** (two round trips, 17 visitors); Metal runtime-source QA **PASS** (14/14 installations, 17/17 visitors, zero remote requests). The software result remains FAIL. |
 
 The long-session renderer geometry counter rose during its first pass and then held at 994 on the second pass; that counter alone does not prove instance-buffer disposal. Direct disposal spies are the ownership evidence. Browser-emulated behavior is not physical-device or owner acceptance. No new performance improvement is claimed.
 
+The standalone verifiers retain software WebGL by default. On this Apple Silicon host, `MUSEUM_BROWSER_EXECUTABLE='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' MUSEUM_STANDALONE_GL=metal npm run verify:standalone` selects the installed Metal backend for both browser checks; it does not change CI's default or the 90 s/60 s timeouts.
+
 ## Integration and remaining gates
 
-Diagnose the standalone timeout, integrate newer main, then commit and push this branch for exact-head CI. Do not merge until the remaining qualification failures have been adjudicated. Preserve the original dirty correction worktree. Do not promote worlds. The W09 focus failure remains a separate investigation; the isolated rerun is insufficient to close it.
+The correction was committed as `3a674da` and newer main `45620aea` merged in the isolated branch. Push this branch for CI. Do not merge until the remaining qualification failures have been adjudicated. Preserve the original dirty correction worktree. Do not promote worlds. The W09 focus failure remains a separate investigation; the isolated rerun is insufficient to close it.

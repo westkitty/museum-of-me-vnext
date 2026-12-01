@@ -18,16 +18,18 @@ if (!existsSync(htmlPath)) {
 // Exercise embedded museum controls without the visitor title modal.
 const fileUrl = pathToFileURL(resolve(htmlPath));
 fileUrl.searchParams.set('qa', '1');
+const angleBackend = process.env.MUSEUM_STANDALONE_GL === 'metal' ? 'metal' : 'swiftshader-webgl';
 const browser = await chromium.launch({
   ...(process.env.MUSEUM_BROWSER_EXECUTABLE
     ? { executablePath: process.env.MUSEUM_BROWSER_EXECUTABLE } : {}),
-  args: ['--use-gl=angle', '--use-angle=swiftshader-webgl', '--enable-webgl', '--allow-file-access-from-files'],
+  args: ['--use-gl=angle', `--use-angle=${angleBackend}`, '--enable-webgl', '--allow-file-access-from-files'],
 });
 const context = await browser.newContext();
 await context.setOffline(true);
 const page = await context.newPage();
 const requests = [];
 const errors = [];
+let stage = 'cold boot';
 page.on('request', (request) => requests.push(request.url()));
 page.on('pageerror', (error) => errors.push(error.message));
 page.on('console', (message) => {
@@ -57,6 +59,7 @@ try {
     app.variableUpdate(1 / 60);
     app.start();
   });
+  stage = 'interior prewarm';
   await page.waitForFunction(() => window.__museum?.interiorWorld?.streaming.telemetry.prewarmReady === true,
     null, { timeout: BOOT_TIMEOUT_MS });
   const journey = await page.evaluate(() => {
@@ -115,7 +118,13 @@ try {
   }
 } catch (error) {
   console.error('standalone-offline-browser: FAIL');
-  console.error(`  - ${error instanceof Error ? error.message : error}`);
+  console.error(`  - ${stage}: ${error instanceof Error ? error.message : error}`);
+  const state = await page.evaluate(() => ({
+    world: window.__museum?.activeWorld,
+    constructed: window.__museum?.interiorConstructed,
+    prewarmReady: window.__museum?.interiorWorld?.streaming.telemetry.prewarmReady,
+  })).catch(() => null);
+  console.error(`  - state: ${JSON.stringify(state)}; errors: ${JSON.stringify(errors.slice(0, 5))}`);
   process.exitCode = 1;
 } finally {
   await browser.close();
