@@ -121,6 +121,7 @@ export function buildW01Environment(
   // ── Turtle Reef ([-68, 4, -54], radius 14 m) ─────────────────────────────
   const tCenter = REEF_TERRACES.turtle.center;
   buildTerrace(root, scope, collision, 'turtle-reef', tCenter, REEF_TERRACES.turtle.radius, 0x255956, 0x38e4ae);
+  buildCoralGarden(root, scope, tCenter, 14, 0x38e4ae, 0x9dffd6, 0);
   // Rounded coral-stone terraces & resonance ring
   const turtleArchMat = scope.track(new THREE.MeshStandardMaterial({
     color: 0x2f7568,
@@ -139,6 +140,7 @@ export function buildW01Environment(
   // ── Ray Reef ([68, 12, -52], radius 14 m) ────────────────────────────────
   const rCenter = REEF_TERRACES.ray.center;
   buildTerrace(root, scope, collision, 'ray-reef', rCenter, REEF_TERRACES.ray.radius, 0x204d73, 0x67d4ff);
+  buildCoralGarden(root, scope, rCenter, 14, 0x438ed8, 0x9ce9ff, 1);
   // Towering coral sails & translucent luminous arches
   const raySailMat = scope.track(new THREE.MeshStandardMaterial({
     color: 0x4fb4f2,
@@ -163,6 +165,7 @@ export function buildW01Environment(
   // ── Whale Reef ([0, -10, -112], radius 16 m) ─────────────────────────────
   const wCenter = REEF_TERRACES.whale.center;
   buildTerrace(root, scope, collision, 'whale-reef', wCenter, REEF_TERRACES.whale.radius, 0x1e3559, 0xffca6b);
+  buildCoralGarden(root, scope, wCenter, 16, 0x9671b8, 0xffd994, 2);
   // Heavy fluted stone columns framing the deep illuminated chamber
   const colMat = scope.track(new THREE.MeshStandardMaterial({
     color: 0x2c476e,
@@ -224,6 +227,60 @@ export function buildW01Environment(
       },
     },
   };
+}
+
+/** Edge gardens frame the controls without obstructing the playable terrace. */
+function buildCoralGarden(
+  root: THREE.Group,
+  scope: ResourceScope,
+  center: Vec3,
+  radius: number,
+  bodyColor: number,
+  tipColor: number,
+  seed: number,
+): void {
+  const count = 42;
+  const stems = new THREE.InstancedMesh(
+    scope.track(new THREE.ConeGeometry(0.48, 1, 5)),
+    scope.track(new THREE.MeshStandardMaterial({
+      color: bodyColor, emissive: bodyColor, emissiveIntensity: 0.28, roughness: 0.72,
+      flatShading: true,
+    })),
+    count,
+  );
+  const polyps = new THREE.InstancedMesh(
+    scope.track(new THREE.IcosahedronGeometry(0.35, 0)),
+    scope.track(new THREE.MeshStandardMaterial({
+      color: tipColor, emissive: tipColor, emissiveIntensity: 0.9, roughness: 0.35,
+      flatShading: true,
+    })),
+    count,
+  );
+  stems.name = `w01-coral-garden-${seed}`;
+  polyps.name = `w01-coral-polyps-${seed}`;
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2 + seed * 0.31;
+    const distance = radius - 2.2 - (Math.sin(i * 17.13 + seed * 9.1) + 1) * 0.8;
+    const x = center[0] + Math.cos(angle) * distance;
+    const z = center[2] + Math.sin(angle) * distance;
+    const height = 1.5 + (Math.sin(i * 8.73 + seed * 11.7) + 1) * 1.0;
+    dummy.position.set(x, center[1] + height * 0.5, z);
+    dummy.rotation.set(0, angle, Math.sin(i * 3.7) * 0.12);
+    dummy.scale.set(0.7 + height * 0.12, height, 0.7 + height * 0.12);
+    dummy.updateMatrix();
+    stems.setMatrixAt(i, dummy.matrix);
+    dummy.position.set(x, center[1] + height, z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.setScalar(0.65 + height * 0.12);
+    dummy.updateMatrix();
+    polyps.setMatrixAt(i, dummy.matrix);
+  }
+  stems.instanceMatrix.needsUpdate = true;
+  polyps.instanceMatrix.needsUpdate = true;
+  stems.computeBoundingSphere();
+  polyps.computeBoundingSphere();
+  root.add(stems, polyps);
 }
 
 function buildTerrace(
