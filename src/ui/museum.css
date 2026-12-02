@@ -735,6 +735,8 @@ html[data-safe='1'] .hud::after {
 .thread-actions button:disabled,
 .thread-stop__actions button:disabled { opacity: 0.4; cursor: not-allowed; }
 .thread-primary { min-height: 44px; padding: 0.58rem 0.9rem; border: 1px solid var(--gold) !important; border-radius: 3px; background: rgba(201,162,39,0.16) !important; color: var(--gold-bright) !important; font: inherit; cursor: pointer; }
+/* Leave one CSS pixel of room for fractional layout rounding at narrow widths. */
+.panel button.thread-primary { min-height: 45px; }
 .thread-options { display: grid; gap: 0.55rem; margin: 1rem 0; }
 .thread-summary {
   display: grid;
