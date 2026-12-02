@@ -406,6 +406,47 @@ export class ExteriorSignatureFeatures {
       }
     }
 
+    // A broad, low-cost carpet makes the meadow legible beneath the woodland
+    // canopy. Keep the centre clear and reuse two draw calls at every tier.
+    const carpetCount = this.quality === 'low' ? 48 : this.quality === 'medium' ? 72 : 96;
+    const carpetStems = this.scope.track(new THREE.InstancedMesh(
+      this.scope.track(new THREE.CylinderGeometry(0.022, 0.03, 1, 4)),
+      this.grassMat,
+      carpetCount,
+    ));
+    const carpetBlooms = this.scope.track(new THREE.InstancedMesh(
+      this.scope.track(new THREE.DodecahedronGeometry(0.16, 0)),
+      this.scope.track(new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })),
+      carpetCount,
+    ));
+    carpetStems.name = 'pollinator-meadow-carpet-stems';
+    carpetBlooms.name = 'pollinator-meadow-carpet-blooms';
+    const bloomColors = [0xd979a3, 0x83b7ef, 0xf5c96f] as const;
+    const flower = new THREE.Object3D();
+    for (let i = 0; i < carpetCount; i++) {
+      const angle = i * 2.399963229728653;
+      const radius = 1.6 + Math.sqrt((i + 0.5) / carpetCount) * 9.1;
+      const x = center[0] + Math.cos(angle) * radius;
+      const z = center[2] + Math.sin(angle) * radius;
+      const height = 0.82 + (Math.sin(i * 7.23) + 1) * 0.2;
+      flower.position.set(x, center[1] + height * 0.5, z);
+      flower.rotation.set(0, angle, 0);
+      flower.scale.set(1, height, 1);
+      flower.updateMatrix();
+      carpetStems.setMatrixAt(i, flower.matrix);
+      flower.position.y = center[1] + height;
+      flower.scale.setScalar(0.8 + (i % 4) * 0.1);
+      flower.updateMatrix();
+      carpetBlooms.setMatrixAt(i, flower.matrix);
+      carpetBlooms.setColorAt(i, new THREE.Color(bloomColors[i % bloomColors.length]));
+    }
+    carpetStems.instanceMatrix.needsUpdate = true;
+    carpetBlooms.instanceMatrix.needsUpdate = true;
+    carpetBlooms.instanceColor!.needsUpdate = true;
+    carpetStems.computeBoundingSphere();
+    carpetBlooms.computeBoundingSphere();
+    group.add(carpetStems, carpetBlooms);
+
     // Dedicated meadow pollinator butterflies (instanced mesh, bounded within meadow)
     const butterflyCount = this.quality === 'low' ? 6 : this.quality === 'medium' ? 12 : 18;
     const wingGeo = this.scope.track(new THREE.PlaneGeometry(0.24, 0.2, 1, 1));
