@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { INTERACTION_ONLY_LAYER } from '../../../interaction/InteractionManager';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addLightRig, addPlatform, addRamp, addRail, gradientSkyDome, seededRandom, type PocketPreviewHandle } from '../kit/worldKit';
 
@@ -96,6 +97,16 @@ export function createW09WorldFactory(onReady?: (handle: W09PreviewHandle) => vo
       return face;
     };
     const timeDial = plate(0, 19, brass);
+    // The icosahedron has a centre-facing triangle seam: an exact centre ray
+    // can miss it by a tiny pitch change. Keep the visible orb, but give only
+    // this dial a bounded, hidden hit surface at the same position.
+    const timeDialHit = new THREE.Mesh(
+      scope.track(new THREE.BoxGeometry(0.7, 0.7, 0.7)),
+      scope.track(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })),
+    );
+    timeDialHit.position.copy(timeDial.position);
+    timeDialHit.layers.set(INTERACTION_ONLY_LAYER);
+    root.add(timeDialHit);
     const alignmentDials = dialPositions.map(([x, , z]) => plate(x, z, star));
     const optional = plate(-7, -9, brass);
     const exit = plate(0, -73, ember, 5);
@@ -144,7 +155,7 @@ export function createW09WorldFactory(onReady?: (handle: W09PreviewHandle) => vo
     };
     const register = (id: string, object: THREE.Object3D, label: () => string, activate: () => void) =>
       ctx.interaction.register(id, { object, label, activate });
-    register('w09-time-dial', timeDial, () => 'Advance celestial time', () => {
+    register('w09-time-dial', timeDialHit, () => 'Advance celestial time', () => {
       advance(1.5); ctx.announce('The sky advances while you stand still. Movement also carries time forward.', 5);
     });
     alignmentDials.forEach((dial, i) => register(`w09-constellation-${i}`, dial,

@@ -15,12 +15,12 @@ function makeWorld(reduced = false) {
   const input = { isDown: (key: string) => keys.has(key), touchMoveX: 0, touchMoveY: 0, uiCaptured: false, on: () => () => undefined };
   const player = new PlayerController(collision, input as never);
   player.teleport([0, 0, 25], 0);
-  const controls = new Map<string, { activate(): void }>();
+  const controls = new Map<string, { object: THREE.Object3D; activate(): void }>();
   let saved: [number, number, number] = [0, 0, 25];
   const counts = { eligible: 0, complete: 0, resets: 0 };
   const ctx = {
     scope, collision, root, player, input, quality: QUALITY.low,
-    interaction: { register: (id: string, control: { activate(): void }) => { controls.set(id, control); return () => controls.delete(id); } },
+    interaction: { register: (id: string, control: { object: THREE.Object3D; activate(): void }) => { controls.set(id, control); return () => controls.delete(id); } },
     reducedMotion: () => reduced,
     announce: () => undefined,
     saveCheckpoint: () => { saved = [player.position.x, player.position.y, player.position.z]; return true; },
@@ -32,10 +32,25 @@ function makeWorld(reduced = false) {
   const instance = createW09WorldFactory((h) => { handle = h; })(ctx, new AbortController().signal);
   if (instance instanceof Promise) throw new Error('Unexpected async W09 factory');
   const step = (n = 1) => { for (let i = 0; i < n; i++) { player.fixedUpdate(1 / 60); instance.fixedUpdate?.(1 / 60, [0, 0, 0]); } };
-  return { scope, collision, player, keys, controls, counts, instance, step, snapshot: () => handle!.getSnapshot() };
+  return { scope, root, collision, player, keys, controls, counts, instance, step, snapshot: () => handle!.getSnapshot() };
 }
 
 describe('W09 Museum Between Seconds', () => {
+  it('hits the time dial from the exact centre ray that missed the visible icosahedron', () => {
+    const w = makeWorld();
+    const hit = w.controls.get('w09-time-dial')!.object;
+    const raycaster = new THREE.Raycaster(
+      new THREE.Vector3(0, 1.64, 19.94833333333319),
+      new THREE.Vector3(0, 0.06388786905382585, -0.9979570833396401),
+      0, 4.2,
+    );
+    raycaster.layers.enable(1);
+    w.root.updateWorldMatrix(true, true);
+    expect(raycaster.intersectObject(hit, true).length).toBeGreaterThan(0);
+    expect(hit.layers.test(new THREE.PerspectiveCamera().layers)).toBe(false);
+    w.instance.dispose?.(); w.scope.dispose();
+  });
+
   it('freezes environmental time at rest and during camera-only or involuntary travel', () => {
     const w = makeWorld();
     w.step(120);
