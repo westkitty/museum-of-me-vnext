@@ -1,6 +1,7 @@
 # Museum of Me — Completion Matrix and Outstanding-Work Queue
 
 **Status: ACTIVE DEVELOPMENT / PRE-1.0. Verdict for this revision: PARTIAL.**
+**Phase II update, 2026-12-02:** [PR #93](https://github.com/westkitty/museum-of-me-vnext/pull/93) merged as `aea688038b1af9071db6da4d44bbdc418e44a980`, with green exact-head PR gate, three browser shards, Workshop and standalone. The original 2026-11-09 matrix below remains historical for exhibit-specific judgments; this update governs the new world and exterior work. The production active prefix is still empty. Merged-main CI, Pages and human/device proof require separate readback.
 Written 2026-11-09 against starting SHA `a96d2f74bc2057d25a6cc324c4f79a4588144a16` (`main`, equal to `origin/main`)
 plus the local branch `feat/completion-guide-and-drift-20261109`. Updated the same day by completion pass 2.
 
@@ -339,3 +340,23 @@ The older development rows above record their own dates. Current implementation 
 | Standalone on host candidate | MIXED | Static build PASS; two installed-Chrome software-WebGL cold boots exceeded 90 s. Installed-Chrome/ANGLE Metal offline round trips PASS; Metal runtime-source QA PASS 14/14 installations, 17/17 visitors, zero remote requests. |
 | Production-bootstrap Pages release | PUBLISHED AND VERIFIED | `45620aea` at public URL; deployment `46760681719` passed all jobs; hosted verifier read back exact SHA and assets; installed-Chrome smoke PASS with exterior, canvas, zero page errors or failed requests. 0 worlds active. |
 | W09 dial focus | REPRODUCED FAILURE | Five installed-Chrome/ANGLE Metal keyboard routes: 3 passed, 2 failed. Failed ray had no hit despite registered visible dial. Dedicated world suite remains FAIL 86/89; diagnosis pending. |
+
+### Phase II integration · 2026-12-02
+
+This section supersedes the 2026-12-01 W09-diagnosis row for the merged implementation. The 89-case integrated world suite is running separately; its earlier cases are not a full-suite pass. [Phase II ledger](plans/PHASE2_LEDGER_20261202.md) and its linked per-slice reports hold the exact source, local runtime and screenshot evidence.
+
+| World | Phase II change and measured local qualification | Production |
+|---|---|---|
+| W01 Lagoon Depths | Three reef gardens added; same-route before/after captures inspected. Full keyboard and emulated-touch journeys, repeated visits and production-style W01-prefix rehearsal passed locally. Physical touch, owner visual/audio and performance gates remain open. | Dormant |
+| W02 Prehistoric Fern Island | No Phase II art or gameplay change. Existing development preview and historical route evidence retained; integrated suite pending. | Dormant |
+| W03 Clockwork Sundial | No Phase II art or gameplay change. Existing development preview and historical route evidence retained; integrated suite pending. | Dormant |
+| W04 Digital Beat World | No Phase II art or gameplay change. Existing development preview and historical route evidence retained; integrated suite pending. | Dormant |
+| W05 Impossible Greenhouse | No Phase II art or gameplay change. Existing development preview and historical route evidence retained; integrated suite pending. | Dormant |
+| W06 Skyborne Gardens | No Phase II art or gameplay change. Existing development preview and historical route evidence retained; integrated suite pending. | Dormant |
+| W07 Portal Slingshot Trials | No Phase II art or gameplay change. Existing development preview and historical route evidence retained; integrated suite pending. | Dormant |
+| W08 World Inside a Raindrop | No Phase II art or gameplay change. Existing development preview and historical route evidence retained; integrated suite pending. | Dormant |
+| W09 Museum Between Seconds | Exact centre-ray miss reproduced against visible dial. A 0.7 m interaction-only target repaired repeated keyboard routes from 3/5 to 5/5; touch, focused unit and six-world long-session checks passed. Movement-driven time unchanged; owner time-rule decision remains open. | Dormant |
+| L01 Lighthouse at World's End | No Phase II art or gameplay change. Existing unstamped bonus preview and historical route evidence retained; integrated suite pending. | Dormant |
+| W10 Breath of the Weasel | No Phase II art or gameplay change. Existing preview remains on `TEST_ONLY_NOT_APPROVED_DEXTER`; approved identity and owner/device review remain open. | Dormant |
+
+The public-facing exterior pollinator meadow now has quality-tiered instanced blooms with scoped GPU ownership. Same-view before/after and a 30-view exterior capture were inspected, but this does not establish owner visual acceptance. The Visit Thread primary button now has a 45 px minimum touch height; the exact-head PR browser shard passed. The integrated source gate passed 154 files / 1,474 unit tests, 13 release-tool tests, 12.58 MB / 20 MB and zero active worlds. The M1 admission load exceeded the protocol limit (3.43 versus 3.0), so there is **no admissible matched performance result or gain**. Physical-device touch, owner visual/audio acceptance and world activation remain open.
