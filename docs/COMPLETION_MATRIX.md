@@ -1,7 +1,9 @@
 # Museum of Me — Completion Matrix and Outstanding-Work Queue
 
+**W02 arrival source checkpoint, 2026-12-03:** The root arches were placed farther along the Prehistoric Fern Island route. [Rendered before/after and a complete focused Chrome/Metal keyboard journey](plans/PHASE2_W02_ARRIVAL_20261203.md) support this local visual slice. CI and publication require independent owning-system readback. W02 remains dormant in production; touch on this revision, physical-device and owner acceptance are unverified.
+
 **Status: ACTIVE DEVELOPMENT / PRE-1.0. Verdict for this revision: PARTIAL.**
-**Phase II update, 2026-12-02:** [PR #93](https://github.com/westkitty/museum-of-me-vnext/pull/93) merged as `aea688038b1af9071db6da4d44bbdc418e44a980`, with green exact-head PR gate, three browser shards, Workshop and standalone. The original 2026-11-09 matrix below remains historical for exhibit-specific judgments; this update governs the new world and exterior work. The production active prefix is still empty. Merged-main CI, Pages and human/device proof require separate readback.
+**Phase II update, 2026-12-02:** [PR #93](https://github.com/westkitty/museum-of-me-vnext/pull/93) merged as `aea688038b1af9071db6da4d44bbdc418e44a980`, with green exact-head PR gate, three browser shards, Workshop and standalone. Continuity PR #94 merged at `9414dd19da12f34daa450f194706f32ea28d6f08`; exact-head main CI and Pages passed and the hosted shell/assets were read back at that SHA. The original 2026-11-09 matrix below remains historical for exhibit-specific judgments; this update governs the new world and exterior work. The production active prefix is still empty. Human/device proof remains open.
 Written 2026-11-09 against starting SHA `a96d2f74bc2057d25a6cc324c4f79a4588144a16` (`main`, equal to `origin/main`)
 plus the local branch `feat/completion-guide-and-drift-20261109`. Updated the same day by completion pass 2.
 
