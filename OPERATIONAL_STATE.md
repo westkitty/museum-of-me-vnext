@@ -6,11 +6,13 @@
   "project_name": "Museum of Me — The Reliquary of Iterative Becoming vNext",
   "project_root": "/Users/andrew/museum of me/museum-of-me-vnext",
   "schema_version": 1,
-  "state_revision": 144,
+  "state_revision": 145,
   "last_updated": "2026-12-03",
   "linked_parent_state": "Museum_of_Me_vNext_Workspace/.../03_build_plan/OPERATIONAL_STATE_build_plan.md"
 }
 -->
+
+**W03 gallery source checkpoint (2026-12-03):** Two scoped brass clock faces now break up the blank Escapement Gallery wall visible from arrival. [Rendered comparison and a complete focused Chrome/Metal keyboard journey](docs/plans/PHASE2_W03_GALLERY_20261203.md) support this local art slice. CI and publication require independent owning-system readback. W03 remains dormant in production; touch on this revision, owner/device and performance acceptance remain open.
 
 **W02 arrival source checkpoint (2026-12-03):** The two Prehistoric Fern Island arrival arches were moved east in an isolated Phase II worktree. [Same-spawn visual comparison and the focused Chrome/Metal keyboard journey](docs/plans/PHASE2_W02_ARRIVAL_20261203.md) support the composition change; the software-browser attempt stalled before W02 entry and was interrupted. CI and publication require independent owning-system readback. The production activation manifest remains empty; owner, device and performance acceptance remain open.
 

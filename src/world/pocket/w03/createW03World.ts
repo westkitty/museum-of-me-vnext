@@ -90,6 +90,35 @@ export function createW03WorldFactory(onReady?: (handle: W03PreviewHandle) => vo
     const ramp = addRamp(ctx, plate, { ...CROWN_RAMP, depth: 0.6, rails: true });
     ramp.name = 'w03-crown-ramp';
 
+    // Two clock faces make the high Escapement Gallery legible from the
+    // arrival plaza. They sit just proud of its south wall and never collide.
+    const dialMat = scope.track(new THREE.MeshStandardMaterial({
+      color: 0xd9aa65, metalness: 0.55, roughness: 0.4,
+      emissive: 0x5b2d0c, emissiveIntensity: 0.35,
+    }));
+    const dialRims = new THREE.InstancedMesh(scope.track(new THREE.TorusGeometry(1.18, 0.09, 6, 32)), dialMat, 2);
+    dialRims.name = 'w03-gallery-clock-rims';
+    const dialHands = new THREE.InstancedMesh(scope.track(new THREE.BoxGeometry(1, 0.09, 0.08)), dialMat, 4);
+    dialHands.name = 'w03-gallery-clock-hands';
+    const dialHubs = new THREE.InstancedMesh(scope.track(new THREE.SphereGeometry(0.16, 8, 6)), dialMat, 2);
+    const dialMatrix = new THREE.Matrix4();
+    const dialQ = new THREE.Quaternion();
+    const dialZ = new THREE.Vector3(0, 0, 1);
+    for (const [i, x] of [13, 19].entries()) {
+      dialRims.setMatrixAt(i, dialMatrix.makeTranslation(x, 3.25, ESCAPEMENT_GALLERY.maxZ + 0.08));
+      dialHubs.setMatrixAt(i, dialMatrix.makeTranslation(x, 3.25, ESCAPEMENT_GALLERY.maxZ + 0.19));
+      for (let hand = 0; hand < 2; hand++) {
+        const angle = (i ? -0.65 : 0.48) + hand * 1.65;
+        const length = hand ? 0.65 : 0.95;
+        dialQ.setFromAxisAngle(dialZ, angle);
+        dialHands.setMatrixAt(i * 2 + hand, dialMatrix.compose(
+          new THREE.Vector3(x + Math.cos(angle) * length * 0.5, 3.25 + Math.sin(angle) * length * 0.5, ESCAPEMENT_GALLERY.maxZ + 0.17),
+          dialQ, new THREE.Vector3(length, 1, 1),
+        ));
+      }
+    }
+    root.add(dialRims, dialHands, dialHubs);
+
     // Iron support columns under every landing, into the clockwork abyss.
     const columnGeo = scope.track(new THREE.CylinderGeometry(0.7, 1.0, 30, 10));
     const columns: [number, number, number][] = [
