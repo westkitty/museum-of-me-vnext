@@ -202,9 +202,10 @@ export function buildW02Flora(ctx: PocketWorldContext): W02Flora {
     root.add(tube);
     for (const foot of [a, b]) collision.addBox([foot.x, 1.2, foot.z], [radius + 0.15, 1.2, radius + 0.15]);
   };
-  // Arrival arches frame the first view east toward the climb.
-  arch(new THREE.Vector3(-36.5, 0, 0.8), new THREE.Vector3(-36, 0, 14.5), 5.5, 0.55);
-  arch(new THREE.Vector3(-34, 0, -1.4), new THREE.Vector3(-31.5, 0, 14.2), 7, 0.7);
+  // Set the arrival arches beyond the spawn clearing: the climb and far island
+  // stay visible on arrival, while the visitor still passes beneath the roots.
+  arch(new THREE.Vector3(-32.5, 0, 0.8), new THREE.Vector3(-32, 0, 14.5), 5.5, 0.55);
+  arch(new THREE.Vector3(-28.5, 0, -1.4), new THREE.Vector3(-27, 0, 14.2), 7, 0.7);
   // Fossil-loop gateway.
   arch(new THREE.Vector3(-37.5, 0, -13.5), new THREE.Vector3(-30.5, 0, -5.5), 5, 0.5);
   // Great roots over the east route, seen from the bridge.

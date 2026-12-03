@@ -6,15 +6,17 @@
   "project_name": "Museum of Me — The Reliquary of Iterative Becoming vNext",
   "project_root": "/Users/andrew/museum of me/museum-of-me-vnext",
   "schema_version": 1,
-  "state_revision": 143,
-  "last_updated": "2026-12-02",
+  "state_revision": 144,
+  "last_updated": "2026-12-03",
   "linked_parent_state": "Museum_of_Me_vNext_Workspace/.../03_build_plan/OPERATIONAL_STATE_build_plan.md"
 }
 -->
 
+**W02 arrival source checkpoint (2026-12-03):** The two Prehistoric Fern Island arrival arches were moved east in an isolated Phase II worktree. [Same-spawn visual comparison and the focused Chrome/Metal keyboard journey](docs/plans/PHASE2_W02_ARRIVAL_20261203.md) support the composition change; the software-browser attempt stalled before W02 entry and was interrupted. CI and publication require independent owning-system readback. The production activation manifest remains empty; owner, device and performance acceptance remain open.
+
 ## 1. Identity and scope
 
-**Current Phase II readback (2026-12-02):** [PR #93](https://github.com/westkitty/museum-of-me-vnext/pull/93) merged as `aea688038b1af9071db6da4d44bbdc418e44a980` after its exact-head gate, three browser shards, Workshop and standalone passed. It adds W01 reef gardens, the W09 dial interaction repair, an exterior pollinator meadow, and a 45 px Visit Thread primary touch target. The historical snapshots below remain evidence for their own revisions; see [the Phase II ledger](docs/plans/PHASE2_LEDGER_20261202.md) for the current candidate and open gates. Production `activeWorlds.json` remains `[]`: **0/11 worlds active**. Merged-main CI and Pages deployment must be independently read back before claiming either.
+**Current Phase II readback (2026-12-02):** [PR #93](https://github.com/westkitty/museum-of-me-vnext/pull/93) merged as `aea688038b1af9071db6da4d44bbdc418e44a980` after its exact-head gate, three browser shards, Workshop and standalone passed. It adds W01 reef gardens, the W09 dial interaction repair, an exterior pollinator meadow, and a 45 px Visit Thread primary touch target. Continuity PR #94 merged at `9414dd19da12f34daa450f194706f32ea28d6f08`; [merged-main CI](https://github.com/westkitty/museum-of-me-vnext/actions/runs/46834121954) and [Pages deployment](https://github.com/westkitty/museum-of-me-vnext/actions/runs/46834172179) passed, and the public shell/assets were independently read back at that SHA. The historical snapshots below remain evidence for their own revisions; see [the Phase II ledger](docs/plans/PHASE2_LEDGER_20261202.md) for the earlier candidate and open gates. Production `activeWorlds.json` remains `[]`: **0/11 worlds active**.
 
 - **Implementation root:** `/Users/andrew/museum of me/museum-of-me-vnext`
 - **Current implementation line (2026-10-29):** GitHub `main`; validated visual integration merged at `803a09867b41451e26de8bc116b882b19dd3a928`, dev-only Choreographer at `9b451f54d3e750df8867604e8c8c553d0cd91061`, manual-only Sentinel at `959dce611b358780ea1ef2131aaa18610e1e9711`, and CI run deduplication at `661b6a92eac62d7bc34fcca6dd07187863d61784`. The commit for this operational-state update may advance HEAD; exact-head CI must be read independently. Earlier 1.0 release-label claims remain superseded.
