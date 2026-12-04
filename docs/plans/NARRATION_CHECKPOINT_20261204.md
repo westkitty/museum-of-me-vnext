@@ -87,15 +87,11 @@ The 9 "Needs re-render" takes were rendered again on Big Mac with the same guard
 - Copied to `~/.museum-narration-private/stage-20261204-rerenders/`. All 9 copies match their Big Mac hashes and receipts, and all 250 takes match the new `approvals.json`.
 - The 9 are new takes recorded as `uncertain`, so they don't play. The old "Needs re-render" verdicts are stale for them. A dry-run import gives the same 241 clips.
 
+## Owner review of the re-renders
+
+8 of the 9 new takes were marked Acceptable: `hot-04`, `lag-06`, `rel-03`, `rel-04`, `rel-05`, `saf-03`, `ski-02`, `wfl-03`. `pk-02` (`11eec82a…`) was marked Needs re-render again. The import with `stage-20261204-rerenders` gave 249 of 250 clips: 31 approved after listening, 218 provisional, none flagged and unreviewed. 8 files were copied, with 0 errors and 0 warnings. `pk-02` is caption-only.
+
 ## Still pending
 
-- **Owner listening review of the 9 new takes:**
-  ```sh
-  npm run review:narration -- --approvals ~/.museum-narration-private/stage-20261204-rerenders/approvals.json --clips ~/.museum-narration-private/stage-20261204-rerenders/takes --decisions ~/.museum-narration-private/review-decisions.json
-  ```
-  Then import with the same `--approvals` and `--clips` and `--review ~/.museum-narration-private/review-decisions.json`.
-- **Final audio sign-off and encoding** before anything is imported into the published `src/assets/audio/narration/`. 241 WAVs are far over the 20 MB budget.
-
-## Exact next step
-
-The owner listens to the 9 new takes and marks each one Acceptable or Needs re-render.
+- **`pk-02`:** a second re-render, if the owner wants one. It would go into a new Big Mac folder and need fresh approval.
+- **Final audio sign-off and encoding** before anything is imported into the published `src/assets/audio/narration/`. 249 WAVs are far over the 20 MB budget.
