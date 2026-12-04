@@ -76,6 +76,8 @@ npm run import:narration -- --approvals ~/.museum-narration-private/encoded-<dat
   --clips ~/.museum-narration-private/encoded-<date> --out src/assets/audio/narration --strict
 ```
 
+**Dormant pocket worlds:** when importing into `src/assets/audio/narration`, the importer holds back the lines of any pocket world that isn't listed in `src/world/pocket/activeWorlds.json`. It prints a `HOLD` line for each one. A dormant world's material must not ship, so `verify:dist` would fail anyway. Today that's the 10 lines `w01-01`…`w09-03`. They stay encoded and signed off in the private batch; re-run the import after activating a world to publish its lines.
+
 **What encoding does to each take:**
 1. Converts it to mono once, then measures and encodes that same signal. Two identical stereo channels read about 3 LU louder than the same voice in one channel.
 2. Applies plain gain to −18 LUFS, then a gentle sample-peak limiter at −2.5 dB. There's no dynamic processing.
@@ -93,7 +95,7 @@ Nothing is written unless every take passes.
 **Why −18 and not −16 LUFS:** the voice plan suggested −16. At −16, 141 of the 250 takes would need limiting; at −18, only 36 need about 1 dB.
 
 **The 2026-12-04 batch:**
-- 250 clips, 4.82 MB;
+- 250 clips encoded (4.82 MB); 240 published (5.1 MB on disk), with the 10 dormant-world lines held back;
 - loudness −18.4 to −18.1 LUFS;
 - true peak −5.1 to −1.5 dBTP.
 

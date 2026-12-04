@@ -113,7 +113,7 @@ Import from `stage-20261204-pk02-r2` with `--review`: 250 accepted, 0 skipped, 0
   - 250 mono AAC `.m4a` at 24 kbps, 4.82 MB in total;
   - loudness −18.4 to −18.1 LUFS; true peak −5.1 to −1.5 dBTP;
   - every file is bound to its exact approved source take.
-- **Published:** imported with `--strict` into `src/assets/audio/narration/`: 250 accepted, 0 provisional, 0 skipped, 0 errors.
+- **Published:** imported with `--strict` into `src/assets/audio/narration/`: 240 published, 0 provisional, 0 errors. The 10 lines for dormant pocket worlds W01, W02 and W09 (`w01-01`…`w09-03`) are held back, because no pocket world is active and dormant-world material must not ship. They stay encoded and signed off for when those worlds are activated.
 - **Release check:** a narrator clip in the build must now match the published manifest by ID, format and checksum.
 
 ## Verification so far
@@ -121,6 +121,11 @@ Import from `stage-20261204-pk02-r2` with `--review`: 250 accepted, 0 skipped, 0
 - `npm run test:release-tools`: 31/31, including the encoder test on synthetic mono and stereo takes.
 - Narration vitest: 14/14.
 - **Not yet run locally:** the full `npm run gate`, `check:budgets` against a fresh build, and the browser smoke against the published clips. The Mac was busy at both readings (load 6–9, during the Google Drive upload). The PR's CI runs the full gate and the browser suite.
+
+## CI on PR #100
+
+- **Run 1:** the budget check reported all 250 clips as undeclared, because they're registered at runtime from the manifest. Fixed in `ce1c07a`: the manifest declares them, by exact ID and format.
+- **Run 2:** the budget check passed (17.50 MB of 20 MB). `verify:dist` then stopped the 10 dormant-world lines as pocket-world leaks. Fixed by holding them back (above).
 
 ## Still pending
 

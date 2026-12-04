@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
-  APPROVALS_SCHEMA, DEFAULT_SCRIPT, audioFormat, parseScript, sha256, validateNarrationImport,
+  APPROVALS_SCHEMA, DEFAULT_SCRIPT, audioFormat, dormantWorldLines, parseScript, sha256, validateNarrationImport,
 } from './narration-import-lib.mjs';
 
 // Every clip here is a synthetic sine tone; no real narration is read.
@@ -147,4 +147,11 @@ test('CLI writes nothing on any error, and writes clips plus a manifest on succe
   assert.deepEqual(readdirSync(join(dir, 'good')).sort(), ['arr-01.wav', 'narration-clips.json']);
   const out = JSON.parse(readFileSync(join(dir, 'good', 'narration-clips.json'), 'utf8'));
   assert.deepEqual(out.clips.map((c) => [c.id, c.file, c.sha256, c.caption]), [['arr-01', 'arr-01.wav', a, script.get('arr-01')]]);
+});
+
+test('lines for pocket worlds that are not active are held back from publishing', () => {
+  const ids = ['arr-01', 'w01-01', 'w01-04', 'w02-03', 'w09-02', 'pw-01'];
+  assert.deepEqual(dormantWorldLines(ids, []), ['w01-01', 'w01-04', 'w02-03', 'w09-02']);
+  assert.deepEqual(dormantWorldLines(ids, ['W01', 'W02']), ['w09-02']);
+  assert.deepEqual(dormantWorldLines(ids, ['W01', 'W02', 'W09']), []);
 });

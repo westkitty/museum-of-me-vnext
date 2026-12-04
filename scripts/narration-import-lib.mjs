@@ -36,6 +36,23 @@ export function audioFormat(bytes) {
   return null;
 }
 
+/** The published narration folder: only active pocket worlds' lines may go there. */
+export const PUBLISHED_DIR = 'src/assets/audio/narration';
+export const ACTIVE_WORLDS_FILE = 'src/world/pocket/activeWorlds.json';
+
+/**
+ * Narration lines for pocket worlds that are not active (IDs like `w01-02` for
+ * world W01). A dormant world's material must not ship, so these lines are held
+ * back from the published folder until their world is activated.
+ */
+export function dormantWorldLines(ids, activeWorlds) {
+  const active = new Set(activeWorlds);
+  return ids.filter((id) => {
+    const m = /^w(\d\d)-\d\d$/.exec(id);
+    return Boolean(m && !active.has(`W${m[1]}`));
+  });
+}
+
 export function sha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
 }
