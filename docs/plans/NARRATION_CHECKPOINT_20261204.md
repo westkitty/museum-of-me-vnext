@@ -68,11 +68,34 @@ Re-imported with `--review` into the local preview:
 
 0 errors, 0 warnings; the 9 left-out files were removed from the preview folder and manifest. Staged originals are unchanged.
 
+## Owner-requested re-renders (2026-12-04)
+
+The 9 "Needs re-render" takes were rendered again on Big Mac with the same guarded runner logic as the earlier replacements (exact cloned voice verified, receipt before each submission, no resubmission, downloaded checksum checked). New folder only: `master-split/owner-rerenders-20261204/`; nothing in `clips/`, `receipts/` or `recovered-renders/` was touched.
+
+| Take | Seconds | Whisper check |
+|---|---|---|
+| `hot-04` | 5.52 | flagged (edges differ) |
+| `lag-06` | 4.72 | flagged (edges differ) |
+| `pk-02` | 5.36 | pass |
+| `rel-03` | 6.40 | flagged (edges differ) |
+| `rel-04` | 7.04 | flagged (edges differ) |
+| `rel-05` | 4.24 | pass |
+| `saf-03` | 4.24 | flagged (edges differ) |
+| `ski-02` | 6.32 | flagged (edges differ) |
+| `wfl-03` | 6.96 | pass |
+
+- Copied to `~/.museum-narration-private/stage-20261204-rerenders/`. All 9 copies match their Big Mac hashes and receipts, and all 250 takes match the new `approvals.json`.
+- The 9 are new takes recorded as `uncertain`, so they don't play. The old "Needs re-render" verdicts are stale for them. A dry-run import gives the same 241 clips.
+
 ## Still pending
 
-- **Re-renders of the 9 takes:** requested by the owner on 2026-12-04. Each replacement is a new take and needs fresh owner approval before it plays.
+- **Owner listening review of the 9 new takes:**
+  ```sh
+  npm run review:narration -- --approvals ~/.museum-narration-private/stage-20261204-rerenders/approvals.json --clips ~/.museum-narration-private/stage-20261204-rerenders/takes --decisions ~/.museum-narration-private/review-decisions.json
+  ```
+  Then import with the same `--approvals` and `--clips` and `--review ~/.museum-narration-private/review-decisions.json`.
 - **Final audio sign-off and encoding** before anything is imported into the published `src/assets/audio/narration/`. 241 WAVs are far over the 20 MB budget.
 
 ## Exact next step
 
-Render the 9 replacements on Big Mac into a new folder, stage them, and put them through the review tool.
+The owner listens to the 9 new takes and marks each one Acceptable or Needs re-render.
