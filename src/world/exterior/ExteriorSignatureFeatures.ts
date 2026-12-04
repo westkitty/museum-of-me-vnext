@@ -978,48 +978,70 @@ export class ExteriorSignatureFeatures {
     }
 
     // Monumental Raptor Sculpture ("Wings of Dawn") on basalt plinth
-    const plinthGeo = this.scope.track(new THREE.CylinderGeometry(1.65, 1.95, 1.25, 8));
+    const plinthGeo = this.scope.track(new THREE.CylinderGeometry(1.65, 1.95, 1.8, 8));
     const plinth = new THREE.Mesh(plinthGeo, this.darkBasaltMat);
-    plinth.position.set(center[0], center[1] + 1.65, center[2] - 4.5);
+    plinth.position.set(center[0], center[1] + 1.9, center[2] - 4.5);
     plinth.castShadow = true;
     group.add(plinth);
-    this.collision.addBox([center[0], center[1] + 1.65, center[2] - 4.5], [1.8, 0.7, 1.8]);
+    this.collision.addBox([center[0], center[1] + 1.9, center[2] - 4.5], [1.8, 0.95, 1.8]);
 
-    // Heraldic soaring bronze osprey/raptor sculpture
+    // Lift the bird above the woodland crown line so the path approach reveals
+    // a complete winged silhouette, rather than just two tips behind the plinth.
     const sculptureGroup = new THREE.Group();
-    sculptureGroup.position.set(center[0], center[1] + 2.3, center[2] - 4.5);
+    sculptureGroup.position.set(center[0], center[1] + 3.8, center[2] - 4.5);
 
     // Stylized raptor torso & head
-    const bodyGeo = this.scope.track(new THREE.ConeGeometry(0.65, 2.2, 6));
-    const body = new THREE.Mesh(bodyGeo, this.verdigrisMat);
+    const bodyGeo = this.scope.track(new THREE.ConeGeometry(0.85, 4.0, 6));
+    const body = new THREE.Mesh(bodyGeo, this.bronzeMat);
     body.rotation.x = 0.35;
     body.castShadow = true;
     sculptureGroup.add(body);
 
-    const headGeo = this.scope.track(new THREE.ConeGeometry(0.35, 0.75, 5));
+    const headGeo = this.scope.track(new THREE.ConeGeometry(0.45, 1.0, 5));
     const head = new THREE.Mesh(headGeo, this.bronzeMat);
-    head.position.set(0, 1.15, 0.45);
+    head.position.set(0, 2.1, 0.55);
     head.rotation.x = -0.85;
     head.castShadow = true;
     sculptureGroup.add(head);
 
-    // Swept-back expansive wings
+    // Broad, notched feather planes make the bird recognizable at path distance.
+    // The two existing wing meshes keep the draw count steady.
+    const wingOutline = new THREE.Shape();
+    wingOutline.moveTo(0.2, 0.35);
+    wingOutline.lineTo(0.8, 1.05);
+    wingOutline.lineTo(1.75, 1.45);
+    wingOutline.lineTo(2.8, 1.85);
+    wingOutline.lineTo(4.65, 2.85);
+    wingOutline.lineTo(4.45, 2.3);
+    wingOutline.lineTo(3.8, 1.65);
+    wingOutline.lineTo(3.35, 1.35);
+    wingOutline.lineTo(3.05, 1.5);
+    wingOutline.lineTo(2.65, 1.0);
+    wingOutline.lineTo(2.35, 1.2);
+    wingOutline.lineTo(1.85, 0.65);
+    wingOutline.lineTo(1.55, 0.85);
+    wingOutline.lineTo(0.95, 0.35);
+    wingOutline.closePath();
+    const wingGeo = this.scope.track(new THREE.ExtrudeGeometry(wingOutline, {
+      depth: 0.16, bevelEnabled: false, curveSegments: 1,
+    }));
     for (const wingSide of [-1, 1]) {
-      const wingGeo = this.scope.track(new THREE.BoxGeometry(2.4, 0.12, 1.1));
       const wing = new THREE.Mesh(wingGeo, this.verdigrisMat);
-      wing.position.set(wingSide * 1.55, 0.65, -0.35);
-      wing.rotation.set(0.2, wingSide * 0.45, wingSide * 0.55);
+      wing.position.set(0, 0.55, -0.35);
+      wing.scale.x = wingSide;
       wing.castShadow = true;
       sculptureGroup.add(wing);
       // ISLAND-01b: a warm bronze leading edge with a thin amber line separates
       // the verdigris wings from the green garden behind them.
-      const edgeGeo = this.scope.track(new THREE.BoxGeometry(2.46, 0.16, 0.14));
+      const edgeGeo = this.scope.track(new THREE.BoxGeometry(4.85, 0.18, 0.18));
       const edge = new THREE.Mesh(edgeGeo, this.bronzeMat);
-      edge.position.set(0, 0.02, 0.58);
+      edge.position.set(2.35, 1.5, 0.2);
+      edge.rotation.z = 0.38;
       wing.add(edge);
-      const glintGeo = this.scope.track(new THREE.BoxGeometry(2.3, 0.035, 0.035));
+      const glintGeo = this.scope.track(new THREE.BoxGeometry(4.6, 0.045, 0.045));
       const glint = new THREE.Mesh(glintGeo, this.amberGlowMat);
-      glint.position.set(0, 0.1, 0.66);
+      glint.position.set(2.35, 1.62, 0.31);
+      glint.rotation.z = 0.38;
       wing.add(glint);
     }
     group.add(sculptureGroup);

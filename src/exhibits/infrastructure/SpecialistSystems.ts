@@ -120,6 +120,11 @@ export class SpecialistSystems extends ExhibitBase {
     this.group.add(syntheticLabel);
     scope.track(syntheticLabel.geometry);
 
+    const faceIdentity = buildLabel(scope, 'Big Mac FaceTools', 2.3, 0.25);
+    faceIdentity.position.set(-2.2, 3.4, -4.2);
+    this.group.add(faceIdentity);
+    scope.track(faceIdentity.geometry);
+
     const faceConsole = buildConsole(scope, 0.6, 0.46, 1.0, metal);
     faceConsole.position.set(-2.2, 0, -2.2);
     this.group.add(faceConsole);
@@ -160,6 +165,11 @@ export class SpecialistSystems extends ExhibitBase {
     fictionLabel.position.set(2.2, 2.2, -4.2);
     this.group.add(fictionLabel);
     scope.track(fictionLabel.geometry);
+
+    const researchIdentity = buildLabel(scope, 'OSINT Box', 2.3, 0.25);
+    researchIdentity.position.set(2.2, 3.4, -4.2);
+    this.group.add(researchIdentity);
+    scope.track(researchIdentity.geometry);
 
     const caseConsole = buildConsole(scope, 0.6, 0.46, 1.0, metal);
     caseConsole.position.set(2.2, 0, -2.2);
