@@ -87,6 +87,16 @@ export class UtilityBench extends ExhibitBase {
       this.group.add(leg);
     }
 
+    // Name the three projects on the visitor-facing edge of their shared bench.
+    for (const [name, x] of [
+      ['DexCleaner', -1.85], ['DexSort', 0], ['SpaceWise', 1.85],
+    ] as const) {
+      const identity = buildLabel(scope, name, 1.62, 0.28);
+      identity.position.set(x, 0.72, -2.82);
+      this.group.add(identity);
+      scope.track(identity.geometry);
+    }
+
     // ── the bins ──
     const random = rng(20240);
     BINS.forEach((bin, i) => {
