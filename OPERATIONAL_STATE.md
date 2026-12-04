@@ -6,11 +6,13 @@
   "project_name": "Museum of Me — The Reliquary of Iterative Becoming vNext",
   "project_root": "/Users/andrew/museum of me/museum-of-me-vnext",
   "schema_version": 1,
-  "state_revision": 146,
+  "state_revision": 147,
   "last_updated": "2026-12-04",
   "linked_parent_state": "Museum_of_Me_vNext_Workspace/.../03_build_plan/OPERATIONAL_STATE_build_plan.md"
 }
 -->
+
+**W04 Mezzanine facade candidate (2026-12-04):** Six scoped cyan/magenta equalizer bars now identify the previously blank Mezzanine face from the Digital Beat World arrival plaza while leaving the EQ stair open. [Same-spawn Chrome/Metal comparison and focused journey evidence](docs/evidence/phase2-w04-20261204/README.md) support the local art slice. Exact-head CI, merge and Pages remain pending; W04 stays dormant in production. Physical-device, owner and V7 performance acceptance remain open.
 
 **Phase II audit-fix candidate (2026-12-04):** E20 and E35 now name all five projects on their visitor-facing hero stations; the rear Wings of Dawn landmark has a raised, feathered silhouette; and the exterior evidence cameras use valid visitor poses. [Exhibit comparison](docs/evidence/phase2-exhibit-identity-20261203/README.md) and [rear-garden comparison](docs/evidence/phase2-rear-garden-20261203/README.md) are fixed-view Chrome/Metal observations, not human or physical-device acceptance. CI, merge, Pages and hosted verification are pending for this candidate. The production pocket-world manifest stays empty.
 
