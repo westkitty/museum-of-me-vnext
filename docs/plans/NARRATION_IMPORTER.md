@@ -1,69 +1,93 @@
-# Narration clip importer — how to connect it
+# Narration — staging, review, import and playback
 
-Written 2026-12-04. Status: **importer and tests only. No narration clip is wired into the museum yet**, because no clip has an explicit owner approval.
+Updated 2026-12-04. Local work on `claude/narration-importer-20261204`; not pushed.
 
-## What exists
+## The pieces
 
-- `scripts/import-narration.mjs` (`npm run import:narration -- …`) with its checks in `scripts/narration-import-lib.mjs`.
-- `scripts/narration-import.test.mjs`: 8 tests that use synthetic sine-tone WAVs only. They run inside `npm run test:release-tools` and the gate.
-
-The importer imports a clip **only** when an approval file marks it `"decision": "approved"`. A rendered clip, a zip, an index file or a passing machine check is never approval. `flagged`, `uncertain`, `rejected` and entries with no decision are skipped and listed. IDs and captions come from `docs/plans/NARRATOR_SCRIPT_250_20261201.md`. The importer never edits the script, guesses an ID or renders audio.
-
-What it catches:
-
-| Code | Meaning | Effect |
+| Step | Command | Writes |
 |---|---|---|
-| `unknown-id` | ID is not in the narrator script | error |
-| `id-file-mismatch` | file is not named for its ID (e.g. `arr-02.wav` for `arr-01`) | error |
-| `duplicate-id` | the same ID appears twice | error |
-| `duplicate-audio` | two approved IDs have identical audio | error |
-| `bad-checksum` | file's sha256 differs from the approved sha256, or the sum is missing | error |
-| `bad-format` | bytes are not WAV, OGG or M4A matching the extension | error |
-| `bad-path` | file path leaves the clip folder | error |
-| `bad-manifest` | approval file is not `museum-narration-approvals/1` | error |
-| `missing-file` | an approved clip's file is not there | warning: that clip is left out (`--strict` makes it an error) |
+| Stage verified takes | `npm run stage:narration -- …` | a new private folder outside the repo (never under iCloud Desktop/Documents) |
+| Listen and decide | `npm run review:narration -- …` | a review-decisions file outside the repo |
+| Import | `npm run import:narration -- …` | `src/assets/audio/narration-local/` (private preview, git-ignored) or `src/assets/audio/narration/` (published) |
+| Play | the museum, at its triggers | — |
 
-Any error means **nothing is written** (exit 1).
+No step renders, re-splits or edits audio, and none edits `docs/plans/NARRATOR_SCRIPT_250_20261201.md`.
 
-## Step 1: the owner's approval file
+### Approvals and review flags
 
-Only the owner writes this. Copy each `sha256` from the clip you listened to and approved, for example from `Museum-of-Me-Projector-001-025-Index.json`.
+- An approval names one **exact take**: script ID + sha256.
+- Staging marks every verified take `"decision": "approved", "provisional": true`. That approval is for local preview only.
+- Each take's review flag rides along separately and is never a decision:
+  - `flagged-split`;
+  - `replacement-needs-listening`;
+  - none.
+- A review decision overrides the base approval for the exact take only:
+  - Acceptable → approved, no longer provisional.
+  - Needs re-render → flagged, so the take is left out.
+- A review about a different take of that ID is reported `STALE` and ignored. A replacement take therefore always needs fresh approval.
+- Re-running the importer is cheap and idempotent:
+  - identical files aren't copied again;
+  - clip files it no longer accepts are removed.
 
-```json
-{
-  "schema": "museum-narration-approvals/1",
-  "approvedBy": "<owner>",
-  "approvedAt": "2026-12-04",
-  "clips": [
-    { "id": "arr-01", "file": "arr-01.wav", "sha256": "<64 hex>", "decision": "approved" },
-    { "id": "arr-02", "file": "arr-02.wav", "sha256": "<64 hex>", "decision": "flagged", "note": "pace too fast" }
-  ]
-}
-```
+  Applying a review decision means re-running the import with `--review`. Nothing is re-staged or re-approved.
 
-## Step 2: run it
+### The museum side
+
+- `src/audio/NarrationPlayer.ts` says lines through the existing `AudioManager`: its AudioContext, its `AudioAssetLoader` and its effects bus. Master mute, effects volume and tab suspension apply unchanged.
+- The caption goes up first through `hud.announce`. If sound is muted, not yet unlocked, or the clip is missing or broken, the caption is all that shows.
+- Nothing awaits narration before movement.
+- Only lines in the imported manifest exist; unapproved script lines are never shown.
+- Triggers wired:
+  - `arr-01` when the visitor first enters from the arrival screen;
+  - `ctl-07` on the first opening of the visitor menu;
+  - `ctl-13` on the first opening of the passport.
+- **Private preview:** `npm run dev`, then open `/?qa=1&narration=local`. Production builds never contain the preview. `verify:dist` fails on any narrator clip not in the published manifest, and on any preview code.
+
+## Running it against the real packs
 
 ```sh
-npm run import:narration -- --approvals <approvals.json> --clips <clip folder> --dry-run
-npm run import:narration -- --approvals <approvals.json> --clips <clip folder> --out src/assets/audio/narration
+# 1. Stage (example: the 2026-12-04 run)
+npm run stage:narration -- --stage ~/.museum-narration-private/stage-<date> \
+  --pack ~/Downloads/Museum-of-Me-Projector-001-025.zip … --pack ~/Downloads/Museum-of-Me-Projector-101-125.zip \
+  --remote <ssh target> --remote-root <narrator project root on that Mac>
+# 2. Review the flagged takes (private page on 127.0.0.1)
+npm run review:narration -- --approvals <stage>/approvals.provisional.json --clips <stage>/takes \
+  --decisions ~/.museum-narration-private/review-decisions.json
+# 3. Import into the private preview, with review decisions applied
+npm run import:narration -- --approvals <stage>/approvals.provisional.json --clips <stage>/takes \
+  --review ~/.museum-narration-private/review-decisions.json --out src/assets/audio/narration-local
+# 4. Preview: npm run dev, open /?qa=1&narration=local
+# 5. Browser smoke (quiet host only):
+npx playwright test --config tests/narration-local/playwright.config.ts
 ```
 
-The output folder gets the verified clips, named `<id>.<ext>`, plus `narration-clips.json` with id, file, sha256, bytes and caption for each.
+**Publishing:**
+- This requires the owner's final audio sign-off. It isn't done.
+- It means importing signed-off takes with `--out src/assets/audio/narration`.
+- Check `npm run check:budgets` before then: 250 WAVs are about 260 MB. Encoding them, for example to mono OGG as in `NARRATOR_VOICE_PLAN_20261201.md` §4, would be a separate, owner-approved step.
 
-## Step 3: wire one playback path (not done yet)
+## What each check catches
 
-Follow `src/world/pocket/w01/w01Music.ts`, which already registers local audio:
+**Importer errors** (nothing is written):
+- `unknown-id`
+- `id-file-mismatch`
+- `duplicate-id`
+- `duplicate-audio`
+- `bad-checksum`
+- `bad-format`
+- `bad-path`
+- `bad-manifest`
 
-1. For each entry in `narration-clips.json`:
-   - register one `kind: 'audio'` asset in `src/assets/manifest.ts` style, with `url` from a local `import … ?url` and `processedHash` set to the sha256;
-   - check `budgetKB` against `npm run check:budgets`.
-2. Play through the existing `AudioManager` / `AudioAssetLoader`; there's no new player. `NARRATOR_VOICE_PLAN_20261201.md` §5 describes the `voice` bus and `playVoice`.
-3. **A missing clip must never block the visitor.**
-   - `narration-clips.json` only lists verified files.
-   - At runtime, catch `AudioAssetLoadError` and the cancelled-load error, and show the caption alone.
-   - Never await narration before movement, arrival or a world transition.
-4. Add a browser smoke test, run only when the Mac passes quiet-host admission:
-   - the approved clip's caption appears once;
-   - removing its file still lets the visitor walk on with the caption alone.
+`missing-file` is a warning: only that clip is left out.
 
-Before wiring, check open Codex PRs and worktrees for the files you'd touch (`AudioManager.ts`, `App.ts`, `Preferences.ts`, the HUD) and stay out of any they own.
+**Staging** reports, and never guesses:
+- a pack item whose number, ID or checksum disagrees with its index or the script;
+- a remote take whose copy differs from its source hash, or from its own render record;
+- conflicts, unsafe paths, missing QA or render records;
+- absent script IDs.
+
+**Review tool:**
+- serves only listed takes;
+- refuses a decision for a take whose file changed;
+- requires a per-run token and a loopback Host;
+- won't write decisions inside the repo.

@@ -1,0 +1,51 @@
+# Narration checkpoint — 2026-12-04
+
+Branch `claude/narration-importer-20261204` in the isolated Claude worktree, based on main `b5cafeb`. All commits are local; nothing is pushed.
+
+## Done and verified
+
+| Commit | Slice | Proof |
+|---|---|---|
+| `d6e5e76` | standalone importer | 8 node tests |
+| `78334d2` | staging, exact-take review tool, idempotent import | node tests: staging 5, review 2 (server: loopback, token, Host, outside-repo writes) |
+| `93f7c1c` | NarrationPlayer through the existing AudioManager; arrival and control-room triggers | vitest: 10 adapter tests on the real AudioManager/AudioAssetLoader, 4 synthetic round-trip tests |
+| `2977e98` | private preview kept out of production builds; release verifier guard | rebuilt `dist/`: 0 WAVs, `verify:dist` PASS, initial visit 12.59 MB / 20 MB; regression test |
+
+`npm run test:release-tools`: 29/29. Typecheck and full lint pass.
+
+## Real audio, local only
+
+- **Staged:** 250 verified WAVs, one per script ID, 250 unique checksums, none absent, no problems. Folder: `~/.museum-narration-private/stage-20261204/`, outside the repo and iCloud.
+  - 125 from the five Projector packs, each verified against its own index; every caption matches the script.
+  - 99 Big Mac split takes, each copy hash-checked against its source on Big Mac.
+  - 26 Big Mac replacement renders, each checked against its render record as well.
+- **Review queues:** 218 takes outside any queue; 32 flagged (25 `flagged-split`, 7 `replacement-needs-listening`).
+- **Imported into the git-ignored local preview:** 250 mapped, all provisional, 32 still flagged. A re-import copied nothing and removed nothing.
+- **Not copied:** no master WAV, no alternate takes, no reference rows. No audio is in Git.
+
+## Browser smoke of real triggers (quiet host, installed Chrome, real local preview)
+
+`npx playwright test --config tests/narration-local/playwright.config.ts`: 1/1 passed in 2.0 minutes. Admission readings beforehand: load 2.27, busiest outside process 41%, 53% memory free, pressure green.
+
+| Trigger | Result |
+|---|---|
+| `arr-01`, arrival entry | played 6.16 s; caption equals the script; entry did not wait |
+| `ctl-07`, first visitor-menu opening | played 5.52 s; once per visit |
+| `ctl-13`, first passport opening | played 6.80 s |
+
+Other checks:
+- `arr-02` with its file returning 404 → failed, caption shown.
+- `arr-03` → interrupted by `arr-04`, which played; replay played `arr-04` again.
+- `arr-05` while muted → caption only; no request for its audio.
+- Flagged take `obs-04` (`flagged-split`) played.
+- No page errors.
+
+## Still pending
+
+- **Full `npm run gate`:** only on a quiet host.
+- **Owner listening review** of the 32 flagged takes with `npm run review:narration`, then re-import with `--review`.
+- **Final audio sign-off** before anything is imported into the published `src/assets/audio/narration/`.
+
+## Exact next step
+
+On a quiet host, run `npm run gate`. Then the owner reviews the 32 flagged takes with `npm run review:narration`.
