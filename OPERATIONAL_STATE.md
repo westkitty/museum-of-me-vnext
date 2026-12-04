@@ -6,11 +6,13 @@
   "project_name": "Museum of Me — The Reliquary of Iterative Becoming vNext",
   "project_root": "/Users/andrew/museum of me/museum-of-me-vnext",
   "schema_version": 1,
-  "state_revision": 145,
-  "last_updated": "2026-12-03",
+  "state_revision": 146,
+  "last_updated": "2026-12-04",
   "linked_parent_state": "Museum_of_Me_vNext_Workspace/.../03_build_plan/OPERATIONAL_STATE_build_plan.md"
 }
 -->
+
+**Phase II audit-fix candidate (2026-12-04):** E20 and E35 now name all five projects on their visitor-facing hero stations; the rear Wings of Dawn landmark has a raised, feathered silhouette; and the exterior evidence cameras use valid visitor poses. [Exhibit comparison](docs/evidence/phase2-exhibit-identity-20261203/README.md) and [rear-garden comparison](docs/evidence/phase2-rear-garden-20261203/README.md) are fixed-view Chrome/Metal observations, not human or physical-device acceptance. CI, merge, Pages and hosted verification are pending for this candidate. The production pocket-world manifest stays empty.
 
 **W03 gallery source checkpoint (2026-12-03):** Two scoped brass clock faces now break up the blank Escapement Gallery wall visible from arrival. [Rendered comparison and a complete focused Chrome/Metal keyboard journey](docs/plans/PHASE2_W03_GALLERY_20261203.md) support this local art slice. CI and publication require independent owning-system readback. W03 remains dormant in production; touch on this revision, owner/device and performance acceptance remain open.
 

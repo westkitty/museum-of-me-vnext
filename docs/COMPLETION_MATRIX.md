@@ -1,5 +1,7 @@
 # Museum of Me — Completion Matrix and Outstanding-Work Queue
 
+**Phase II audit-fix candidate, 2026-12-04:** E20 DexCleaner/DexSort/SpaceWise and E35 Big Mac FaceTools/OSINT Box now have visitor-facing hero-station labels. The rear Wings of Dawn sculpture is raised and has a broad feathered silhouette; invalid ravine/rear evidence camera poses were corrected. [E20/E35](evidence/phase2-exhibit-identity-20261203/README.md) and [rear garden](evidence/phase2-rear-garden-20261203/README.md) provide bounded Chrome/Metal views and focused checks. Combined exact-head CI, merge, Pages and human/device acceptance remain pending; 0/11 pocket worlds active.
+
 **W03 gallery source checkpoint, 2026-12-03:** Two brass dials give the Escapement Gallery an arrival-facing identity. [Rendered comparison and a complete focused Chrome/Metal keyboard journey](plans/PHASE2_W03_GALLERY_20261203.md) support the local art slice. CI/publication, touch on this revision, owner/device and performance acceptance require separate proof. W03 remains dormant in production.
 
 **W02 arrival source checkpoint, 2026-12-03:** The root arches were placed farther along the Prehistoric Fern Island route. [Rendered before/after and a complete focused Chrome/Metal keyboard journey](plans/PHASE2_W02_ARRIVAL_20261203.md) support this local visual slice. CI and publication require independent owning-system readback. W02 remains dormant in production; touch on this revision, physical-device and owner acceptance are unverified.
