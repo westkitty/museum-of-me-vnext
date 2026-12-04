@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { DEFAULT_SCRIPT, parseScript } from './narration-import-lib.mjs';
+import { DEFAULT_SCRIPT, parseScript, sha256 } from './narration-import-lib.mjs';
 
 // The release dist by default; a directory argument checks another build (used by its regression test).
 const root = process.argv[2] ?? 'dist';
@@ -70,14 +70,20 @@ if (!active.includes('W01') && worldFiles.some((name) => /w01-(bass|drums|other)
   errors.push('W01 music stems leaked into a build without W01');
 }
 
-// Narration: a release may carry only clips imported into the published folder.
-// The private local preview (src/assets/audio/narration-local/) must never ship.
+// Narration: a release may carry only the exact clips imported into the
+// published folder (same ID, format and bytes). The private local preview
+// (src/assets/audio/narration-local/) must never ship.
 const narratorIds = new Set(parseScript(readFileSync(DEFAULT_SCRIPT, 'utf8')).keys());
 const publishedNarration = 'src/assets/audio/narration/narration-clips.json';
-const publishedIds = new Set(existsSync(publishedNarration) ? (JSON.parse(readFileSync(publishedNarration, 'utf8')).clips ?? []).map((clip) => clip.id) : []);
+const publishedClips = existsSync(publishedNarration) ? (JSON.parse(readFileSync(publishedNarration, 'utf8')).clips ?? []) : [];
+const publishedIds = new Set(publishedClips.map((clip) => clip.id));
+const publishedFiles = new Map(publishedClips.map((clip) => [clip.file, clip.sha256]));
 for (const name of rel) {
-  const match = /(?:^|\/)([a-z]+-\d\d)-[^/]+\.(wav|ogg|m4a)$/i.exec(name);
-  if (match && narratorIds.has(match[1]) && !publishedIds.has(match[1])) errors.push(`narration audio not in the published narration manifest leaked into the build: ${name}`);
+  const match = /(?:^|\/)([a-z0-9]+-\d\d)-[^/]+\.(wav|ogg|m4a)$/i.exec(name);
+  if (!match || !narratorIds.has(match[1])) continue;
+  const expected = publishedFiles.get(`${match[1]}.${match[2].toLowerCase()}`);
+  if (!expected) errors.push(`narration audio not in the published narration manifest leaked into the build: ${name}`);
+  else if (sha256(readFileSync(join(root, name))) !== expected) errors.push(`narration audio differs from its published take: ${name}`);
 }
 const jsChunks = rel.filter((name) => /^assets\/.+\.js$/.test(name));
 for (const chunk of jsChunks) {
