@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { landscapeDetail } from './LandscapeShading';
+import { attributeCompiles, MAX_COMPILE_ATTRIBUTIONS } from './compileAttribution';
 import { bakeEnvironment, type EnvironmentKind } from './MuseumEnvironments';
 import { QUALITY, type QualitySettings, type QualityTier } from './QualityTiers';
 import { SustainedFrameWait } from '../util/yieldToEventLoop';
@@ -34,7 +35,12 @@ export class RendererHost {
     grownSlices: 0, largestSliceMs: 0,
   };
   /** Shader programs compiled while drawing a visible frame (each one stalls that frame). */
-  readonly frameTelemetry = { compilesInFrame: 0, framesWithCompile: 0 };
+  readonly frameTelemetry = {
+    compilesInFrame: 0,
+    framesWithCompile: 0,
+    /** Which drawables caused them (first few only), so a failing gate names its cause. */
+    compileAttributions: [] as string[],
+  };
   private readonly frameWaiters: (() => void)[] = [];
   /** Drawables waiting for their first GPU upload, a few per frame (see uploadBatch). */
   private readonly uploadQueue: { object: THREE.Object3D; world: THREE.Object3D }[] = [];
@@ -512,6 +518,14 @@ export class RendererHost {
     if (compiled > 0) {
       this.frameTelemetry.compilesInFrame += compiled;
       this.frameTelemetry.framesWithCompile++;
+      const attributions = this.frameTelemetry.compileAttributions;
+      const programs = (this.renderer.info.programs ?? []) as unknown as { name?: string; type?: string }[];
+      attributions.push(...attributeCompiles(
+        this.scene,
+        this.renderer.properties,
+        programs.slice(-compiled),
+        MAX_COMPILE_ATTRIBUTIONS - attributions.length,
+      ));
     }
     if (!this.environmentWarmupStarted) void this.warmEnvironment();
   }
