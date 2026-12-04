@@ -40,12 +40,39 @@ Other checks:
 - Flagged take `obs-04` (`flagged-split`) played.
 - No page errors.
 
+## Full gate (quiet host)
+
+`npm run gate` on `f7960e1`: PASS, exit 0, 11:33–11:35. Admission reading: load 2.89, busiest outside process under 30%, 74% memory free, pressure green.
+- vitest 156 files / 1,488 tests; release tools 29/29; typecheck and lint;
+- every validator, QA report, build, budgets (initial visit 12.59 MB / 20 MB);
+- `verify:dist`: 0 published narration clips, no private preview audio or code.
+
+## Owner listening review (complete)
+
+All 32 flagged takes reviewed. Decisions are in `~/.museum-narration-private/review-decisions.json`, each bound to its exact checksum. 31 were made on the review page; `zip-02` was approved by the owner in chat and recorded through the same server check.
+
+| Verdict | Count | Takes |
+|---|---|---|
+| Acceptable | 23 | `fsh-05`, `lag-04`, `lag-08`, `lag-12`, `obs-04`, `pk-03`, `pk-04`, `pk-05`, `pkt-02`, `pkt-07`, `pkt-09`, `rel-01`, `rel-06`, `rel-10`, `roo-01`, `roo-04`, `ski-03`, `sky-06`, `w01-01`, `wfl-01`, `zip-02`, `zip-03`, `zip-04` |
+| Needs re-render | 9 | `hot-04`, `lag-06`, `pk-02`, `rel-03`, `rel-04`, `rel-05`, `saf-03`, `ski-02`, `wfl-03` |
+
+Re-imported with `--review` into the local preview:
+
+| | Takes |
+|---|---|
+| In the preview | 241 of 250 |
+| Approved after listening | 23 |
+| Still provisional (never flagged) | 218 |
+| Left out, need re-render (caption only) | 9 |
+| Flagged and unreviewed | 0 |
+
+0 errors, 0 warnings; the 9 left-out files were removed from the preview folder and manifest. Staged originals are unchanged.
+
 ## Still pending
 
-- **Full `npm run gate`:** only on a quiet host.
-- **Owner listening review** of the 32 flagged takes with `npm run review:narration`, then re-import with `--review`.
-- **Final audio sign-off** before anything is imported into the published `src/assets/audio/narration/`.
+- **Re-renders of the 9 takes:** requested by the owner on 2026-12-04. Each replacement is a new take and needs fresh owner approval before it plays.
+- **Final audio sign-off and encoding** before anything is imported into the published `src/assets/audio/narration/`. 241 WAVs are far over the 20 MB budget.
 
 ## Exact next step
 
-On a quiet host, run `npm run gate`. Then the owner reviews the 32 flagged takes with `npm run review:narration`.
+Render the 9 replacements on Big Mac into a new folder, stage them, and put them through the review tool.
