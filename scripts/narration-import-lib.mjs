@@ -97,7 +97,49 @@ export function validateNarrationImport({ approvals, script, clipsDir, strict = 
     const sameAudio = seenAudio.get(actual);
     if (sameAudio) { fail('duplicate-audio', id, `${file} is the same audio as ${sameAudio}`); continue; }
     seenAudio.set(actual, id);
-    accepted.push({ id, source: full, file: `${id}.${format}`, sha256: actual, bytes: bytes.length, caption: script.get(id) });
+    accepted.push({
+      id, source: full, file: `${id}.${format}`, sha256: actual, bytes: bytes.length, caption: script.get(id),
+      provisional: entry.provisional === true,
+      reviewFlag: entry.reviewFlag ?? null,
+      review: entry.review ?? null,
+    });
   }
   return { errors, warnings, skipped, accepted };
+}
+
+/**
+ * Applies later review files on top of a base approval file. A review decision
+ * overrides the base only for the exact take: same ID and same sha256. A
+ * decision about a different take of that ID is stale and is reported, never
+ * applied. Returns { approvals, errors, stale, applied }.
+ */
+export function mergeApprovals(base, reviews) {
+  const errors = [];
+  const stale = [];
+  let applied = 0;
+  if (!base || base.schema !== APPROVALS_SCHEMA || !Array.isArray(base.clips)) {
+    return { approvals: base, errors: [{ code: 'bad-manifest', id: null, detail: 'base approval file' }], stale, applied };
+  }
+  const clips = base.clips.map((clip) => ({ ...clip }));
+  const byId = new Map();
+  for (const clip of clips) if (typeof clip?.id === 'string' && !byId.has(clip.id)) byId.set(clip.id, clip);
+  for (const [n, review] of reviews.entries()) {
+    if (!review || review.schema !== APPROVALS_SCHEMA || !Array.isArray(review.clips)) {
+      errors.push({ code: 'bad-manifest', id: null, detail: `review file ${n + 1}` });
+      continue;
+    }
+    const seen = new Set();
+    for (const decision of review.clips) {
+      if (seen.has(decision?.id)) { errors.push({ code: 'duplicate-id', id: decision?.id, detail: `review file ${n + 1} repeats it` }); continue; }
+      seen.add(decision?.id);
+      const target = byId.get(decision?.id);
+      if (!target) { stale.push({ id: decision?.id, detail: 'no such take in the base file' }); continue; }
+      if (decision.sha256 !== target.sha256) { stale.push({ id: decision.id, detail: `review is for take ${decision.sha256}, current take is ${target.sha256}` }); continue; }
+      target.decision = decision.decision;
+      target.provisional = false;
+      target.review = { decision: decision.decision, reviewedAt: decision.reviewedAt ?? null, note: decision.note ?? null };
+      applied++;
+    }
+  }
+  return { approvals: { ...base, clips }, errors, stale, applied };
 }
