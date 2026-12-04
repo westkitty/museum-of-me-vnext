@@ -35,9 +35,11 @@ test('entering and touring the museum compiles no shader inside a visible frame'
     await director.prepareInterior();
     progress('warming');
     for (let i = 0; i < 1800 && !(app.interiorWorldWarmed && director.entranceIsReady()); i++) await wait(100);
-    const before = { ...app.renderer.frameTelemetry, compileAttributions: [...app.renderer.frameTelemetry.compileAttributions] };
+    const telemetry = app.renderer.frameTelemetry;
+    const before = { ...telemetry, compileAttributions: [...telemetry.compileAttributions], compiledProgramIds: [...telemetry.compiledProgramIds] };
     // Start-up compiles are allowed; attribute only what the tour compiles.
-    app.renderer.frameTelemetry.compileAttributions.length = 0;
+    telemetry.compileAttributions.length = 0;
+    telemetry.compiledProgramIds.length = 0;
     const south = PLACEMENTS.find((placement) => placement.wing === 'south')!;
     app.player.position.set(...south.doorway);
     await wait(500);
@@ -55,7 +57,7 @@ test('entering and touring the museum compiles no shader inside a visible frame'
       committed,
       warmed: app.interiorWorldWarmed,
       before,
-      after: { ...app.renderer.frameTelemetry, compileAttributions: [...app.renderer.frameTelemetry.compileAttributions] },
+      after: { ...telemetry, compileAttributions: [...telemetry.compileAttributions], compiledProgramIds: [...telemetry.compiledProgramIds] },
       visibleLights: app.lighting.activePointLights,
       warm: { ...app.renderer.warmTelemetry },
     };
@@ -69,7 +71,7 @@ test('entering and touring the museum compiles no shader inside a visible frame'
   // failure is diagnosable from its log alone.
   expect(
     result.after.compilesInFrame - result.before.compilesInFrame,
-    `shaders compiled inside visible frames after start-up: ${JSON.stringify(result.after.compileAttributions)}`,
+    `shaders compiled inside visible frames after start-up: ${JSON.stringify(result.after.compileAttributions)}; program IDs (this run only): ${JSON.stringify(result.after.compiledProgramIds)}`,
   ).toBe(0);
   expect(errors).toEqual([]);
 });
