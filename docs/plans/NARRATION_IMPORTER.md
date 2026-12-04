@@ -1,6 +1,6 @@
 # Narration — staging, review, import and playback
 
-Updated 2026-12-04. Local work on `claude/narration-importer-20261204`; not pushed.
+Updated 2026-12-04. Work on `claude/narration-importer-20261204`.
 
 ## The pieces
 
@@ -9,9 +9,10 @@ Updated 2026-12-04. Local work on `claude/narration-importer-20261204`; not push
 | Stage verified takes | `npm run stage:narration -- …` | a new private folder outside the repo (never under iCloud Desktop/Documents) |
 | Listen and decide | `npm run review:narration -- …` | a review-decisions file outside the repo |
 | Import | `npm run import:narration -- …` | `src/assets/audio/narration-local/` (private preview, git-ignored) or `src/assets/audio/narration/` (published) |
+| Encode for publishing | `npm run encode:narration -- …` | a new private folder of signed-off `.m4a` clips and `approvals.encoded.json` |
 | Play | the museum, at its triggers | — |
 
-No step renders, re-splits or edits audio, and none edits `docs/plans/NARRATOR_SCRIPT_250_20261201.md`.
+No step renders or re-splits audio, and only the encoder changes it (loudness and format, after the owner's sign-off). None of them edits `docs/plans/NARRATOR_SCRIPT_250_20261201.md`.
 
 ### Approvals and review flags
 
@@ -61,10 +62,42 @@ npm run import:narration -- --approvals <stage>/approvals.provisional.json --cli
 npx playwright test --config tests/narration-local/playwright.config.ts
 ```
 
-**Publishing:**
-- This requires the owner's final audio sign-off. It isn't done.
-- It means importing signed-off takes with `--out src/assets/audio/narration`.
-- Check `npm run check:budgets` before then: 250 WAVs are about 260 MB. Encoding them, for example to mono OGG as in `NARRATOR_VOICE_PLAN_20261201.md` §4, would be a separate, owner-approved step.
+## Publishing (done 2026-12-04)
+
+The owner gave final sign-off for all 250 takes on 2026-12-04. Publishing is two steps.
+
+```sh
+# 1. Encode the signed-off takes (writes a new private folder; never overwrites one)
+npm run encode:narration -- --approvals <stage>/approvals.json --clips <stage>/takes \
+  --review ~/.museum-narration-private/review-decisions.json \
+  --out ~/.museum-narration-private/encoded-<date> --signed-off-by "<who>" --signed-off-at <YYYY-MM-DD>
+# 2. Import the encoded batch into the published folder
+npm run import:narration -- --approvals ~/.museum-narration-private/encoded-<date>/approvals.encoded.json \
+  --clips ~/.museum-narration-private/encoded-<date> --out src/assets/audio/narration --strict
+```
+
+**What encoding does to each take:**
+1. Converts it to mono once, then measures and encodes that same signal. Two identical stereo channels read about 3 LU louder than the same voice in one channel.
+2. Applies plain gain to −18 LUFS, then a gentle sample-peak limiter at −2.5 dB. There's no dynamic processing.
+3. Encodes mono AAC-LC `.m4a` at 24 kHz and 24 kbps, the same container as the museum's music, so every browser plays it.
+
+**Checks on every encoded file:**
+- loudness within ±1 LU of the target;
+- true peak at or below −1 dBTP;
+- length within 0.1 s of the source.
+
+Nothing is written unless every take passes.
+
+**The approvals:** `approvals.encoded.json` binds each `.m4a` to its own checksum and to the exact approved source take (`source.sha256`). It also records the sign-off and the checksums of the approval and review files it came from.
+
+**Why −18 and not −16 LUFS:** the voice plan suggested −16. At −16, 141 of the 250 takes would need limiting; at −18, only 36 need about 1 dB.
+
+**The 2026-12-04 batch:**
+- 250 clips, 4.82 MB;
+- loudness −18.4 to −18.1 LUFS;
+- true peak −5.1 to −1.5 dBTP.
+
+The original WAVs are archived in Google Drive, My Drive › `museum_clips`, with `SHA256SUMS.txt`.
 
 ## What each check catches
 
