@@ -91,7 +91,21 @@ The 9 "Needs re-render" takes were rendered again on Big Mac with the same guard
 
 8 of the 9 new takes were marked Acceptable: `hot-04`, `lag-06`, `rel-03`, `rel-04`, `rel-05`, `saf-03`, `ski-02`, `wfl-03`. `pk-02` (`11eec82a…`) was marked Needs re-render again. The import with `stage-20261204-rerenders` gave 249 of 250 clips: 31 approved after listening, 218 provisional, none flagged and unreviewed. 8 files were copied, with 0 errors and 0 warnings. `pk-02` is caption-only.
 
+## Second re-render of `pk-02`
+
+`pk-02` was rendered again into the new Big Mac folder `master-split/owner-rerenders-20261204-pk02-r2/`. The rejected take `11eec82a…` stays on record. The new take `687e5dab…` is 6.48 s, and its Whisper check passed (coverage 0.95, precision 0.95, first and last words match). It was staged in `~/.museum-narration-private/stage-20261204-pk02-r2/`, where all 250 takes match their checksums. The owner approved it in chat, recorded through the review server's exact-take check.
+
+## Current state: 250 of 250 in the local preview
+
+Import from `stage-20261204-pk02-r2` with `--review`: 250 accepted, 0 skipped, 0 warnings, 0 errors.
+
+| | Takes |
+|---|---|
+| Approved by the owner after listening | 32 |
+| Provisionally approved, never flagged | 218 |
+| Flagged and unreviewed, or left out | 0 |
+
 ## Still pending
 
-- **`pk-02`:** a second re-render, if the owner wants one. It would go into a new Big Mac folder and need fresh approval.
-- **Final audio sign-off and encoding** before anything is imported into the published `src/assets/audio/narration/`. 249 WAVs are far over the 20 MB budget.
+- **Final audio sign-off and encoding** before anything is imported into the published `src/assets/audio/narration/`. 250 WAVs are about 260 MB against the 20 MB budget, so encoding is a separate step for the owner to approve.
+- **No push, PR or deploy** without the owner's approval.
