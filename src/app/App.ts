@@ -68,6 +68,8 @@ import { PocketWorldRegistry } from '../world/pocket/PocketWorldRegistry';
 import { isPocketPortalControlId, type HostWorldId } from '../world/pocket/types';
 import { WorldDirector, type WorldId } from './WorldDirector';
 import type { AuthorableSceneRegistry } from '../workshop/AuthorableSceneRegistry';
+import { NarrationPlayer } from '../audio/NarrationPlayer';
+import { localPreviewNarrationCatalog, publishedNarrationCatalog } from '../audio/narrationSources';
 
 export interface AppOptions {
   canvas: HTMLCanvasElement;
@@ -115,6 +117,14 @@ export class App implements LoopCallbacks {
   private readonly cameraFeel = new CameraFeel();
   readonly interaction = new InteractionManager();
   readonly audio = new AudioManager();
+  /**
+   * Approved narrator lines, said through `audio` and captioned on the HUD.
+   * Never awaited by movement; a missing or failed clip leaves the caption.
+   */
+  readonly narration: NarrationPlayer = new NarrationPlayer(this.audio, {
+    announce: (text, seconds) => this.ui?.hud.announce(text, seconds),
+    subtitlesEnabled: () => this.preferences.subtitles,
+  }, publishedNarrationCatalog());
   private readonly thirdPersonBoom = new ThirdPersonBoom();
   /** Hidden things to find; saved on this device. */
   readonly secretsLog = new SecretsLog();
@@ -290,6 +300,9 @@ export class App implements LoopCallbacks {
     const cap = this.preferences.frameCap;
     this.loop.setFrameCap(cap === '30' ? 30 : cap === '60' ? 60 : 0);
     this.ui = new UILayer(this);
+    void localPreviewNarrationCatalog(window.location.search)
+      .then((catalog) => { if (catalog && !this.disposed) this.narration.setCatalog(catalog); })
+      .catch((error) => console.warn('[Narration] local preview unavailable', error));
     this.lifecycle = new Lifecycle(this.loop, this.input, this.renderer, () => this.preferences, (message) => {
       this.ui.hud.announce(message);
     }, () => !this.ui.fullWeasel.isOpen, (reason) => {
@@ -668,13 +681,20 @@ export class App implements LoopCallbacks {
   dismissArrival(): void {
     this.cinematicArrivalEntered = true;
     this.cinematicCameraCancelled = true;
+    this.onArrivalEntered();
   }
 
   enterArrival(): boolean {
     if (!this.arrivalReady) return false;
     this.cinematicArrivalEntered = true;
     this.cinematicCameraCancelled = true;
+    this.onArrivalEntered();
     return true;
+  }
+
+  /** Script line arr-01 plays "first arrival, after the title screen", once per visit. */
+  private onArrivalEntered(): void {
+    void this.narration.playOnce('arr-01');
   }
 
   setQuality(tier: QualityTier | 'auto'): void {
@@ -1110,6 +1130,7 @@ export class App implements LoopCallbacks {
     this.ambientLoadTimer = null;
     this.pocketHost.dispose();
     this.ui?.dispose();
+    this.narration.dispose();
     this.audio.dispose();
     this.assets.dispose();
     this.exteriorWorld.dispose();

@@ -246,6 +246,9 @@ export class UILayer {
     // directly so start/pause/skip/import/cross-tab reconciliation updates the
     // HUD and floor guide immediately even when rendering is suspended.
     this.unbind.push(app.visitThread.subscribe(() => this.syncVisitThread()));
+    // Narrator script lines ctl-07 and ctl-13: the first opening of each panel, once per visit.
+    this.unbind.push(this.visitorMenu.onOpen(() => { void app.narration.playOnce('ctl-07'); }));
+    this.unbind.push(this.passport.onOpen(() => { void app.narration.playOnce('ctl-13'); }));
 
     uiRoot.append(
       this.hud.root,
