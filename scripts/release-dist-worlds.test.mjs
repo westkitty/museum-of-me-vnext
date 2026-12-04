@@ -57,3 +57,12 @@ test('rehearsal activation code inside an ordinary chunk fails the release check
   assert.equal(code, 1);
   assert.match(out, /rehearsal activation code leaked into assets\/main-AbCd9999\.js: rehearsalPrefix/);
 });
+
+test('narration audio that was not published, or private preview code, fails the release check', () => {
+  const audio = verify(fixture({ 'assets/arr-01-B_qvPK7M.wav': 'x' }));
+  assert.equal(audio.code, 1);
+  assert.match(audio.out, /narration audio not in the published narration manifest leaked into the build: assets\/arr-01-B_qvPK7M\.wav/);
+  const code = verify(fixture({ 'assets/main-AbCd8888.js': 'fetch("src/assets/audio/narration-local/narration-clips.json")' }));
+  assert.equal(code.code, 1);
+  assert.match(code.out, /private narration preview code leaked into assets\/main-AbCd8888\.js/);
+});

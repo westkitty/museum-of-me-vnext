@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { DEFAULT_SCRIPT, parseScript } from './narration-import-lib.mjs';
 
 // The release dist by default; a directory argument checks another build (used by its regression test).
 const root = process.argv[2] ?? 'dist';
@@ -69,12 +70,22 @@ if (!active.includes('W01') && worldFiles.some((name) => /w01-(bass|drums|other)
   errors.push('W01 music stems leaked into a build without W01');
 }
 
+// Narration: a release may carry only clips imported into the published folder.
+// The private local preview (src/assets/audio/narration-local/) must never ship.
+const narratorIds = new Set(parseScript(readFileSync(DEFAULT_SCRIPT, 'utf8')).keys());
+const publishedNarration = 'src/assets/audio/narration/narration-clips.json';
+const publishedIds = new Set(existsSync(publishedNarration) ? (JSON.parse(readFileSync(publishedNarration, 'utf8')).clips ?? []).map((clip) => clip.id) : []);
+for (const name of rel) {
+  const match = /(?:^|\/)([a-z]+-\d\d)-[^/]+\.(wav|ogg|m4a)$/i.exec(name);
+  if (match && narratorIds.has(match[1]) && !publishedIds.has(match[1])) errors.push(`narration audio not in the published narration manifest leaked into the build: ${name}`);
+}
 const jsChunks = rel.filter((name) => /^assets\/.+\.js$/.test(name));
 for (const chunk of jsChunks) {
   const text = readFileSync(join(root, chunk), 'utf8');
   for (const marker of ['rehearsalPrefix', 'rehearsalObserve']) {
     if (text.includes(marker)) errors.push(`rehearsal activation code leaked into ${chunk}: ${marker}`);
   }
+  if (text.includes('narration-local')) errors.push(`private narration preview code leaked into ${chunk}`);
 }
 const cssChunks = rel.filter((name) => /^assets\/.+\.css$/.test(name));
 if (jsChunks.length < 2) errors.push(`expected multiple production JavaScript chunks, found ${jsChunks.length}`);
@@ -126,3 +137,4 @@ console.log(`  - ${jsChunks.length} JavaScript chunks`);
 console.log('  - hashed assets, cache policy, CSP and secret-file denylist verified');
 console.log('  - development-only Workshop, Choreographer and DevTools hook excluded from production');
 console.log(`  - ${active.length} production pocket worlds; no inactive world chunk or rehearsal activation code`);
+console.log(`  - narration: ${publishedIds.size} published clip(s); no private preview audio or code`);

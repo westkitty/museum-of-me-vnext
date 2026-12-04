@@ -15,13 +15,22 @@ export function publishedNarrationCatalog(): NarrationCatalog {
   return buildNarrationCatalog(Object.values(publishedManifest)[0] ?? null, urlsByFileName(publishedUrls), registerOnce, 'narration');
 }
 
+/** Where scripts/import-narration.mjs writes the private local preview (git-ignored). */
+export const LOCAL_PREVIEW_DIR = 'src/assets/audio/narration-local/';
+
 /**
- * Development only, and only with `?narration=local`: the private local preview
- * in src/assets/audio/narration-local/ (git-ignored). The dynamic import sits
- * behind import.meta.env.DEV, so production builds never contain it.
+ * Development only, and only with `?narration=local`: the private local
+ * preview, fetched from the dev server's own file paths. It is deliberately
+ * not an import: anything in the module graph has its audio emitted by a
+ * production build, even when the code itself is tree-shaken away.
  */
-export async function localPreviewNarrationCatalog(search: string): Promise<NarrationCatalog | null> {
+export async function localPreviewNarrationCatalog(search: string, fetchFn: typeof fetch = fetch): Promise<NarrationCatalog | null> {
   if (!import.meta.env.DEV || new URLSearchParams(search).get('narration') !== 'local') return null;
-  const local = await import('./narrationLocalSource');
-  return buildNarrationCatalog(local.manifest, urlsByFileName(local.urls), registerOnce, 'narration-local');
+  const base = `${import.meta.env.BASE_URL}${LOCAL_PREVIEW_DIR}`;
+  const response = await fetchFn(`${base}narration-clips.json`, { cache: 'no-store' });
+  if (!response.ok) return null;
+  const manifest = await response.json() as { clips?: { file?: unknown }[] };
+  const urls: Record<string, string> = {};
+  for (const clip of manifest.clips ?? []) if (typeof clip?.file === 'string' && /^[a-z0-9-]+\.(wav|ogg|m4a)$/.test(clip.file)) urls[clip.file] = `${base}${clip.file}`;
+  return buildNarrationCatalog(manifest, urls, registerOnce, 'narration-local');
 }
