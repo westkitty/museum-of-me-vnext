@@ -81,6 +81,28 @@ export function createW04WorldFactory(onReady?: (handle: W04PreviewHandle) => vo
     landing(STAGE, 5, true);
     addRamp(ctx, deck, { ...STAGE_RAMP, depth: 0.6, rails: true });
 
+    // The mezzanine's tall face is visible from the arrival plaza. A quiet
+    // equalizer motif identifies the next act without covering the stair.
+    const facadeBars = scope.track(new THREE.InstancedMesh(
+      scope.track(new THREE.BoxGeometry(0.48, 1, 0.08)),
+      scope.track(new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, toneMapped: false })),
+      6,
+    ));
+    facadeBars.name = 'w04-mezzanine-equalizer-facade';
+    facadeBars.raycast = () => {};
+    const facadeMatrix = new THREE.Matrix4();
+    const facadeHeights = [1.9, 3.3, 4.2, 2.5, 4.4, 3.1];
+    const facadeXs = [-6.5, -4.8, -3.1, 3.1, 4.8, 6.5];
+    facadeHeights.forEach((height, i) => {
+      facadeBars.setMatrixAt(i, facadeMatrix.makeScale(1, height, 1).setPosition(
+        facadeXs[i], 0.8 + height / 2, MEZZANINE.maxZ + 0.065,
+      ));
+      facadeBars.setColorAt(i, new THREE.Color(i % 2 ? 0xff4fd8 : 0x38e8ff));
+    });
+    facadeBars.instanceMatrix.needsUpdate = true;
+    facadeBars.instanceColor!.needsUpdate = true;
+    root.add(facadeBars);
+
     // ---- Rails (neon tubes) on every drop-away edge; openings only where routes join.
     const railSegs: [number, number, number, number, number][] = [
       // Mixer Plaza: north opening to the bridge.
