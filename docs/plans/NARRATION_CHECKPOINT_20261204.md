@@ -105,7 +105,24 @@ Import from `stage-20261204-pk02-r2` with `--review`: 250 accepted, 0 skipped, 0
 | Provisionally approved, never flagged | 218 |
 | Flagged and unreviewed, or left out | 0 |
 
+## Final sign-off, archive and publication (2026-12-04)
+
+- **Sign-off:** the owner approved all 250 takes for publication in chat.
+- **Archive:** the 250 original WAVs are in Google Drive, My Drive › `museum_clips`, with `SHA256SUMS.txt`, the staging approvals and the review decisions. All 250 copies were checksum-verified.
+- **Encoding:** `npm run encode:narration` → `~/.museum-narration-private/encoded-20261204/`.
+  - 250 mono AAC `.m4a` at 24 kbps, 4.82 MB in total;
+  - loudness −18.4 to −18.1 LUFS; true peak −5.1 to −1.5 dBTP;
+  - every file is bound to its exact approved source take.
+- **Published:** imported with `--strict` into `src/assets/audio/narration/`: 250 accepted, 0 provisional, 0 skipped, 0 errors.
+- **Release check:** a narrator clip in the build must now match the published manifest by ID, format and checksum.
+
+## Verification so far
+
+- `npm run test:release-tools`: 31/31, including the encoder test on synthetic mono and stereo takes.
+- Narration vitest: 14/14.
+- **Not yet run locally:** the full `npm run gate`, `check:budgets` against a fresh build, and the browser smoke against the published clips. The Mac was busy at both readings (load 6–9, during the Google Drive upload). The PR's CI runs the full gate and the browser suite.
+
 ## Still pending
 
-- **Final audio sign-off and encoding** before anything is imported into the published `src/assets/audio/narration/`. 250 WAVs are about 260 MB against the 20 MB budget, so encoding is a separate step for the owner to approve.
-- **No push, PR or deploy** without the owner's approval.
+- The local gate and a published-clip browser smoke on a quiet Mac.
+- Merging is the owner's decision.
