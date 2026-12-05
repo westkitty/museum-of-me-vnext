@@ -188,8 +188,6 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
       activate: () => { void conductFinale(); },
     });
 
-    await musicSession.play();
-
     const handle: W01ControllerHandle = {
       getSnapshot: () => ({
         station: currentStation,
@@ -221,6 +219,10 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
       fieldOfView: 68,
       keepMuseumSky: false,
       keepMuseumLighting: false,
+      onEnter() {
+        // Start the approved score only after the host has paused museum ambience.
+        void musicSession.play();
+      },
       fixedUpdate(dt: number) {
         currents.fixedUpdate(
           dt,

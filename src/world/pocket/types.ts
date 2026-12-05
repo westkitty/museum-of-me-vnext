@@ -105,6 +105,8 @@ export interface PocketWorldInstance {
   readonly fieldOfView?: number;
   readonly keepMuseumSky?: boolean;
   readonly keepMuseumLighting?: boolean;
+  /** Called only after the host world is hidden, its ambience paused, and entry committed. */
+  onEnter?(): void;
   fixedUpdate?(dt: number, eye: readonly [number, number, number]): void;
   variableUpdate?(dt: number, eye: readonly [number, number, number]): void;
   dispose?(): void;
