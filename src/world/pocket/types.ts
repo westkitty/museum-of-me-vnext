@@ -59,6 +59,13 @@ export interface PocketExitOptions {
   readonly reason?: 'back' | 'completed' | 'abort' | 'reset';
 }
 
+export interface PocketNarrationClip {
+  readonly id: string;
+  readonly url: string;
+  readonly caption: string;
+  readonly sha256: string;
+}
+
 export interface PocketWorldContext {
   readonly worldId: PocketWorldId;
   readonly scope: ResourceScope;
@@ -93,6 +100,8 @@ export interface PocketWorldContext {
   requestComplete(): void;
   /** Exit without awarding a stamp (defaults to VHS-rewind transition). */
   requestExit(opts?: PocketExitOptions): void;
+  /** Speak an approved pocket-world narrator clip once per visit. */
+  sayNarration?(clip: PocketNarrationClip): void;
 }
 
 export interface PocketWorldInstance {

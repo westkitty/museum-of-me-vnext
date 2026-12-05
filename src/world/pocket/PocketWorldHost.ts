@@ -16,6 +16,7 @@ import type {
   CameraRigMode,
   HostWorldId,
   PocketExitOptions,
+  PocketNarrationClip,
   PocketWorldContext,
   PocketWorldDefinition,
   PocketWorldId,
@@ -73,6 +74,7 @@ export interface PocketHostAdapter {
   announce(message: string, seconds?: number): void;
   getTransitionController?(): PocketTransitionController | null;
   onPocketStateChange?(): void;
+  sayNarration?(clip: PocketNarrationClip): void;
 }
 
 export interface DormantAnchorOptions {
@@ -485,6 +487,11 @@ export class PocketWorldHost {
       requestExit: (opts) => {
         if (this.activeSession?.abortController === abortController) {
           void this.exit({ viaVhsRewind: true, reason: 'back', ...opts });
+        }
+      },
+      sayNarration: (clip) => {
+        if (this.activeSession?.abortController === abortController) {
+          this.host.sayNarration?.(clip);
         }
       },
     };

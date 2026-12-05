@@ -1,6 +1,9 @@
 import * as THREE from 'three';
+import w02Line01Url from '../../../assets/audio/pocket-narration/w02-01.m4a';
+import w02Line02Url from '../../../assets/audio/pocket-narration/w02-02.m4a';
+import w02Line03Url from '../../../assets/audio/pocket-narration/w02-03.m4a';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
-import { addPlatform, addRail, addRamp, inRect, type PocketPreviewHandle } from '../kit/worldKit';
+import { addPlatform, addPocketVistaRing, addRail, addRamp, inRect, type PocketPreviewHandle } from '../kit/worldKit';
 import { buildRootBridge } from './w02Bridge';
 import { buildW02Finale } from './w02Finale';
 import { buildW02Flora } from './w02Flora';
@@ -68,6 +71,7 @@ export function createW02WorldFactory(onReady?: (handle: W02PreviewHandle) => vo
     collision.addMaskedFloor(-60, 65, -60, 65, 0, isIslandGround);
 
     const flora = buildW02Flora(ctx);
+    addPocketVistaRing(ctx, { color: 0x3b5c42, accentColor: 0x8cc87a, kind: 'monolith', minRadius: 68, maxRadius: 96, minY: -4, maxY: 14 });
     if (signal.aborted) throw new DOMException('W02 load aborted', 'AbortError');
 
     // ---- Route terraces and ramps (visible slab + collider from one definition).
@@ -245,6 +249,12 @@ export function createW02WorldFactory(onReady?: (handle: W02PreviewHandle) => vo
         if (!announcedArrival) {
           announcedArrival = true;
           ctx.announce('Prehistoric Fern Island. Climb the great root east to the rest shelf above the Veiled Gorge.', 8);
+          ctx.sayNarration?.({
+            id: 'w02-01',
+            url: w02Line01Url,
+            caption: 'The fern island. A world from long ago, kept exactly as it was. Nothing here has been allowed to change.',
+            sha256: '37b91cf2e61f79a2cdd739d4673686f542dae2508e1083589f45902b359234d5',
+          });
         }
         bridge.fixedUpdate(dt);
         const p = ctx.player.position;
@@ -260,7 +270,15 @@ export function createW02WorldFactory(onReady?: (handle: W02PreviewHandle) => vo
             if (checkpoints.includes(def.id) || !onShelf(def)) continue;
             if (!ctx.saveCheckpoint()) continue;
             checkpoints.push(def.id);
-            if (def === BALCONY) ctx.announce('From the Fern Balcony the veiled gorge falls away below. The Elder Fern waits on the summit.', 7);
+            if (def === BALCONY) {
+              ctx.announce('From the Fern Balcony the veiled gorge falls away below. The Elder Fern waits on the summit.', 7);
+              ctx.sayNarration?.({
+                id: 'w02-02',
+                url: w02Line02Url,
+                caption: 'Notice the size of these plants. In earlier times, things simply grew larger. They had more room.',
+                sha256: '19088cb4970f0f58b21ac44d29c7cd9a12ea5ddda34e643159e3f009b4ef8a51',
+              });
+            }
             if (def === SUMMIT) {
               summitReached = true;
               ctx.announce('The Elder Fern summit. Wake the fern at its roots.', 7);
@@ -273,6 +291,12 @@ export function createW02WorldFactory(onReady?: (handle: W02PreviewHandle) => vo
           ctx.markCompletionEligible();
           finale.showGate();
           ctx.announce('The ancient island is revealed. Step through the root gate to return to the museum.', 8);
+          ctx.sayNarration?.({
+            id: 'w02-03',
+            url: w02Line03Url,
+            caption: 'Leaving the fern island. Please take nothing with you. The past is on loan.',
+            sha256: '0cd48079c9ddec43817c293cd426f0603bc193cd5ddcc2e8e334b0d6ddc6ed16',
+          });
         }
       },
       variableUpdate(dt) {

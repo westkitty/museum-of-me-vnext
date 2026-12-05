@@ -539,7 +539,15 @@ export class RendererHost {
   }
 }
 
-const ENVIRONMENT_INTENSITY: Readonly<Record<EnvironmentKind, number>> = { gallery: 0.58, night: 0.72 };
+const ENVIRONMENT_INTENSITY: Readonly<Record<EnvironmentKind, number>> = {
+  gallery: 0.58,
+  night: 0.72,
+  ocean: 0.72,
+  brass: 0.68,
+  neon: 0.78,
+  conservatory: 0.66,
+  alpine: 0.74,
+};
 
 const UPLOAD_BYTES_PER_FRAME = 400_000;
 

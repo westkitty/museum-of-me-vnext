@@ -128,3 +128,49 @@ export function buildLampGlow(scope: ResourceScope, lamps: readonly Lamp[], name
   }
   return group;
 }
+
+export interface VolumetricShaftOptions {
+  readonly position: readonly [number, number, number];
+  readonly topRadius?: number;
+  readonly bottomRadius?: number;
+  readonly height?: number;
+  readonly color?: THREE.ColorRepresentation;
+  readonly opacity?: number;
+  readonly gain?: number;
+  readonly tilt?: readonly [number, number, number];
+  readonly name?: string;
+}
+
+/** Soft-edged volumetric light shaft using softenBeam(); 1 draw call, zero Three.Light cost. */
+export function addVolumetricShaft(
+  scope: ResourceScope,
+  parent: THREE.Object3D,
+  opts: VolumetricShaftOptions,
+): THREE.Mesh {
+  const height = opts.height ?? 14;
+  const geo = scope.track(new THREE.CylinderGeometry(
+    opts.topRadius ?? 0.65,
+    opts.bottomRadius ?? 3.6,
+    height,
+    20,
+    1,
+    true,
+  ));
+  const mat = scope.track(softenBeam(new THREE.MeshBasicMaterial({
+    color: opts.color ?? 0x9fd0ff,
+    transparent: true,
+    opacity: opts.opacity ?? 0.14,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    toneMapped: false,
+  }), opts.gain ?? 2.2, 'top'));
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = opts.name ?? 'volumetric-light-shaft';
+  mesh.position.set(opts.position[0], opts.position[1], opts.position[2]);
+  if (opts.tilt) mesh.rotation.set(opts.tilt[0], opts.tilt[1], opts.tilt[2]);
+  mesh.renderOrder = 2;
+  mesh.raycast = () => {};
+  parent.add(mesh);
+  return mesh;
+}

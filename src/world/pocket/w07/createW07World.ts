@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { INTERACTION_ONLY_LAYER, INTERACTION_REACH } from '../../../interaction/InteractionManager';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
-import { addLightRig, type PocketPreviewHandle } from '../kit/worldKit';
+import { addLightRig, addPocketVistaRing, type PocketPreviewHandle } from '../kit/worldKit';
 import { buildLab, labMaterials, portalVisual, wallButton, worldBox } from './w07Lab';
 import { createPortalSystem, shotTarget } from './w07Portals';
 import {
@@ -88,6 +88,7 @@ export function createW07WorldFactory(onReady?: (handle: W07PreviewHandle) => vo
     const reduced = () => ctx.reducedMotion();
     const fog = new THREE.FogExp2(0x1c2228, 0.012);
     addLightRig(ctx, { sky: 0xe8f0ff, ground: 0x404850, hemiIntensity: 1.25, sun: 0xf4f8ff, sunIntensity: 1.1, sunPosition: [20, 60, 30] });
+    addPocketVistaRing(ctx, { color: 0x2c3642, accentColor: 0x30d0d0, kind: 'monolith', minRadius: 54, maxRadius: 82, minY: -4, maxY: 18 });
     const mats = labMaterials(ctx);
 
     // ---- Portals (logic first: the shaft floor asks it whether it is open).

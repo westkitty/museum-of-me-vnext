@@ -3,6 +3,7 @@ import type { ResourceScope } from '../../assets/ResourceScope';
 import type { CollisionWorld } from '../CollisionWorld';
 import type { QualityTier } from '../../render/QualityTiers';
 import { GROUND_Y, type Vec3 } from '../layout';
+import { radialFloorMask } from '../RadialFloorMask';
 import { ANCIENT_TREE_CENTER, LANTERN_WALK_Z, PATH_CENTERLINES } from './IslandSiteLayout';
 
 /** Lantern-walk stations: light pool on the rendered path 2 spline, bollard 3.4 m to its lagoon side. */
@@ -439,7 +440,11 @@ export class ExteriorSignatureFeatures {
       flower.scale.setScalar(0.8 + (i % 4) * 0.1);
       flower.updateMatrix();
       carpetBlooms.setMatrixAt(i, flower.matrix);
-      carpetBlooms.setColorAt(i, new THREE.Color(bloomColors[i % bloomColors.length]));
+      const jitter = new THREE.Color(bloomColors[i % bloomColors.length]);
+      const hShift = ((Math.sin(i * 19.37) + 1) * 0.5 - 0.5) * 0.06;
+      const lShift = ((Math.cos(i * 11.13) + 1) * 0.5 - 0.5) * 0.12;
+      jitter.offsetHSL(hShift, 0.04, lShift);
+      carpetBlooms.setColorAt(i, jitter);
     }
     carpetStems.instanceMatrix.needsUpdate = true;
     carpetBlooms.instanceMatrix.needsUpdate = true;
@@ -1193,6 +1198,39 @@ export class ExteriorSignatureFeatures {
       group.add(tableGroup);
       this.collision.addBox([tx, -0.48 + 0.35, tz], [0.5, 0.4, 0.5]);
     }
+
+    const shadowGeo = this.scope.track(new THREE.PlaneGeometry(1, 1));
+    const shadowMat = this.scope.track(new THREE.MeshBasicMaterial({
+      color: 0x04070d,
+      alphaMap: radialFloorMask(this.scope),
+      transparent: true,
+      opacity: 0.38,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+    }));
+    const contactShadows = this.scope.track(new THREE.InstancedMesh(shadowGeo, shadowMat, nodes.length * 2));
+    contactShadows.name = 'plaza-furnishings-contact-shadows';
+    const dummy = new THREE.Object3D();
+    let si = 0;
+    for (const [nx, nz, rot] of nodes) {
+      dummy.position.set(nx, -0.472, nz);
+      dummy.rotation.set(-Math.PI / 2, 0, rot);
+      dummy.scale.set(2.35, 1.1, 1);
+      dummy.updateMatrix();
+      contactShadows.setMatrixAt(si++, dummy.matrix);
+
+      const tx = nx + Math.cos(rot + Math.PI / 2) * 1.35;
+      const tz = nz + Math.sin(rot + Math.PI / 2) * 1.35;
+      dummy.position.set(tx, -0.472, tz);
+      dummy.rotation.set(-Math.PI / 2, 0, 0);
+      dummy.scale.set(1.3, 1.3, 1);
+      dummy.updateMatrix();
+      contactShadows.setMatrixAt(si++, dummy.matrix);
+    }
+    contactShadows.instanceMatrix.needsUpdate = true;
+    contactShadows.computeBoundingSphere();
+    group.add(contactShadows);
 
     this.root.add(group);
   }

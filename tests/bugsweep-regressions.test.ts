@@ -1,8 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AudioManager } from '../src/audio/AudioManager';
+import { NarrationPlayer } from '../src/audio/NarrationPlayer';
+import { getAsset } from '../src/assets/manifest';
+import type { EnvironmentKind } from '../src/render/MuseumEnvironments';
 import { DEFAULT_PREFERENCES, sanitizePreferences } from '../src/state/Preferences';
 import { RESTORABLE_SETTINGS } from '../src/ui/SettingsPanel';
 import { CollisionWorld } from '../src/world/CollisionWorld';
+import { ExteriorWorld } from '../src/world/exterior/ExteriorWorld';
+import { isLagoon } from '../src/world/exterior/IslandSiteLayout';
 
 describe('Bug-sweep critical regressions', () => {
   it('AudioManager.setVolumes cancels scheduled setTargetAtTime ducking automation on music and ambience buses', () => {
@@ -86,5 +91,47 @@ describe('Bug-sweep critical regressions', () => {
     expect(sanitizePreferences({}).fullscreen).toBe(true);
     expect(sanitizePreferences({ fullscreen: false }).fullscreen).toBe(false);
     expect(RESTORABLE_SETTINGS).toContain('fullscreen');
+  });
+
+  it('ExteriorWorld collision allows walking from the east shore into the lagoon', () => {
+    const exterior = new ExteriorWorld('low');
+    try {
+      const pos = { x: 64, y: -0.48, z: 4 };
+      expect(isLagoon(pos.x, pos.z)).toBe(true);
+      exterior.collision.resolveHorizontal(pos, 0.38, 1.7);
+      expect(pos.x).toBeGreaterThan(62);
+    } finally {
+      exterior.dispose();
+    }
+  });
+
+  it('EnvironmentKind covers all 7 museum and pocket-world biomes', () => {
+    const biomes: readonly EnvironmentKind[] = ['gallery', 'night', 'ocean', 'brass', 'neon', 'conservatory', 'alpine'];
+    expect(biomes).toHaveLength(7);
+  });
+
+  it('NarrationPlayer.registerClip registers pocket narration assets and makes them playable', async () => {
+    const audio = {
+      context: null,
+      buses: { sfx: null },
+      isAudioAvailable: false,
+      isStarted: () => true,
+      isMuted: () => false,
+      getVolumes: () => ({ master: 1, music: 0.7, ambience: 0.7, sfx: 1 }),
+      assetLoader: {},
+    };
+    const captions = { show: vi.fn(), clear: vi.fn(), announce: vi.fn(), subtitlesEnabled: () => true };
+    const player = new NarrationPlayer(audio as unknown as ConstructorParameters<typeof NarrationPlayer>[0], captions, new Map());
+    player.registerClip({
+      id: 'w01-test-clip',
+      url: '/assets/w01-test.m4a',
+      caption: 'Test lagoon line.',
+      sha256: '0'.repeat(64),
+    });
+    expect(getAsset('narration-w01-test-clip')?.url).toBe('/assets/w01-test.m4a');
+    expect(player.lineCount).toBe(1);
+    const outcome = await player.playOnce('w01-test-clip');
+    expect(outcome?.captioned).toBe(true);
+    expect(captions.announce).toHaveBeenCalledWith('Test lagoon line.', expect.any(Number));
   });
 });

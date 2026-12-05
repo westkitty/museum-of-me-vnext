@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
-import { addLightRig, addPlatform, addRail, gradientSkyDome, type PocketPreviewHandle } from '../kit/worldKit';
+import { addLightRig, addPlatform, addPocketVistaRing, addRail, gradientSkyDome, type PocketPreviewHandle } from '../kit/worldKit';
+import { addVolumetricShaft } from '../../../render/SoftLight';
 
 export interface L01Snapshot {
   readonly beamAngle: number;
@@ -29,6 +30,10 @@ export function createL01WorldFactory(onReady?: (handle: L01PreviewHandle) => vo
     const ghostMat = scope.track(new THREE.MeshBasicMaterial({ color: 0x8cb7c9, transparent: true, opacity: 0.18, depthWrite: false }));
     gradientSkyDome(ctx, { zenith: 0x14233b, horizon: 0x51677a, nadir: 0x0f273c }, 420);
     addLightRig(ctx, { sky: 0xb4c8d8, ground: 0x274052, hemiIntensity: 1.2, sun: 0xe4cfaa, sunIntensity: 1.1, sunPosition: [40, 60, -30] });
+    addPocketVistaRing(ctx, { color: 0x294456, accentColor: 0xffe8a2, kind: 'monolith', minRadius: 62, maxRadius: 94, minY: -8, maxY: 12 });
+    if (ctx.quality.tier !== 'low') {
+      addVolumetricShaft(ctx.scope, root, { position: [22, 12, -33], color: 0xffe8a2, opacity: 0.13, height: 18, bottomRadius: 3.8 });
+    }
     const fog = new THREE.FogExp2(0x506475, 0.008);
 
     // The sea has no collision. Every traversable stone and light path does.

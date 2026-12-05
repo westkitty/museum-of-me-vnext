@@ -6,7 +6,7 @@ import * as THREE from 'three';
  * unlit shapes rendered once into PMREM targets of the same size, so moving
  * between worlds swaps one texture and never recompiles a shader.
  */
-export type EnvironmentKind = 'gallery' | 'night';
+export type EnvironmentKind = 'gallery' | 'night' | 'ocean' | 'brass' | 'neon' | 'conservatory' | 'alpine';
 
 function panel(scene: THREE.Scene, color: number, intensity: number, size: readonly [number, number, number], at: readonly [number, number, number]): void {
   const mesh = new THREE.Mesh(
@@ -67,6 +67,61 @@ function nightScene(): THREE.Scene {
   return scene;
 }
 
+function oceanScene(): THREE.Scene {
+  const scene = new THREE.Scene();
+  scene.add(gradientDome(
+    new THREE.Color(0.06, 0.16, 0.28), new THREE.Color(0.14, 0.44, 0.56), new THREE.Color(0.03, 0.08, 0.14), 45,
+  ));
+  panel(scene, 0x7ce8f5, 5.5, [14, 0.4, 14], [0, 22, 0]);
+  for (const [x, z] of [[-18, -12], [18, 12]] as const) panel(scene, 0x4bc8c0, 2.4, [4, 2, 4], [x, 4, z]);
+  panel(scene, 0xffd28a, 1.8, [6, 1.2, 1.2], [0, 3, -24]);
+  return scene;
+}
+
+function brassScene(): THREE.Scene {
+  const scene = new THREE.Scene();
+  scene.add(gradientDome(
+    new THREE.Color(0.24, 0.16, 0.1), new THREE.Color(0.46, 0.34, 0.22), new THREE.Color(0.1, 0.08, 0.07), 35,
+  ));
+  for (const x of [-6, 0, 6]) panel(scene, 0xffd28e, x === 0 ? 11 : 6.5, [1.2, 0.3, 14], [x, 12, 0]);
+  panel(scene, 0x8cb8e8, 2.8, [0.4, 4, 8], [-15, 6, 0]);
+  panel(scene, 0xffa654, 3.2, [0.4, 2.4, 8], [15, 5, 0]);
+  return scene;
+}
+
+function neonScene(): THREE.Scene {
+  const scene = new THREE.Scene();
+  scene.add(gradientDome(
+    new THREE.Color(0.05, 0.05, 0.11), new THREE.Color(0.14, 0.09, 0.22), new THREE.Color(0.03, 0.03, 0.06), 36,
+  ));
+  panel(scene, 0x3cf0ff, 6.2, [1.2, 0.3, 18], [-7, 11, 0]);
+  panel(scene, 0xff52b8, 5.8, [1.2, 0.3, 18], [7, 11, 0]);
+  panel(scene, 0xffe4a0, 3.2, [6, 0.8, 0.4], [0, 3.5, -16]);
+  return scene;
+}
+
+function conservatoryScene(): THREE.Scene {
+  const scene = new THREE.Scene();
+  scene.add(gradientDome(
+    new THREE.Color(0.32, 0.44, 0.4), new THREE.Color(0.42, 0.56, 0.46), new THREE.Color(0.12, 0.18, 0.12), 38,
+  ));
+  panel(scene, 0xe8fff0, 7.5, [12, 0.3, 12], [0, 14, 0]);
+  panel(scene, 0x62d99b, 2.6, [18, 2, 0.4], [0, 4, -18]);
+  panel(scene, 0xffe6a8, 2.2, [0.4, 3, 12], [16, 6, 0]);
+  return scene;
+}
+
+function alpineScene(): THREE.Scene {
+  const scene = new THREE.Scene();
+  scene.add(gradientDome(
+    new THREE.Color(0.18, 0.32, 0.56), new THREE.Color(0.58, 0.72, 0.88), new THREE.Color(0.14, 0.18, 0.24), 48,
+  ));
+  panel(scene, 0xffffff, 9.5, [8, 0.4, 8], [-6, 20, -6]);
+  panel(scene, 0xffcfa0, 3.8, [16, 2.2, 0.6], [12, 4, -26]);
+  panel(scene, 0x7cb8e8, 2.4, [16, 2, 0.6], [-14, 5, 24]);
+  return scene;
+}
+
 function disposeScene(scene: THREE.Scene): void {
   scene.traverse((node) => {
     const mesh = node as THREE.Mesh;
@@ -78,10 +133,16 @@ function disposeScene(scene: THREE.Scene): void {
 
 /** Bakes one environment; the caller owns the returned target. */
 export function bakeEnvironment(renderer: THREE.WebGLRenderer, kind: EnvironmentKind): THREE.WebGLRenderTarget {
-  const scene = kind === 'gallery' ? galleryScene() : nightScene();
+  const scene = kind === 'gallery' ? galleryScene()
+    : kind === 'night' ? nightScene()
+      : kind === 'ocean' ? oceanScene()
+        : kind === 'brass' ? brassScene()
+          : kind === 'neon' ? neonScene()
+            : kind === 'conservatory' ? conservatoryScene()
+              : alpineScene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   try {
-    return pmrem.fromScene(scene, kind === 'gallery' ? 0.03 : 0.02, 0.1, 200);
+    return pmrem.fromScene(scene, kind === 'gallery' ? 0.03 : kind === 'night' ? 0.02 : 0.025, 0.1, 200);
   } finally {
     pmrem.dispose();
     disposeScene(scene);

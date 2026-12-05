@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { Loop, type LoopCallbacks } from './Loop';
 import { Diagnostics } from './Diagnostics';
 import { RendererHost } from '../render/RendererHost';
+import type { EnvironmentKind } from '../render/MuseumEnvironments';
+import type { PocketWorldId } from '../world/pocket/types';
 import { AdaptiveResolution } from '../render/AdaptiveResolution';
 import { detectQualityTier, type QualityTier } from '../render/QualityTiers';
 import { loadPreferencesResult, savePreferences, type VisitorPreferences } from '../state/Preferences';
@@ -42,6 +44,7 @@ import { WEASEL_PIER_GUIDE_ID } from '../world/exterior/WeaselPierGuide';
 import { ROOTBOUND_RELIC_ID } from '../world/exterior/ExteriorRootboundHollow';
 import { GREENHOUSE_FLOWER_ID, ROOF_FLIGHT_PAD_II_TELEPORT_ID, ROOF_FLIGHT_PAD_II_TELEPORT_CENTER, isOnRooftopFlightPad, ROOF_FLIGHT_PAD_II_LAUNCH_SPEED } from '../world/exterior/rooftopLayout';
 import { isInsideObsidianChamber } from '../world/exterior/ObsidianSphereEntrance';
+import { isLagoon, LAND_SUPPORT_Y } from '../world/exterior/IslandSiteLayout';
 import { START_POSITION } from '../world/start';
 import type { StreamingManager } from '../exhibits/StreamingManager';
 
@@ -96,6 +99,20 @@ export interface AppOptions {
  * construction (Museum.build(), 35 exhibit mount anchors, installations, visitors)
  * is dynamically deferred and loaded on approach or intent without freezing the app.
  */
+const POCKET_ENVIRONMENT_BIOME: Readonly<Record<PocketWorldId, EnvironmentKind>> = {
+  W01: 'ocean',
+  W02: 'brass',
+  W03: 'neon',
+  W04: 'gallery',
+  W05: 'conservatory',
+  W06: 'neon',
+  W07: 'brass',
+  W08: 'alpine',
+  W09: 'brass',
+  W10: 'ocean',
+  L01: 'gallery',
+};
+
 export class App implements LoopCallbacks {
   readonly renderer: RendererHost;
   readonly loop: Loop;
@@ -357,6 +374,10 @@ export class App implements LoopCallbacks {
         if (this.pocketHost.isActive) this.narration.stop();
         else this.narrationTriggers?.resetAbsenceTimers();
         this.ui?.syncPocketState();
+      },
+      sayNarration: (clip) => {
+        this.narration.registerClip(clip);
+        void this.narration.playOnce(clip.id);
       },
     });
     this.registerPocketAnchors();
@@ -1058,6 +1079,21 @@ export class App implements LoopCallbacks {
       this.interiorWorld.fixedUpdate(dt, fixedEye, this.currentZone);
     }
     if (this.activeWorld === 'exterior') {
+      const p = this.player.position;
+      if (!this.pocketHost.isTransitionBusy && !this.player.flightMode && isLagoon(p.x, p.z) && p.y < LAND_SUPPORT_Y - 0.35) {
+        const shoreY = this.exteriorWorld.collision.supportHeight(53.5, 4, 5, 1) ?? LAND_SUPPORT_Y;
+        this.player.restorePose([53.5, shoreY, 4], -Math.PI / 2, 0);
+        this.player.velocity.set(0, 0, 0);
+        if (performance.now() >= this.lagoonPromptCooldownUntil) {
+          this.lagoonPromptCooldownUntil = performance.now() + 2500;
+          void this.pocketHost.requestEntry('W01', {
+            hostWorld: 'exterior',
+            position: [53.5, shoreY, 4],
+            yaw: -Math.PI / 2,
+            pitch: 0,
+          });
+        }
+      }
       this.exteriorWorld.fixedUpdate(dt);
     }
   }
@@ -1151,7 +1187,8 @@ export class App implements LoopCallbacks {
     this.updateTicketCard();
 
     this.lighting.update(eye);
-    this.renderer.setEnvironmentKind(this.isOutside ? 'night' : 'gallery');
+    const pocketId = this.pocketHost?.activeWorldId;
+    this.renderer.setEnvironmentKind(pocketId ? POCKET_ENVIRONMENT_BIOME[pocketId] : (this.isOutside ? 'night' : 'gallery'));
 
     this.diagnostics.stats.activeExhibits = this.streaming?.telemetry.active ?? 0;
     this.diagnostics.stats.streamingResident = this.streaming?.telemetry.resident ?? 0;
@@ -1264,6 +1301,7 @@ export class App implements LoopCallbacks {
     } catch { /* browser denied or unsupported */ }
   }
 
+  private lagoonPromptCooldownUntil = 0;
   private removeAudioUnlock: (() => void) | null = null;
 
   dispose(): void {

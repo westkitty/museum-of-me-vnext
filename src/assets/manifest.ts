@@ -40,6 +40,14 @@ export function registerAsset(record: AssetRecord): AssetRecord {
   return record;
 }
 
+/** Register a lazy runtime asset (e.g. pocket-world narration) if not yet present. */
+export function registerRuntimeAsset(record: AssetRecord): AssetRecord {
+  if (!RECORDS.has(record.id)) {
+    RECORDS.set(record.id, record);
+  }
+  return RECORDS.get(record.id)!;
+}
+
 export function getAsset(id: string): AssetRecord | undefined {
   return RECORDS.get(id);
 }

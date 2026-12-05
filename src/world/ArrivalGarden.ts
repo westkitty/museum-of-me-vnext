@@ -566,6 +566,7 @@ export class ArrivalGarden {
           distance = Math.min(distance, Math.hypot(x - (ax + t * dx), z - (az + t * dz)));
         }
         const shallow = Math.exp(-distance / 7);
+        const foam = Math.exp(-distance / 1.15) * (0.45 + 0.55 * smoothNoise(x * 0.45, z * 0.45));
         const slow = smoothNoise(x * 0.075, z * 0.094);
         const fine = smoothNoise(x * 0.23 + 3.7, z * 0.29 - 9.2);
         const ripples = Math.sin(x * 0.24 + z * 0.17 + slow * 6.4)
@@ -573,9 +574,9 @@ export class ArrivalGarden {
         const caustics = Math.pow(Math.max(0,
           Math.sin(x * 0.33 + z * 0.20 + fine * 3.0)), 8);
         const offset = (ty * texSize + tx) * 4;
-        texels[offset] = Math.round(26 + 16 * shallow + 5 * ripples + 5 * caustics + slow * 5);
-        texels[offset + 1] = Math.round(75 + 30 * shallow + 8 * ripples + 7 * caustics + slow * 8);
-        texels[offset + 2] = Math.round(108 + 27 * shallow + 9 * ripples + 8 * caustics + fine * 6);
+        texels[offset] = Math.min(255, Math.round(14 + 30 * shallow + 52 * foam + 5 * ripples + 6 * caustics + slow * 5));
+        texels[offset + 1] = Math.min(255, Math.round(52 + 64 * shallow + 58 * foam + 9 * ripples + 9 * caustics + slow * 8));
+        texels[offset + 2] = Math.min(255, Math.round(92 + 54 * shallow + 44 * foam + 10 * ripples + 10 * caustics + fine * 6));
         texels[offset + 3] = 255;
       }
     }
@@ -602,7 +603,7 @@ export class ArrivalGarden {
     // Preserve fountain materials; the lagoon has its own subtly textured
     // water surface, no broad glossy strip or uniform emissive blue plate.
     const lagoonMaterial = this.scope.track(new THREE.MeshStandardMaterial({
-      map: lagoonTexture, color: 0xffffff, roughness: 0.52, metalness: 0.04,
+      map: lagoonTexture, color: 0xffffff, roughness: 0.45, metalness: 0.04,
       emissive: 0x0c2838, emissiveIntensity: 0.08,
       transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide,
     }));

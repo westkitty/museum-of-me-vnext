@@ -1,7 +1,8 @@
 import { ResourceScope } from '../assets/ResourceScope';
+import { getAsset, registerRuntimeAsset } from '../assets/manifest';
 import type { AudioAssetLoader } from './AudioAssetLoader';
 import type { AudioBuses, AudioVolumes } from './AudioManager';
-import type { NarrationCatalog } from './narrationCatalog';
+import type { NarrationCatalog, NarrationLine } from './narrationCatalog';
 
 /** The slice of the existing AudioManager narration needs; nothing more. */
 export interface NarrationAudio {
@@ -52,7 +53,7 @@ export function captionSeconds(caption: string): number {
  * the caption alone. Nothing here is awaited by movement or world changes.
  */
 export class NarrationPlayer {
-  private catalog: NarrationCatalog;
+  private catalog: Map<string, NarrationLine>;
   private generation = 0;
   private current: { source: AudioBufferSourceNode | null; gain: GainNode | null; scope: ResourceScope; abort: AbortController } | null = null;
   private lastId: string | null = null;
@@ -65,11 +66,40 @@ export class NarrationPlayer {
     private readonly captions: NarrationCaptions,
     catalog: NarrationCatalog,
   ) {
-    this.catalog = catalog;
+    this.catalog = new Map(catalog);
   }
 
   setCatalog(catalog: NarrationCatalog): void {
-    this.catalog = catalog;
+    this.catalog = new Map(catalog);
+  }
+
+  /** Register a lazy pocket-world narrator clip on demand. */
+  registerClip(clip: { id: string; url: string; caption: string; sha256: string }): void {
+    const assetId = `narration-${clip.id}`;
+    if (!getAsset(assetId)) {
+      registerRuntimeAsset({
+        id: assetId,
+        title: `Narrator line ${clip.id}`,
+        kind: 'audio',
+        source: 'original-museum',
+        project: null,
+        creator: 'Museum of Me narrator (owner-commissioned)',
+        license: 'Owner-approved narration for the museum.',
+        url: clip.url,
+        processedHash: clip.sha256,
+        budgetKB: 25,
+        streamingGroup: 'shell',
+        attribution: null,
+      });
+    }
+    this.catalog.set(clip.id, {
+      id: clip.id,
+      caption: clip.caption,
+      assetId,
+      sha256: clip.sha256,
+      provisional: false,
+      reviewFlag: null,
+    });
   }
 
   get lineCount(): number {

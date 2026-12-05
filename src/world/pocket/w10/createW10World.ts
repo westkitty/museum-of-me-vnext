@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
-import { addLightRig, addPlatform, gradientSkyDome, seededRandom, type PocketPreviewHandle } from '../kit/worldKit';
+import { addLightRig, addPlatform, addPocketVistaRing, gradientSkyDome, seededRandom, type PocketPreviewHandle } from '../kit/worldKit';
 import { chooseDexterPose, selectDexterCharacter, type DexterRigStatus } from './dexterCharacter';
 
 export interface W10Snapshot {
@@ -38,6 +38,7 @@ export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => vo
     const windMat = scope.track(new THREE.MeshBasicMaterial({ color: 0xb4e2d5, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false }));
     gradientSkyDome(ctx, { zenith: 0x34648c, horizon: 0xb7d7c8, nadir: 0x6a9376 }, 480);
     addLightRig(ctx, { sky: 0xd7ecdd, ground: 0x425d50, hemiIntensity: 1.5, sun: 0xffe7ac, sunIntensity: 1.6, sunPosition: [-40, 90, 55] });
+    addPocketVistaRing(ctx, { color: 0x4b685a, accentColor: 0xd7bf78, kind: 'monolith', minRadius: 86, maxRadius: 126, minY: -4, maxY: 24, center: [0, 0, -25] });
     const fog = new THREE.FogExp2(0xa7c5b4, 0.003);
 
     // Actual walkable wilderness, launch plateau, climb summit and final landing.

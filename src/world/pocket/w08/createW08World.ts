@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
-import { addLightRig, addPlatform, addRail, addWall, inRect, orientedWall, slabGeometry, type PocketPreviewHandle } from '../kit/worldKit';
+import { addLightRig, addPlatform, addPocketVistaRing, addRail, addWall, inRect, orientedWall, slabGeometry, type PocketPreviewHandle } from '../kit/worldKit';
 import { buildW08Scenery } from './w08Drop';
 import {
   BUBBLE_CRADLE, BUBBLE_RADIUS, BUBBLE_RIDE_RADIUS, BUBBLE_SPEED, BUBBLE_TOP_Y, CROWN, type Crystal, DROP_CENTRE, DROP_RADIUS,
@@ -68,6 +68,7 @@ export function createW08WorldFactory(onReady?: (handle: W08PreviewHandle) => vo
     const { scope, root, collision } = ctx;
     const fog = new THREE.FogExp2(0x8cc4d4, 0.0032);
     const scenery = buildW08Scenery(ctx);
+    addPocketVistaRing(ctx, { color: 0x6eb6cc, accentColor: 0xe8fcff, kind: 'crystal', minRadius: 52, maxRadius: 82, minY: 2, maxY: 24 });
     addLightRig(ctx, { sky: 0xeaf8ff, ground: 0x2e6070, hemiIntensity: 1.15, sun: 0xfff0d4, sunIntensity: 1.5, sunPosition: poreOf(LENSES[0].poreDir) });
 
     const glass = scope.track(new THREE.MeshStandardMaterial({ color: 0x9cd6ea, transparent: true, opacity: 0.9, roughness: 0.08, metalness: 0.05, emissive: 0x1a6684, emissiveIntensity: 0.4 }));

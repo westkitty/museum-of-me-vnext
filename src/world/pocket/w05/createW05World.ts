@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
-import { addPlatform, addRail, addRamp, inRect, orientedWall, paintVertices, type PocketPreviewHandle, type Rect } from '../kit/worldKit';
+import { addPlatform, addPocketVistaRing, addRail, addRamp, inRect, orientedWall, paintVertices, type PocketPreviewHandle, type Rect } from '../kit/worldKit';
+import { addVolumetricShaft } from '../../../render/SoftLight';
 import { BANK_GAP, buildCistern, buildLilyPond } from './w05Mechanisms';
 import { buildW05Scenery } from './w05Scenery';
 import {
@@ -77,6 +78,10 @@ export function createW05WorldFactory(onReady?: (handle: W05PreviewHandle) => vo
     const { scope, root, collision } = ctx;
     const fog = new THREE.FogExp2(0x0c2422, 0.012);
     const scenery = buildW05Scenery(ctx, fog);
+    addPocketVistaRing(ctx, { color: 0x1c4a3e, accentColor: 0x62d99b, kind: 'arch', minRadius: 54, maxRadius: 82, minY: -2, maxY: 18 });
+    if (ctx.quality.tier !== 'low') {
+      addVolumetricShaft(ctx.scope, root, { position: [0, 14, -10], color: 0xe8fff0, opacity: 0.12, height: 18, bottomRadius: 4.0 });
+    }
     const glow = (hex: number, intensity = 1) => scope.track(new THREE.MeshStandardMaterial({ color: 0x101410, emissive: hex, emissiveIntensity: intensity }));
     const terracotta = scope.track(new THREE.MeshStandardMaterial({ color: 0xa65a3a, roughness: 0.85 }));
     const stone = scope.track(new THREE.MeshStandardMaterial({ color: 0x6f6a5e, roughness: 0.9 }));

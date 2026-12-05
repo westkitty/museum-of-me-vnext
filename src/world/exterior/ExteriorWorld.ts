@@ -21,7 +21,7 @@ import { ExteriorRooftop } from './ExteriorRooftop';
 import { ExteriorObservatory } from './ExteriorObservatory';
 import { ExteriorRootboundHollow } from './ExteriorRootboundHollow';
 import { ExteriorDistantIslands } from './ExteriorDistantIslands';
-import { addIslandSupport, addLagoonEdge, LAND_SUPPORT_Y } from './IslandSiteLayout';
+import { addIslandSupport, LAND_SUPPORT_Y } from './IslandSiteLayout';
 import type { ExhibitControl } from '../../exhibits/contract';
 import { landscapeClock } from '../../render/LandscapeShading';
 import { buildFireflies, scatterAround } from '../../render/AirMotes';
@@ -91,9 +91,9 @@ export class ExteriorWorld {
     this.root.name = 'exterior-world';
 
     // Bounded support is derived from the closed site outline and leaves the
-    // lagoon, ocean and offshore space unsupported.
+    // lagoon, ocean and offshore space unsupported so falling into the lagoon
+    // can offer entry to Lagoon Depths (W01).
     addIslandSupport(this.collision);
-    addLagoonEdge(this.collision);
 
     // Raised arrival plaza terrace: floor at GROUND_Y (0) from z = 128 to 158
     this.collision.addFloor(
@@ -201,8 +201,9 @@ export class ExteriorWorld {
     ring.position.y = 0.07;
     ring.receiveShadow = true;
     group.add(ring);
-    const pearl = new THREE.Mesh(this.scope.track(new THREE.OctahedronGeometry(0.32, 1)), this.scope.track(new THREE.MeshStandardMaterial({
-      color: 0x62f2df, emissive: 0x1ea79c, emissiveIntensity: 0.85, roughness: 0.25, metalness: 0.15,
+    const pearl = new THREE.Mesh(this.scope.track(new THREE.OctahedronGeometry(0.32, 1)), this.scope.track(new THREE.MeshPhysicalMaterial({
+      color: 0x62f2df, emissive: 0x1ea79c, emissiveIntensity: 0.85, roughness: 0.2, metalness: 0.15,
+      clearcoat: 0.9, clearcoatRoughness: 0.1, iridescence: 0.75,
     })));
     pearl.position.y = 1.15;
     group.add(pearl);
@@ -288,6 +289,10 @@ export class ExteriorWorld {
       x: p.x, y: p.y + 0.05, z: p.z, size: 2, color: 0xffb877, pool: { y: 0.085, radius: 4 },
     }));
     gather('exterior-searchlight-emitter', (p) => ({ x: p.x, y: p.y + 0.4, z: p.z, size: 2.6, color: 0x58b9ff }));
+    gather('east-lagoon-w01-anchor', (p) => ({ x: p.x, y: p.y + 1.4, z: p.z, size: 2.4, color: 0x55d8f0 }));
+    gather('west-fern-w02-anchor', (p) => ({ x: p.x, y: p.y + 1.4, z: p.z, size: 2.1, color: 0x9de69c }));
+    gather('obsidian-sphere-entrance', (p) => ({ x: p.x, y: p.y + 4.8, z: p.z, size: 3.4, color: 0x8cc9ff }));
+    gather('southern-pier-wind-guide', (p) => ({ x: p.x, y: p.y + 1.5, z: p.z, size: 2.0, color: 0xffc878 }));
     return lamps;
   }
 

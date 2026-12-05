@@ -1,5 +1,11 @@
 import * as THREE from 'three';
+import w01Line01Url from '../../../assets/audio/pocket-narration/w01-01.m4a';
+import w01Line02Url from '../../../assets/audio/pocket-narration/w01-02.m4a';
+import w01Line03Url from '../../../assets/audio/pocket-narration/w01-03.m4a';
+import w01Line04Url from '../../../assets/audio/pocket-narration/w01-04.m4a';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
+import { addPocketVistaRing } from '../kit/worldKit';
+import { addVolumetricShaft } from '../../../render/SoftLight';
 import { CoralCathedralSystem } from './cathedral';
 import { W01MarineLife } from './creatures';
 import { CurrentTransportSystem } from './currentTransport';
@@ -51,6 +57,10 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
     const cathedral = new CoralCathedralSystem(ctx.scope, ctx.collision);
 
     ctx.root.add(envRoot, marineLife.group, currents.group, cathedral.group);
+    addPocketVistaRing(ctx, { color: 0x16536b, accentColor: 0x4de0d8, kind: 'crystal', minRadius: 52, maxRadius: 82, minY: -8, maxY: 14 });
+    if (ctx.quality.tier !== 'low') {
+      addVolumetricShaft(ctx.scope, ctx.root, { position: [0, 12, 0], color: 0x7ce8f5, opacity: 0.13, height: 18, bottomRadius: 4.4 });
+    }
 
     let currentStation: W01StationId = 'central';
     let lastMusicCue: string | null = null;
@@ -100,6 +110,14 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
       musicSession.scheduleStemGain(stem, 1, { at: 'next-bar', fadeSeconds: 1.2 });
 
       const count = Object.values(awakened).filter(Boolean).length;
+      if (count >= 1) {
+        ctx.sayNarration?.({
+          id: 'w01-02',
+          url: w01Line02Url,
+          caption: 'Notice the music grows as more join the procession. Each one adds a part. None of them may leave it.',
+          sha256: '638b43ec0e478a82b6caf05fbb6736cbe139cf117033e5a6cc73b21921bd0631',
+        });
+      }
       if (count === 3) {
         visuals.setCathedralReady(true);
         ctx.announce('All three musicians are awake! Return to the Central Station to awaken the Coral Cathedral.', 7);
@@ -125,6 +143,12 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
       } else {
         ctx.announce('The three coral habitats are converging into the Coral Cathedral.', 6);
       }
+      ctx.sayNarration?.({
+        id: 'w01-03',
+        url: w01Line03Url,
+        caption: "The procession continues on its way. Where to? An excellent question. It is the procession's business.",
+        sha256: '783315a22ace24a14d1f5ff575c9046046828b5ea30680e4c767c6b4e5138fe2',
+      });
       return true;
     };
 
@@ -222,6 +246,12 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
       onEnter() {
         // Start the approved score only after the host has paused museum ambience.
         void musicSession.play();
+        ctx.sayNarration?.({
+          id: 'w01-01',
+          url: w01Line01Url,
+          caption: 'Observe the procession. Every creature moves together, in order, in time. It is a marvel of organization.',
+          sha256: '2faf31575b2327be06f934b55945ff420c2847d70560fa455fa405f7d8b32092',
+        });
       },
       fixedUpdate(dt: number) {
         currents.fixedUpdate(
@@ -250,6 +280,12 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
             'The Coral Cathedral has locked into place. Walk up the ascending nave to the Conductor\'s Platform.',
             7,
           );
+          ctx.sayNarration?.({
+            id: 'w01-04',
+            url: w01Line04Url,
+            caption: 'When you are ready, simply rise. The surface has been kept right where you left it.',
+            sha256: '4e239974464f564dd2c5c0740f9c55057a6a2946ceb8f5a84df4c7f8f1418e22',
+          });
         }
       },
       dispose() {
