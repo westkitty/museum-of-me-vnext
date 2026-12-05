@@ -55,6 +55,14 @@ function cloneNormalizedModel(source: THREE.Object3D, targetLength: number): THR
       m.castShadow = false;
       m.receiveShadow = false;
       m.raycast = () => {};
+      const mats = Array.isArray(m.material) ? m.material : [m.material];
+      for (const mat of mats) {
+        const std = mat as THREE.MeshStandardMaterial;
+        if (std && std.emissive && std.emissiveIntensity === 0) {
+          std.emissive.setHex(0x2a4e5e);
+          std.emissiveIntensity = 0.34;
+        }
+      }
     }
   });
   return wrapper;
@@ -62,11 +70,11 @@ function cloneNormalizedModel(source: THREE.Object3D, targetLength: number): THR
 
 function buildFallbackFish(scope: ResourceScope, material: THREE.Material): THREE.Group {
   const group = new THREE.Group();
-  const body = new THREE.Mesh(scope.track(new THREE.SphereGeometry(0.055, 8, 6)), material);
+  const body = new THREE.Mesh(scope.track(new THREE.SphereGeometry(0.085, 8, 6)), material);
   body.scale.set(0.65, 0.85, 2.4);
-  const tail = new THREE.Mesh(scope.track(new THREE.ConeGeometry(0.048, 0.1, 4)), material);
+  const tail = new THREE.Mesh(scope.track(new THREE.ConeGeometry(0.072, 0.15, 4)), material);
   tail.rotation.x = Math.PI / 2;
-  tail.position.z = -0.15;
+  tail.position.z = -0.22;
   group.add(body, tail);
   group.traverse((o) => { o.raycast = () => {}; });
   return group;
@@ -74,9 +82,9 @@ function buildFallbackFish(scope: ResourceScope, material: THREE.Material): THRE
 
 function buildFallbackCrab(scope: ResourceScope, material: THREE.Material): THREE.Group {
   const group = new THREE.Group();
-  const shell = new THREE.Mesh(scope.track(new THREE.CylinderGeometry(0.14, 0.16, 0.08, 8)), material);
+  const shell = new THREE.Mesh(scope.track(new THREE.CylinderGeometry(0.19, 0.22, 0.11, 8)), material);
   shell.scale.set(1.2, 1, 0.9);
-  shell.position.y = 0.05;
+  shell.position.y = 0.06;
   group.add(shell);
   group.traverse((o) => { o.raycast = () => {}; });
   return group;
@@ -136,10 +144,10 @@ export class ExteriorLagoonEcology {
     this.group.name = 'exterior-lagoon-ecology';
 
     this.fishStandInMat = this.scope.track(new THREE.MeshStandardMaterial({
-      color: 0xaabcc6, roughness: 0.35, metalness: 0.45,
+      color: 0xc2dce8, roughness: 0.3, metalness: 0.4, emissive: 0x3b6e82, emissiveIntensity: 0.42,
     }));
     this.crabStandInMat = this.scope.track(new THREE.MeshStandardMaterial({
-      color: 0x7c412f, roughness: 0.78, metalness: 0.05,
+      color: 0xa3543c, roughness: 0.72, metalness: 0.05, emissive: 0x522618, emissiveIntensity: 0.32,
     }));
 
     // 1. Sheltered shallows eelgrass (1 instanced draw call, strictly below water surface)
@@ -155,7 +163,7 @@ export class ExteriorLagoonEcology {
     }
     bladeGeo.computeVertexNormals();
     const bladeMat = this.scope.track(new THREE.MeshStandardMaterial({
-      color: 0x2f5a3f, roughness: 0.86, metalness: 0.02, side: THREE.DoubleSide,
+      color: 0x3b7852, roughness: 0.82, metalness: 0.02, emissive: 0x1a422b, emissiveIntensity: 0.28, side: THREE.DoubleSide,
     }));
     this.eelgrass = this.scope.track(new THREE.InstancedMesh(bladeGeo, bladeMat, maxBlades));
     this.eelgrass.name = 'lagoon-eelgrass-beds';
@@ -190,9 +198,12 @@ export class ExteriorLagoonEcology {
     pierShoalGroup.name = 'pier-fish-shoal';
     for (let i = 0; i < 10; i++) {
       const g = new THREE.Group();
-      const y = WATER_SURFACE_Y - (0.24 + seed01(i * 17 + 4) * 0.28);
-      const cx = (i % 2 === 0 ? -1.4 : 1.4) + (seed01(i * 13 + 1) - 0.5) * 1.4;
-      const cz = 182 + (i % 5) * 6.5;
+      const besidePier = i < 4;
+      const y = WATER_SURFACE_Y - (besidePier ? 0.16 + (i % 2) * 0.08 : 0.22 + seed01(i * 17 + 4) * 0.22);
+      const cx = besidePier
+        ? (i % 2 === 0 ? -6.8 : 6.8)
+        : (i % 2 === 0 ? -1.4 : 1.4) + (seed01(i * 13 + 1) - 0.5) * 1.4;
+      const cz = besidePier ? 190 + i * 5.2 : 182 + (i % 5) * 6.5;
       g.position.set(cx, y, cz);
       g.add(buildFallbackFish(this.scope, this.fishStandInMat));
       pierShoalGroup.add(g);
@@ -200,8 +211,8 @@ export class ExteriorLagoonEcology {
         group: g,
         cx,
         cz,
-        rx: 1.5 + seed01(i * 7 + 2) * 1.1,
-        rz: 2.2 + seed01(i * 9 + 3) * 1.4,
+        rx: besidePier ? 1.4 : 1.5 + seed01(i * 7 + 2) * 1.1,
+        rz: besidePier ? 2.8 : 2.2 + seed01(i * 9 + 3) * 1.4,
         y,
         speed: 0.52 + seed01(i * 23 + 5) * 0.25,
         phase: seed01(i * 31 + 6) * Math.PI * 2,
@@ -297,7 +308,7 @@ export class ExteriorLagoonEcology {
     // 6. Camouflaged sandy-bottom flatfish (resting ~82% of cycle, then short low swim)
     this.flatfishGroup.name = 'lagoon-flatfish';
     const flatfishMat = this.scope.track(new THREE.MeshStandardMaterial({
-      color: 0x6b664b, roughness: 0.88, metalness: 0.04,
+      color: 0x8f8862, roughness: 0.84, metalness: 0.04, emissive: 0x3b3826, emissiveIntensity: 0.3,
     }));
     const flatBody = new THREE.Mesh(this.scope.track(new THREE.CylinderGeometry(0.16, 0.14, 0.03, 8)), flatfishMat);
     flatBody.scale.set(0.85, 1, 1.55);
@@ -314,7 +325,7 @@ export class ExteriorLagoonEcology {
     // 7. Occasional harbor seal surfacing beyond the south pier with wake ring
     this.sealGroup.name = 'outer-water-seal';
     const sealMat = this.scope.track(new THREE.MeshStandardMaterial({
-      color: 0x4e555c, roughness: 0.52, metalness: 0.08,
+      color: 0x65717a, roughness: 0.45, metalness: 0.1, emissive: 0x263440, emissiveIntensity: 0.32,
     }));
     const sealHead = new THREE.Mesh(this.scope.track(new THREE.SphereGeometry(0.26, 10, 8)), sealMat);
     sealHead.scale.set(0.95, 1.15, 1.35);
@@ -359,9 +370,9 @@ export class ExteriorLagoonEcology {
 
     // 9. Tiny translucent stone shrimp retreating under submerged pebbles
     const shrimpMat = this.scope.track(new THREE.MeshStandardMaterial({
-      color: 0xc8bfad, roughness: 0.55, transparent: true, opacity: 0.8,
+      color: 0xe3dac6, roughness: 0.5, transparent: true, opacity: 0.88, emissive: 0x5c5546, emissiveIntensity: 0.38,
     }));
-    const shrimpGeo = this.scope.track(new THREE.CylinderGeometry(0.018, 0.012, 0.09, 5));
+    const shrimpGeo = this.scope.track(new THREE.CylinderGeometry(0.028, 0.018, 0.14, 5));
     shrimpGeo.rotateX(Math.PI / 2);
     this.shrimpInstanced = this.scope.track(new THREE.InstancedMesh(shrimpGeo, shrimpMat, 5));
     this.shrimpInstanced.name = 'lagoon-stone-shrimp';
@@ -401,7 +412,7 @@ export class ExteriorLagoonEcology {
     sandShelf.rotation.x = -Math.PI / 2;
     sandShelf.position.set(68, GROUND_Y - 1.32, -24);
     sandShelf.raycast = () => {};
-    const minnowGeo = this.scope.track(new THREE.ConeGeometry(0.025, 0.12, 4));
+    const minnowGeo = this.scope.track(new THREE.ConeGeometry(0.04, 0.19, 4));
     minnowGeo.rotateX(Math.PI / 2);
     this.stillMinnows = this.scope.track(new THREE.InstancedMesh(minnowGeo, this.fishStandInMat, 3));
     this.stillMinnows.raycast = () => {};
@@ -464,10 +475,10 @@ export class ExteriorLagoonEcology {
           const model = cloneNormalizedModel(fishGltf.object!, scale);
           agent.group.add(model);
         };
-        this.pierFish.forEach((f, i) => swap(f, 0.26 + (i % 3) * 0.03));
-        this.lagoonFish.forEach((f, i) => swap(f, 0.28 + (i % 3) * 0.03));
-        this.eelgrassEdgeFish.forEach((f, i) => swap(f, 0.24 + (i % 2) * 0.03));
-        this.chinookPair.forEach((f) => swap(f, 0.38));
+        this.pierFish.forEach((f, i) => swap(f, 0.42 + (i % 3) * 0.04));
+        this.lagoonFish.forEach((f, i) => swap(f, 0.44 + (i % 3) * 0.04));
+        this.eelgrassEdgeFish.forEach((f, i) => swap(f, 0.40 + (i % 2) * 0.04));
+        this.chinookPair.forEach((f) => swap(f, 0.58));
       }
     } catch { /* keep stand-in fallback */ }
 
@@ -475,7 +486,7 @@ export class ExteriorLagoonEcology {
       const crabGltf = await assets.load('aquatic-crab', this.scope);
       if (!this.disposed && crabGltf?.object) {
         this.crabGroup.clear();
-        this.crabGroup.add(cloneNormalizedModel(crabGltf.object, 0.36));
+        this.crabGroup.add(cloneNormalizedModel(crabGltf.object, 0.52));
       }
     } catch { /* keep stand-in fallback */ }
 
@@ -515,7 +526,7 @@ export class ExteriorLagoonEcology {
           [73.0, GROUND_Y - 1.56, -34.0],
         ];
         sites.forEach(([sx, sy, sz], i) => {
-          const star = cloneNormalizedModel(starGltf.object!, 0.26);
+          const star = cloneNormalizedModel(starGltf.object!, 0.42);
           star.position.set(sx, sy, sz);
           star.rotation.set(0.08, i * 1.7, 0.05);
           this.seastarGroup.add(star);

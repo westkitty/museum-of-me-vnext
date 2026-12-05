@@ -4,6 +4,7 @@ import w02Line02Url from '../../../assets/audio/pocket-narration/w02-02.m4a';
 import w02Line03Url from '../../../assets/audio/pocket-narration/w02-03.m4a';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addPlatform, addPocketVistaRing, addRail, addRamp, inRect, type PocketPreviewHandle } from '../kit/worldKit';
+import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
 import { buildRootBridge } from './w02Bridge';
 import { buildW02Finale } from './w02Finale';
 import { buildW02Flora } from './w02Flora';
@@ -71,6 +72,8 @@ export function createW02WorldFactory(onReady?: (handle: W02PreviewHandle) => vo
     collision.addMaskedFloor(-60, 65, -60, 65, 0, isIslandGround);
 
     const flora = buildW02Flora(ctx);
+    const natureWildlife = new NaturePocketWildlife(scope, 'fern', SPAWN);
+    root.add(natureWildlife.group);
     addPocketVistaRing(ctx, { color: 0x3b5c42, accentColor: 0x8cc87a, kind: 'monolith', minRadius: 68, maxRadius: 96, minY: -4, maxY: 14 });
     if (signal.aborted) throw new DOMException('W02 load aborted', 'AbortError');
 
@@ -304,6 +307,7 @@ export function createW02WorldFactory(onReady?: (handle: W02PreviewHandle) => vo
         const reduced = ctx.reducedMotion();
         landscape.update(time, finaleProgress, reduced);
         flora.update(time, reduced);
+        natureWildlife.update(dt, reduced);
         finale.update(time, finaleProgress, finaleStarted, 1, reduced);
         if (!reduced && !bridge.open) seed.rotation.y = time * 0.6;
       },

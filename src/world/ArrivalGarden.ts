@@ -168,8 +168,11 @@ export class ArrivalGarden {
           colour = mix(colour, foamColour, crest * 0.065);
 
           // Fade into atmospheric distance instead of exposing a hard disk edge.
+          // Near-shore/pier water is clearer so under-pier fish and pilings read cleanly.
           float outerFade = 1.0 - smoothstep(236.0, 329.0, radius);
-          gl_FragColor = vec4(colour, (0.90 + fresnel * 0.075) * outerFade);
+          float shoreClear = 1.0 - smoothstep(168.0, 228.0, radius);
+          float baseAlpha = mix(0.90 + fresnel * 0.075, 0.50 + fresnel * 0.14, shoreClear);
+          gl_FragColor = vec4(colour, baseAlpha * outerFade);
           #include <fog_fragment>
         }
       `,
@@ -605,7 +608,7 @@ export class ArrivalGarden {
     const lagoonMaterial = this.scope.track(new THREE.MeshStandardMaterial({
       map: lagoonTexture, color: 0xffffff, roughness: 0.45, metalness: 0.04,
       emissive: 0x0c2838, emissiveIntensity: 0.08,
-      transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide,
+      transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide,
     }));
     const lagoon = new THREE.Mesh(lagoonSurfaceGeometry, lagoonMaterial);
     lagoon.name = 'east-sheltered-lagoon';

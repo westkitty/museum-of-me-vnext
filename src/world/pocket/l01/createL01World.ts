@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addLightRig, addPlatform, addPocketVistaRing, addRail, gradientSkyDome, type PocketPreviewHandle } from '../kit/worldKit';
+import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
 import { addVolumetricShaft } from '../../../render/SoftLight';
 
 export interface L01Snapshot {
@@ -39,6 +40,8 @@ export function createL01WorldFactory(onReady?: (handle: L01PreviewHandle) => vo
     // The sea has no collision. Every traversable stone and light path does.
     const sea = new THREE.Mesh(scope.track(new THREE.PlaneGeometry(500, 500)), scope.track(new THREE.MeshStandardMaterial({ color: 0x173e57, metalness: 0.2, roughness: 0.35, transparent: true, opacity: 0.92 })));
     sea.rotation.x = -Math.PI / 2; sea.position.y = -7; sea.raycast = () => {}; root.add(sea);
+    const natureWildlife = new NaturePocketWildlife(scope, 'lighthouse', SPAWN);
+    root.add(natureWildlife.group);
     const islands = [
       { minX: -7, maxX: 7, minZ: 16, maxZ: 34 },
       { minX: -6, maxX: 6, minZ: -7, maxZ: 5 },
@@ -169,7 +172,8 @@ export function createL01WorldFactory(onReady?: (handle: L01PreviewHandle) => vo
           if (panoramaProgress >= 1 && !eligible) { eligible = true; ctx.markCompletionEligible(); ctx.announce('The entire coast is visible. The return light waits behind the beacon.', 7); }
         }
       },
-      variableUpdate() {
+      variableUpdate(dt) {
+        natureWildlife.update(dt, ctx.reducedMotion());
         beamPivot.rotation.y = -beamAngle;
         lens.scale.setScalar(1 + panoramaProgress * 0.25);
         beaconBase.scale.y = 1 + panoramaProgress * 0.05;

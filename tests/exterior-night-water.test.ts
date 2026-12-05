@@ -46,7 +46,7 @@ describe('exterior S2 night water and coastline', () => {
     expect(ocean.material.vertexShader).toContain('accumulateWave');
     expect(ocean.material.fragmentShader).toContain('vec3(0.008, 0.030, 0.060)');
     const lagoon = root.getObjectByName('east-sheltered-lagoon') as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
-    expect(lagoon.material.opacity).toBeCloseTo(0.72);
+    expect(lagoon.material.opacity).toBeCloseTo(0.42);
     expect(lagoon.material.depthWrite).toBe(false);
     expect(lagoon.material.emissiveIntensity).toBeCloseTo(0.08);
     expect(lagoon.material.map).toBeInstanceOf(THREE.DataTexture);

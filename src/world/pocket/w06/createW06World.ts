@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addPocketVistaRing, seededRandom, tierCount, type PocketPreviewHandle } from '../kit/worldKit';
+import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
 import { buildIsland, buildUpdraftVisual } from './w06Islands';
 import { buildW06Scenery } from './w06Scenery';
 import { buildWind } from './w06Wind';
@@ -63,6 +64,8 @@ export function createW06WorldFactory(onReady?: (handle: W06PreviewHandle) => vo
     const { scope, root, collision } = ctx;
     const fog = new THREE.FogExp2(0xd6e8f4, 0.0055);
     const scenery = buildW06Scenery(ctx, fog);
+    const natureWildlife = new NaturePocketWildlife(scope, 'skyborne', SPAWN);
+    root.add(natureWildlife.group);
     addPocketVistaRing(ctx, { color: 0x7ca2b8, accentColor: 0xffe4ee, kind: 'orb', minRadius: 72, maxRadius: 112, minY: 6, maxY: 36 });
     const glow = (hex: number, intensity = 1) => scope.track(new THREE.MeshStandardMaterial({ color: 0x1a1410, emissive: hex, emissiveIntensity: intensity }));
     const ground = scope.track(new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9 }));
@@ -360,6 +363,7 @@ export function createW06WorldFactory(onReady?: (handle: W06PreviewHandle) => vo
         const f = finaleProgress;
         const ef = f * f * (3 - 2 * f);
         scenery.update(time, ef, r);
+        natureWildlife.update(dt, r);
         draftVisuals.forEach((d) => d.update(time, r));
         garland.visible = !lipOpen();
         cairnSeedMat.emissiveIntensity = summitReached && !finaleStarted ? 0.9 + (r ? 0 : 0.3 * Math.sin(time * 2)) : 0.4;

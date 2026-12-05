@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addLightRig, addPlatform, addPocketVistaRing, gradientSkyDome, seededRandom, type PocketPreviewHandle } from '../kit/worldKit';
+import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
 import { chooseDexterPose, selectDexterCharacter, type DexterRigStatus } from './dexterCharacter';
 
 export interface W10Snapshot {
@@ -44,6 +45,8 @@ export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => vo
     // Actual walkable wilderness, launch plateau, climb summit and final landing.
     const valley = new THREE.Mesh(scope.track(new THREE.PlaneGeometry(90, 82, 1, 1)), grass);
     valley.rotation.x = -Math.PI / 2; valley.position.set(0, -0.03, -15); valley.raycast = () => {}; root.add(valley);
+    const natureWildlife = new NaturePocketWildlife(scope, 'wild-island', SPAWN);
+    root.add(natureWildlife.group);
     collision.addFloor(-45, 45, -56, 26, 0);
     addPlatform(ctx, rock, { minX: -13, maxX: 13, minZ: 23, maxZ: 46, y: 12, depth: 12 });
     addPlatform(ctx, rock, { minX: 8, maxX: 22, minZ: -56, maxZ: -31, y: 8, depth: 8 });
@@ -248,6 +251,7 @@ export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => vo
         const v = player.velocity;
         const pose = chooseDexterPose({ grounded: player.grounded, climbing, hasGlider, speed: Math.hypot(v.x, v.z), verticalSpeed: v.y });
         character.update(player.position, player.yaw, pose, dt, ctx.reducedMotion());
+        natureWildlife.update(dt, ctx.reducedMotion());
         windRibbons.forEach((ribbon, i) => { ribbon.rotation.z += ctx.reducedMotion() ? 0 : dt * (0.1 + i * 0.03); });
         crown.scale.setScalar(1 + panoramaProgress * 1.2);
         exit.scale.setScalar(1 + panoramaProgress * 0.5);

@@ -6,6 +6,7 @@ import w01Line03Url from '../../../assets/audio/pocket-narration/w01-03.m4a';
 import w01Line04Url from '../../../assets/audio/pocket-narration/w01-04.m4a';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addPocketVistaRing } from '../kit/worldKit';
+import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
 import { addVolumetricShaft } from '../../../render/SoftLight';
 import { CoralCathedralSystem } from './cathedral';
 import { W01MarineLife } from './creatures';
@@ -54,10 +55,11 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
 
     const { root: envRoot, anchors, visuals } = buildW01Environment(ctx.scope, ctx.collision);
     const marineLife = new W01MarineLife(ctx.scope, ctx.quality);
+    const natureWildlife = new NaturePocketWildlife(ctx.scope, 'lagoon', W01_SPAWN_POSITION);
     const currents = new CurrentTransportSystem(ctx.scope, ctx.reducedMotion());
     const cathedral = new CoralCathedralSystem(ctx.scope, ctx.collision);
 
-    ctx.root.add(envRoot, marineLife.group, currents.group, cathedral.group);
+    ctx.root.add(envRoot, marineLife.group, natureWildlife.group, currents.group, cathedral.group);
     addPocketVistaRing(ctx, { color: 0x16536b, accentColor: 0x4de0d8, kind: 'crystal', minRadius: 52, maxRadius: 82, minY: -8, maxY: 14 });
     if (ctx.quality.tier === 'high') {
       addVolumetricShaft(ctx.scope, ctx.root, { position: [0, 12, 0], color: 0x7ce8f5, opacity: 0.13, height: 18, bottomRadius: 4.4 });
@@ -285,6 +287,7 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
         const reduced = ctx.reducedMotion();
         currents.variableUpdate(dt, reduced);
         marineLife.update(dt, reduced);
+        natureWildlife.update(dt, reduced);
         visuals.update(dt, reduced);
         const justAssembled = cathedral.update(dt, reduced);
         if (justAssembled) {

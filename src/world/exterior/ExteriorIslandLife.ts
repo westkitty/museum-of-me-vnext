@@ -47,6 +47,14 @@ function cloneNormalized(source: THREE.Object3D, targetSize: number): THREE.Grou
       m.castShadow = false;
       m.receiveShadow = false;
       m.raycast = () => {};
+      const mats = Array.isArray(m.material) ? m.material : [m.material];
+      for (const mat of mats) {
+        const std = mat as THREE.MeshStandardMaterial;
+        if (std && std.emissive && std.emissiveIntensity === 0) {
+          std.emissive.setHex(0x334048);
+          std.emissiveIntensity = 0.28;
+        }
+      }
     }
   });
   return wrap;
@@ -54,8 +62,12 @@ function cloneNormalized(source: THREE.Object3D, targetSize: number): THREE.Grou
 
 function buildGlaucousGullGlider(scope: ResourceScope): THREE.Group {
   const group = new THREE.Group();
-  const bodyMat = scope.track(new THREE.MeshStandardMaterial({ color: 0xe9ecf0, roughness: 0.72 }));
-  const mantleMat = scope.track(new THREE.MeshStandardMaterial({ color: 0x6f7d8a, roughness: 0.78 }));
+  const bodyMat = scope.track(new THREE.MeshStandardMaterial({
+    color: 0xf2f5f8, roughness: 0.65, emissive: 0x455b73, emissiveIntensity: 0.45,
+  }));
+  const mantleMat = scope.track(new THREE.MeshStandardMaterial({
+    color: 0x8697a8, roughness: 0.72, emissive: 0x2e4054, emissiveIntensity: 0.35,
+  }));
   const body = new THREE.Mesh(scope.track(new THREE.ConeGeometry(0.11, 0.56, 6)), bodyMat);
   body.rotation.x = Math.PI / 2;
   const wingGeo = scope.track(new THREE.BoxGeometry(0.76, 0.03, 0.22));
@@ -117,11 +129,12 @@ export class ExteriorIslandLife {
     const gullGroup = new THREE.Group();
     gullGroup.name = 'coastal-gulls';
     const gullConfigs = [
-      { cx: -2, cy: 17, cz: 196, rx: 18, rz: 14, speed: 0.28, phase: 0.4 },
-      { cx: 176, cy: 20, cz: 150, rx: 22, rz: 16, speed: 0.24, phase: 2.9 },
+      { cx: -2, cy: 8.5, cz: 196, rx: 16, rz: 12, speed: 0.28, phase: 0.4 },
+      { cx: 176, cy: 11.5, cz: 150, rx: 20, rz: 15, speed: 0.24, phase: 2.9 },
     ];
     for (const cfg of gullConfigs) {
       const g = buildGlaucousGullGlider(this.scope);
+      g.scale.setScalar(1.35);
       g.position.set(cfg.cx + cfg.rx, cfg.cy, cfg.cz);
       gullGroup.add(g);
       this.gulls.push({ group: g, ...cfg });
@@ -210,17 +223,19 @@ export class ExteriorIslandLife {
     const beeGroup = new THREE.Group();
     beeGroup.name = 'meadow-bumblebees';
     const beeCount = 6;
-    const bodyGeo = this.scope.track(new THREE.SphereGeometry(0.045, 6, 5));
+    const bodyGeo = this.scope.track(new THREE.SphereGeometry(0.072, 6, 5));
     bodyGeo.scale(0.85, 0.85, 1.35);
     this.beeBodies = this.scope.track(new THREE.InstancedMesh(
       bodyGeo,
-      this.scope.track(new THREE.MeshStandardMaterial({ color: 0xd9a832, roughness: 0.65 })),
+      this.scope.track(new THREE.MeshStandardMaterial({
+        color: 0xf0be42, roughness: 0.58, emissive: 0x664910, emissiveIntensity: 0.42,
+      })),
       beeCount,
     ));
     this.beeWings = this.scope.track(new THREE.InstancedMesh(
-      this.scope.track(new THREE.PlaneGeometry(0.12, 0.05)),
+      this.scope.track(new THREE.PlaneGeometry(0.18, 0.08)),
       this.scope.track(new THREE.MeshBasicMaterial({
-        color: 0xeef6ff, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false,
+        color: 0xf4f9ff, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false,
       })),
       beeCount,
     ));
@@ -246,7 +261,9 @@ export class ExteriorIslandLife {
 
     // 4. Lee-shore wading heron ([118, -0.48, -38]) that stalks, freezes, and strikes
     this.leeHeron.name = 'lee-shore-heron';
-    const heronMat = this.scope.track(new THREE.MeshStandardMaterial({ color: 0x6f7f8c, roughness: 0.8 }));
+    const heronMat = this.scope.track(new THREE.MeshStandardMaterial({
+      color: 0x8fa3b3, roughness: 0.75, emissive: 0x2c3c4a, emissiveIntensity: 0.35,
+    }));
     const heronLegGeo = this.scope.track(new THREE.CylinderGeometry(0.02, 0.02, 0.65, 5));
     for (const lx of [-0.07, 0.07]) {
       const leg = new THREE.Mesh(heronLegGeo, heronMat);
@@ -316,7 +333,7 @@ export class ExteriorIslandLife {
     // 7. Far-meadow drifting butterflies (4 instanced, [-76, -0.48, 124])
     const farGroup = new THREE.Group();
     farGroup.name = 'far-meadow-pollinators';
-    const farButterflyGeo = this.scope.track(new THREE.PlaneGeometry(0.18, 0.14));
+    const farButterflyGeo = this.scope.track(new THREE.PlaneGeometry(0.28, 0.22));
     this.farMeadowButterflies = this.scope.track(new THREE.InstancedMesh(
       farButterflyGeo,
       this.scope.track(new THREE.MeshBasicMaterial({

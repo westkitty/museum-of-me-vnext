@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addLightRig, addPlatform, addPocketVistaRing, addRail, addWall, inRect, orientedWall, slabGeometry, type PocketPreviewHandle } from '../kit/worldKit';
+import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
 import { buildW08Scenery } from './w08Drop';
 import {
   BUBBLE_CRADLE, BUBBLE_RADIUS, BUBBLE_RIDE_RADIUS, BUBBLE_SPEED, BUBBLE_TOP_Y, CROWN, type Crystal, DROP_CENTRE, DROP_RADIUS,
@@ -68,6 +69,8 @@ export function createW08WorldFactory(onReady?: (handle: W08PreviewHandle) => vo
     const { scope, root, collision } = ctx;
     const fog = new THREE.FogExp2(0x8cc4d4, 0.0032);
     const scenery = buildW08Scenery(ctx);
+    const natureWildlife = new NaturePocketWildlife(scope, 'raindrop', SPAWN);
+    root.add(natureWildlife.group);
     addPocketVistaRing(ctx, { color: 0x6eb6cc, accentColor: 0xe8fcff, kind: 'crystal', minRadius: 52, maxRadius: 82, minY: 2, maxY: 24 });
     addLightRig(ctx, { sky: 0xeaf8ff, ground: 0x2e6070, hemiIntensity: 1.15, sun: 0xfff0d4, sunIntensity: 1.5, sunPosition: poreOf(LENSES[0].poreDir) });
 
@@ -605,6 +608,7 @@ export function createW08WorldFactory(onReady?: (handle: W08PreviewHandle) => vo
         time += dt;
         const r = reduced();
         scenery.update(time, finaleProgress, optionalFound, r);
+        natureWildlife.update(dt, r);
         padGroup.position.set(PAD_X, T1.y - 0.12, padZ);
         bubbleGroup.position.set(BUBBLE_CRADLE[0], bubbleY, BUBBLE_CRADLE[2]);
         bubbleMat.opacity = bubble === 'asleep' ? 0.1 : 0.2 + (r ? 0 : 0.04 * Math.sin(time * 2.2));
