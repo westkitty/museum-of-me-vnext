@@ -150,8 +150,7 @@ export function createW09WorldFactory(onReady?: (handle: W09PreviewHandle) => vo
     let finaleProgress = 0, completeRequested = false, arrivalAnnounced = false, completionEligible = false;
     const advance = (amount: number) => { localTime += amount; };
     const markCheckpoint = (id: string) => {
-      if (checkpoints.includes(id)) return;
-      checkpoints.push(id); ctx.saveCheckpoint();
+      if (!checkpoints.includes(id) && ctx.saveCheckpoint()) checkpoints.push(id);
     };
     const register = (id: string, object: THREE.Object3D, label: () => string, activate: () => void) =>
       ctx.interaction.register(id, { object, label, activate });

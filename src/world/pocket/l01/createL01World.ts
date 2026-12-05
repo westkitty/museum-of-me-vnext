@@ -120,7 +120,7 @@ export function createL01WorldFactory(onReady?: (handle: L01PreviewHandle) => vo
     const revealed = [false, false, false];
     const checkpoints: string[] = [];
     let stage = 0, optionalFound = false, beaconRestored = false, panoramaProgress = 0, completeRequested = false, arrivalAnnounced = false, eligible = false;
-    const checkpoint = (id: string) => { if (!checkpoints.includes(id)) { checkpoints.push(id); ctx.saveCheckpoint(); } };
+    const checkpoint = (id: string) => { if (!checkpoints.includes(id) && ctx.saveCheckpoint()) checkpoints.push(id); };
     const reveal = (i: number) => {
       revealed[i] = true; bridgeMeshes[i].mesh.visible = true; bridgeMeshes[i].ghost.visible = false;
       const r = paths[i]; collision.setDynamicFloor(`l01-light-path-${i}`, { kind: 'floor', minX: r.minX, maxX: r.maxX, minZ: r.minZ, maxZ: r.maxZ, y: 0 });

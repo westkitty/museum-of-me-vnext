@@ -164,7 +164,7 @@ export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => vo
     let hasGlider = false, climbing = false, updraft = false, shrineOpen = false, optionalFound = false;
     let stamina = 100, panoramaProgress = 0, completeRequested = false, arrivalAnnounced = false, eligible = false;
     const checkpoints: string[] = [];
-    const checkpoint = (id: string) => { if (!checkpoints.includes(id)) { checkpoints.push(id); ctx.saveCheckpoint(); } };
+    const checkpoint = (id: string) => { if (!checkpoints.includes(id) && ctx.saveCheckpoint()) checkpoints.push(id); };
     const use = () => {
       if (input.uiCaptured || completeRequested) return;
       const p = player.position;
@@ -217,6 +217,7 @@ export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => vo
         if (p.y < 0.5 && p.z < 20 && p.z > -22) checkpoint('valley-camp');
         if (p.y > 7.7 && p.z < -32 && p.z > -56) checkpoint('shrine-ledge');
         if (p.y > 2.7 && p.z < -85) checkpoint('far-overlook');
+        if (climbing && Math.hypot(p.x - 15, p.z + 28) > 6) climbing = false;
         if (climbing) {
           player.velocity.y = 0;
           // Forward is the key or a firm push of the touch stick (up is negative).
