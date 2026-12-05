@@ -1070,6 +1070,10 @@ export class App implements LoopCallbacks {
     });
     this.ui?.pocketTransition.update(dt);
     this.audio.update(dt);
+    this.museumScore.update({
+      inPocketWorld: this.pocketHost.isActive,
+      filmPlaying: this.interiorWorld?.cinema?.playback.snapshot().state === 'playing',
+    });
     if (this.pocketHost.isActive) {
       // Pocket worlds keep the order they were authored against.
       this.sky.mesh.renderOrder = -1;
@@ -1111,10 +1115,6 @@ export class App implements LoopCallbacks {
 
     this.updateLocationAnnouncement(eye, zoneChanged);
     this.narrationTriggers?.update(dt);
-    this.museumScore.update({
-      inPocketWorld: this.pocketHost.isActive,
-      filmPlaying: this.interiorWorld?.cinema?.playback.snapshot().state === 'playing',
-    });
     this.secrets.update(this.isOutside ? 'exterior' : 'interior', this.player.position, this.currentZone);
 
     if (this.interiorWorld) {
