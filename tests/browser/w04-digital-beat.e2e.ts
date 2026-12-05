@@ -4,6 +4,8 @@ import { BSIDE_POS, EQ_CONSOLE_POS, GATE_APPROACH, GATE_POS, MASTER_POS, PAD_POS
 import {
   aimAt, bootPreview, enterFromAnchor, evidenceDir, interact, persistentPassportRaw, placeInMuseum, pose, snapshot, turnTo, waitForSnapshot, walkPath,
 } from './helpers/world-journey';
+import { expectAtPierStart } from './helpers/natural-approach';
+import { MUSEUM_APPROACHES, walkToMuseumEntrance } from './helpers/museum-approach';
 import { expectTouchAffordances, keyboardVisitor, touchVisitor, type Visitor } from './helpers/visitor';
 
 const DIR = evidenceDir('w04');
@@ -53,11 +55,16 @@ async function buildBridgeAndCross(page: Page, v: Visitor) {
   return v.walkPath([...ROUTE.toBridge, ...ROUTE.acrossBridge], { run: true });
 }
 
-async function fullJourney(page: Page, makeVisitor: (page: Page) => Promise<Visitor>, dir: string): Promise<void> {
+async function fullJourney(page: Page, makeVisitor: (page: Page) => Promise<Visitor>, dir: string, naturalApproach = false): Promise<void> {
   const errors = await bootPreview(page, 'w04');
   const v = await makeVisitor(page);
   const passportBefore = await persistentPassportRaw(page);
-  await enterW04(page, v);
+  if (naturalApproach) {
+    await expectAtPierStart(page);
+    await walkToMuseumEntrance(page, v, 'W04');
+  } else {
+    await enterW04(page, v);
+  }
   await page.screenshot({ path: `${dir}/01-entrance.png` });
   const entry = await pose(page);
   await v.enterFromAnchor(/Digital Beat World/i, 'W04');
@@ -127,13 +134,26 @@ async function fullJourney(page: Page, makeVisitor: (page: Page) => Promise<Visi
   await page.screenshot({ path: `${dir}/06-return.png` });
   const back = await pose(page);
   expect(Math.hypot(back.x - entry.x, back.z - entry.z)).toBeLessThan(1);
+  if (naturalApproach) {
+    for (const round of [1, 2]) {
+      await v.aimAt(await MUSEUM_APPROACHES.W04.target(page), MUSEUM_APPROACHES.W04.anchorId);
+      await v.enterFromAnchor(MUSEUM_APPROACHES.W04.title, 'W04');
+      expect((await snapshot<W04Snapshot>(page, 'W04')).beatsRecorded).toEqual([false, false, false, false]);
+      if (round === 1) await page.screenshot({ path: `${dir}/09-repeat-entry.png` });
+      await page.getByRole('button', { name: 'Back to Museum' }).click();
+      await expect.poll(() => page.evaluate(() => window.__museum!.activeWorld), { timeout: 30_000 }).toBe('interior');
+      expect(await page.evaluate(() => window.__museum!.player.isFrozen || window.__museum!.input.uiCaptured)).toBe(false);
+    }
+    await page.screenshot({ path: `${dir}/10-repeat-return.png` });
+  }
   expect(await page.evaluate(() => window.__museum!.passport.hasStamp('W04'))).toBe(true); // in-memory preview passport only
   expect(await persistentPassportRaw(page)).toBe(passportBefore);
   expect(errors).toEqual([]);
 }
 
 test('W04 real-time keyboard journey: E19 entry, beat pads build the bridge, EQ stair, the Drop, completion return', async ({ page }) => {
-  await fullJourney(page, async (p) => keyboardVisitor(p), evidenceDir('w04'));
+  test.setTimeout(720_000);
+  await fullJourney(page, async (p) => keyboardVisitor(p), evidenceDir('w04'), true);
 });
 
 
