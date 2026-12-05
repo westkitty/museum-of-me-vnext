@@ -4,6 +4,7 @@ import { FOSSIL_LOOP, FOSSIL_POS, HEART_POS, MAIN_ROUTE, RETURN_GATE_POS, SEED_P
 import {
   aimAt, bootPreview, enterFromAnchor, evidenceDir, interact, persistentPassportRaw, placeInMuseum, pose, snapshot, turnTo, waitForSnapshot, walkPath,
 } from './helpers/world-journey';
+import { APPROACHES, expectAtPierStart, walkToEntrance } from './helpers/natural-approach';
 import { expectTouchAffordances, keyboardVisitor, touchVisitor, type Visitor } from './helpers/visitor';
 
 const DIR = evidenceDir('w02');
@@ -16,11 +17,17 @@ async function enterW02(page: Page, v: Visitor) {
   await v.aimAt(ANCHOR_TOP, 'pocket-portal:w02');
 }
 
-async function fullJourney(page: Page, makeVisitor: (page: Page) => Promise<Visitor>, dir: string): Promise<void> {
+async function fullJourney(page: Page, makeVisitor: (page: Page) => Promise<Visitor>, dir: string, naturalApproach = false): Promise<void> {
   const errors = await bootPreview(page, 'w02');
   const v = await makeVisitor(page);
   const passportBefore = await persistentPassportRaw(page);
-  await enterW02(page, v);
+  if (naturalApproach) {
+    await expectAtPierStart(page);
+    await walkToEntrance(v, 'W02');
+  } else {
+    await enterW02(page, v);
+  }
+  const entry = await pose(page);
   await page.screenshot({ path: `${dir}/01-entrance.png` });
   await v.enterFromAnchor(/Prehistoric Fern Island/i, 'W02');
   const spawn = await pose(page);
@@ -84,14 +91,27 @@ async function fullJourney(page: Page, makeVisitor: (page: Page) => Promise<Visi
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${dir}/06-return.png` });
   const back = await pose(page);
-  expect(Math.hypot(back.x - APPROACH[0], back.z - APPROACH[2])).toBeLessThan(3);
+  expect(Math.hypot(back.x - entry.x, back.z - entry.z)).toBeLessThan(3);
+  if (naturalApproach) {
+    for (const round of [1, 2]) {
+      await v.aimAt(APPROACHES.W02.aim, APPROACHES.W02.anchorId);
+      await v.enterFromAnchor(APPROACHES.W02.title, 'W02');
+      expect((await snapshot<W02Snapshot>(page, 'W02')).bridgeOpen).toBe(false);
+      if (round === 1) await page.screenshot({ path: `${dir}/09-repeat-entry.png` });
+      await page.getByRole('button', { name: 'Back to Museum' }).click();
+      await expect.poll(() => page.evaluate(() => window.__museum!.activeWorld), { timeout: 30_000 }).toBe('exterior');
+      expect(await page.evaluate(() => window.__museum!.player.isFrozen || window.__museum!.input.uiCaptured)).toBe(false);
+    }
+    await page.screenshot({ path: `${dir}/10-repeat-return.png` });
+  }
   expect(await page.evaluate(() => window.__museum!.passport.hasStamp('W02'))).toBe(true); // in-memory preview passport only
   expect(await persistentPassportRaw(page)).toBe(passportBefore);
   expect(errors).toEqual([]);
 }
 
 test('W02 real-time keyboard journey: entrance, root climb, growing bridge, ascent, Elder Fern finale, completion return', async ({ page }) => {
-  await fullJourney(page, async (p) => keyboardVisitor(p), evidenceDir('w02'));
+  test.setTimeout(600_000);
+  await fullJourney(page, async (p) => keyboardVisitor(p), evidenceDir('w02'), true);
 });
 
 
