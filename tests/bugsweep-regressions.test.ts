@@ -158,14 +158,29 @@ describe('Bug-sweep critical regressions', () => {
       expect(lagoonWaterClearance(bounds.crabPosition[0], bounds.crabPosition[2])).toBeGreaterThan(0);
       expect(bounds.lagoonFishAllInside).toBe(true);
       expect(bounds.hasTidepoolAndSeal).toBe(true);
+      expect(bounds.encounterCount).toBe(16);
       expect(bounds.flatfishPosition[1]).toBeLessThan(waterY);
       expect(lagoonWaterClearance(bounds.flatfishPosition[0], bounds.flatfishPosition[2])).toBeGreaterThan(0);
 
-      expect(exterior.root.getObjectByName('coastal-gulls')).toBeTruthy();
-      expect(exterior.root.getObjectByName('ravine-fallen-snag')).toBeTruthy();
-      expect(exterior.root.getObjectByName('ravine-woodland-bird')).toBeTruthy();
-      expect(exterior.root.getObjectByName('ravine-rare-deer')).toBeTruthy();
-      expect(exterior.root.getObjectByName('meadow-bumblebees')).toBeTruthy();
+      // Verify rare aquatic sightings deterministically
+      exterior.lagoonEcology.advanceForVerification(38.5, [14, 1.2, 220]);
+      expect(exterior.lagoonEcology.getBoundsSnapshot().sealSurfacedY).toBeGreaterThan(GROUND_Y - 0.5);
+
+      const islandSnap0 = exterior.islandLife.getEncounterSnapshot();
+      expect(islandSnap0.encounterCount).toBe(11);
+
+      // Verify rare island sightings (deer, heron strike, crossing bird, vole dart)
+      exterior.islandLife.advanceForVerification(26.5, [-126, 1.2, -2]);
+      expect(exterior.islandLife.getEncounterSnapshot().deerX).toBeGreaterThan(-134);
+
+      exterior.islandLife.advanceForVerification(12.0, [118, 1.2, -38]);
+      expect(exterior.islandLife.getEncounterSnapshot().heronStrikeAngle).toBeGreaterThan(0.2);
+
+      exterior.islandLife.advanceForVerification(35.5, [-30, 1.2, -110]);
+      expect(exterior.islandLife.getEncounterSnapshot().crossingBirdVisible).toBe(true);
+
+      exterior.islandLife.advanceForVerification(11.0, [-96, 1.2, 46]);
+      expect(exterior.islandLife.getEncounterSnapshot().voleX).toBeGreaterThan(-95.5);
     } finally {
       exterior.dispose();
     }

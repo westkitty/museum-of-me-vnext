@@ -105,6 +105,16 @@ export class ExteriorLagoonEcology {
   private readonly sealGroup = new THREE.Group();
   private readonly sealWakeRing: THREE.Mesh;
   private readonly sealWakeMat: THREE.MeshBasicMaterial;
+  // Pass 3 (doubled encounters: 7 -> 14)
+  private readonly eelgrassEdgeFish: FishAgent[] = [];
+  private readonly chinookPair: FishAgent[] = [];
+  private readonly shrimpInstanced: THREE.InstancedMesh;
+  private readonly shrimpDummy = new THREE.Object3D();
+  private readonly creviceFishGroup = new THREE.Group();
+  private readonly stillMinnows: THREE.InstancedMesh;
+  private readonly minnowDummy = new THREE.Object3D();
+  private readonly pierPilingGroup = new THREE.Group();
+  private readonly tidepoolSculpinGroup = new THREE.Group();
   private readonly fishStandInMat: THREE.MeshStandardMaterial;
   private readonly crabStandInMat: THREE.MeshStandardMaterial;
   private readonly crabPatrolPoints: readonly (readonly [number, number])[];
@@ -320,6 +330,117 @@ export class ExteriorLagoonEcology {
     this.sealWakeRing.raycast = () => {};
     this.group.add(this.sealGroup, this.sealWakeRing);
 
+    // 8. Second shoal moving along the northern eelgrass margin (burst-and-hold)
+    const eelgrassShoalGroup = new THREE.Group();
+    eelgrassShoalGroup.name = 'eelgrass-edge-shoal';
+    for (let i = 0; i < 6; i++) {
+      const g = new THREE.Group();
+      const y = WATER_SURFACE_Y - (0.28 + (i % 3) * 0.08);
+      const cx = 92 + (i - 2.5) * 2.2;
+      const cz = -28 + (i % 2) * 3.0;
+      g.position.set(cx, y, cz);
+      g.add(buildFallbackFish(this.scope, this.fishStandInMat));
+      eelgrassShoalGroup.add(g);
+      this.eelgrassEdgeFish.push({
+        group: g,
+        cx,
+        cz,
+        rx: 2.8,
+        rz: 1.2,
+        y,
+        speed: 0.45 + (i % 3) * 0.1,
+        phase: i * 0.9,
+        yawOffset: 0,
+      });
+    }
+    this.group.add(eelgrassShoalGroup);
+
+    // 9. Tiny translucent stone shrimp retreating under submerged pebbles
+    const shrimpMat = this.scope.track(new THREE.MeshStandardMaterial({
+      color: 0xc8bfad, roughness: 0.55, transparent: true, opacity: 0.8,
+    }));
+    const shrimpGeo = this.scope.track(new THREE.CylinderGeometry(0.018, 0.012, 0.09, 5));
+    shrimpGeo.rotateX(Math.PI / 2);
+    this.shrimpInstanced = this.scope.track(new THREE.InstancedMesh(shrimpGeo, shrimpMat, 5));
+    this.shrimpInstanced.name = 'lagoon-stone-shrimp';
+    this.shrimpInstanced.raycast = () => {};
+    const shelterStone = new THREE.Mesh(
+      this.scope.track(new THREE.DodecahedronGeometry(0.45, 0)),
+      this.scope.track(new THREE.MeshStandardMaterial({ color: 0x3b484f, roughness: 0.92, flatShading: true })),
+    );
+    shelterStone.scale.set(1.3, 0.45, 1.1);
+    shelterStone.position.set(66.5, LAGOON_BED_Y + 0.08, 28);
+    shelterStone.raycast = () => {};
+    this.group.add(this.shrimpInstanced, shelterStone);
+
+    // 10. Bottom crevice fish peeking out and retreating into shaded rock overhang
+    this.creviceFishGroup.name = 'lagoon-crevice-fish';
+    const creviceMat = this.scope.track(new THREE.MeshStandardMaterial({ color: 0x4b4a3e, roughness: 0.85 }));
+    const creviceBody = new THREE.Mesh(this.scope.track(new THREE.SphereGeometry(0.1, 7, 6)), creviceMat);
+    creviceBody.scale.set(0.8, 0.7, 1.9);
+    creviceBody.raycast = () => {};
+    const overhang = new THREE.Mesh(
+      this.scope.track(new THREE.BoxGeometry(0.95, 0.35, 0.75)),
+      this.scope.track(new THREE.MeshStandardMaterial({ color: 0x344248, roughness: 0.95 })),
+    );
+    overhang.position.set(115.6, LAGOON_BED_Y + 0.28, -6);
+    overhang.raycast = () => {};
+    this.creviceFishGroup.add(creviceBody);
+    this.creviceFishGroup.position.set(115.2, LAGOON_BED_Y + 0.12, -6);
+    this.group.add(this.creviceFishGroup, overhang);
+
+    // 11. Separate still, shallow viewing patch in north-west lagoon cove ([68, -24])
+    const stillPatchGroup = new THREE.Group();
+    stillPatchGroup.name = 'lagoon-still-viewing-patch';
+    const sandShelf = new THREE.Mesh(
+      this.scope.track(new THREE.CircleGeometry(2.6, 16)),
+      this.scope.track(new THREE.MeshStandardMaterial({ color: 0x676e66, roughness: 0.92 })),
+    );
+    sandShelf.rotation.x = -Math.PI / 2;
+    sandShelf.position.set(68, GROUND_Y - 1.32, -24);
+    sandShelf.raycast = () => {};
+    const minnowGeo = this.scope.track(new THREE.ConeGeometry(0.025, 0.12, 4));
+    minnowGeo.rotateX(Math.PI / 2);
+    this.stillMinnows = this.scope.track(new THREE.InstancedMesh(minnowGeo, this.fishStandInMat, 3));
+    this.stillMinnows.raycast = () => {};
+    stillPatchGroup.add(sandShelf, this.stillMinnows);
+    this.group.add(stillPatchGroup);
+
+    // 12. Pier piling life (mussels + sea star on east piling [4.7, -1.18, 192])
+    this.pierPilingGroup.name = 'pier-piling-life';
+    this.group.add(this.pierPilingGroup);
+
+    // 13. Juvenile Chinook pair cruising north lagoon pocket
+    const chinookGroup = new THREE.Group();
+    chinookGroup.name = 'lagoon-chinook-pair';
+    for (let i = 0; i < 2; i++) {
+      const g = new THREE.Group();
+      g.position.set(94 + i * 1.4, WATER_SURFACE_Y - 0.52, -36);
+      g.add(buildFallbackFish(this.scope, this.fishStandInMat));
+      chinookGroup.add(g);
+      this.chinookPair.push({
+        group: g,
+        cx: 94,
+        cz: -36,
+        rx: 4.2,
+        rz: 2.6,
+        y: WATER_SURFACE_Y - 0.52,
+        speed: 0.26,
+        phase: i * 0.45,
+        yawOffset: 0,
+      });
+    }
+    this.group.add(chinookGroup);
+
+    // 14. Tidepool lower-basin sculpin ([134, 39, -0.88])
+    this.tidepoolSculpinGroup.name = 'tidepool-lower-basin-sculpin';
+    const sculpinBody = new THREE.Mesh(this.scope.track(new THREE.SphereGeometry(0.055, 6, 5)), creviceMat);
+    sculpinBody.scale.set(0.8, 0.6, 2.0);
+    sculpinBody.raycast = () => {};
+    this.tidepoolSculpinGroup.add(sculpinBody);
+    this.tidepoolSculpinGroup.position.set(134, -0.98, 39);
+    this.group.add(this.tidepoolSculpinGroup);
+
     this.applyQualityCounts();
     this.update(0, true);
   }
@@ -335,6 +456,8 @@ export class ExteriorLagoonEcology {
         };
         this.pierFish.forEach((f, i) => swap(f, 0.26 + (i % 3) * 0.03));
         this.lagoonFish.forEach((f, i) => swap(f, 0.28 + (i % 3) * 0.03));
+        this.eelgrassEdgeFish.forEach((f, i) => swap(f, 0.24 + (i % 2) * 0.03));
+        this.chinookPair.forEach((f) => swap(f, 0.38));
       }
     } catch { /* keep stand-in fallback */ }
 
@@ -363,6 +486,13 @@ export class ExteriorLagoonEcology {
             this.musselGroup.add(m);
           }
         }
+        // Also cluster mussels onto the south pier east piling at [4.7, -1.18, 192]
+        for (let k = 0; k < 4; k++) {
+          const pm = cloneNormalizedModel(musselGltf.object, 0.16);
+          pm.position.set(4.7 + Math.cos(k * 1.5) * 0.64, -1.18 - k * 0.06, 192 + Math.sin(k * 1.5) * 0.64);
+          pm.rotation.set(0.6, k * 1.5, 0.2);
+          this.pierPilingGroup.add(pm);
+        }
       }
     } catch { /* optional detail */ }
 
@@ -380,6 +510,10 @@ export class ExteriorLagoonEcology {
           star.rotation.set(0.08, i * 1.7, 0.05);
           this.seastarGroup.add(star);
         });
+        const pilingStar = cloneNormalizedModel(starGltf.object, 0.22);
+        pilingStar.position.set(4.7 - 0.66, -1.24, 192);
+        pilingStar.rotation.set(Math.PI / 2, 0, Math.PI / 2);
+        this.pierPilingGroup.add(pilingStar);
       }
     } catch { /* optional detail */ }
 
@@ -500,8 +634,8 @@ export class ExteriorLagoonEcology {
     );
     this.flatfishGroup.rotation.y = Math.atan2(fToX - fFromX, fToZ - fFromZ);
 
-    // Outer-water harbor seal surfacing beyond the south pier on a 29 s staggered cycle
-    const sc = (t + 11.7) % 29;
+    // Outer-water harbor seal surfacing beyond the south pier on a rare 47 s staggered cycle
+    const sc = (t + 11.7) % 47;
     const surfaced = sc < 6.5 ? Math.sin((sc / 6.5) * Math.PI) : 0;
     this.sealGroup.position.set(14, GROUND_Y - 1.35 + surfaced * 1.15, 236);
     this.sealGroup.rotation.y = Math.sin(t * 0.5) * 0.35 - Math.PI * 0.7;
@@ -514,6 +648,72 @@ export class ExteriorLagoonEcology {
       this.sealWakeRing.visible = false;
       this.sealWakeMat.opacity = 0;
     }
+
+    // 8. Northern eelgrass-edge shoal (sleeps > 55 m away)
+    if (!eye || Math.hypot(eye[0] - 96, eye[2] + 28) < 55) {
+      this.eelgrassEdgeFish.forEach((f, i) => {
+        const burst = Math.sin(t * 0.9 + i) > 0.2 ? t : Math.floor(t * 0.9 + i) / 0.9;
+        const a = burst * f.speed + f.phase;
+        const x = f.cx + Math.cos(a) * f.rx;
+        const z = f.cz + Math.sin(a) * f.rz;
+        f.group.position.set(x, f.y, z);
+        f.group.rotation.y = Math.atan2(-Math.sin(a) * f.rx, Math.cos(a) * f.rz);
+      });
+    }
+
+    // 9. Stone shrimp retreating under pebbles when visitor approaches (< 10 m) or on 13 s cycle
+    if (!eye || Math.hypot(eye[0] - 66.5, eye[2] - 28) < 40) {
+      const closeDist = eye ? Math.hypot(eye[0] - 66.5, eye[2] - 28) : 99;
+      const cycle = (t + 2.1) % 13;
+      const out = closeDist < 10 ? 0.08 : cycle < 8 ? 1 : 0.1;
+      for (let i = 0; i < 5; i++) {
+        const a = i * 1.25 + t * 0.3;
+        const r = 0.22 + out * (0.42 + (i % 2) * 0.18);
+        this.shrimpDummy.position.set(66.5 + Math.cos(a) * r, LAGOON_BED_Y + 0.04, 28 + Math.sin(a) * r);
+        this.shrimpDummy.rotation.set(0, a + Math.PI * 0.5, 0);
+        this.shrimpDummy.updateMatrix();
+        this.shrimpInstanced.setMatrixAt(i, this.shrimpDummy.matrix);
+      }
+      this.shrimpInstanced.instanceMatrix.needsUpdate = true;
+    }
+
+    // 10. Crevice fish peering out and retreating into overhang on 21 s cycle
+    if (!eye || Math.hypot(eye[0] - 115, eye[2] + 6) < 45) {
+      const cc = (t + 5.0) % 21;
+      const emerge = cc < 6.5 ? Math.sin((cc / 6.5) * Math.PI) : 0;
+      this.creviceFishGroup.position.set(115.4 - emerge * 0.75, LAGOON_BED_Y + 0.12, -6 + emerge * 0.2);
+      this.creviceFishGroup.rotation.y = -Math.PI * 0.5;
+    }
+
+    // 11. Still shallow viewing patch minnows ([68, -24])
+    if (!eye || Math.hypot(eye[0] - 68, eye[2] + 24) < 40) {
+      for (let i = 0; i < 3; i++) {
+        const a = t * (0.65 + i * 0.12) + i * 2.1;
+        this.minnowDummy.position.set(68 + Math.cos(a) * 0.9, GROUND_Y - 1.24, -24 + Math.sin(a) * 0.7);
+        this.minnowDummy.rotation.set(0, Math.atan2(-Math.sin(a) * 0.9, Math.cos(a) * 0.7), 0);
+        this.minnowDummy.updateMatrix();
+        this.stillMinnows.setMatrixAt(i, this.minnowDummy.matrix);
+      }
+      this.stillMinnows.instanceMatrix.needsUpdate = true;
+    }
+
+    // 13. Juvenile Chinook pair cruising north lagoon pocket
+    if (!eye || Math.hypot(eye[0] - 94, eye[2] + 36) < 55) {
+      this.chinookPair.forEach(moveFish);
+    }
+
+    // 14. Tidepool lower-basin sculpin
+    if (!eye || Math.hypot(eye[0] - 134, eye[2] - 39) < 35) {
+      const sculpinU = Math.sin(t * 0.75);
+      this.tidepoolSculpinGroup.position.set(134 + sculpinU * 0.65, -0.98, 39 + Math.cos(t * 0.75) * 0.35);
+      this.tidepoolSculpinGroup.rotation.y = Math.atan2(Math.cos(t * 0.75) * 0.65, -Math.sin(t * 0.75) * 0.35);
+    }
+  }
+
+  /** Step internal clock for deterministic unit/browser verification of rare sightings. */
+  advanceForVerification(seconds: number, eye?: readonly [number, number, number]): void {
+    this.elapsed = (this.elapsed + seconds) % 4096;
+    this.update(0, true, eye);
   }
 
   /** Diagnostic snapshot for unit tests verifying depth and habitat bounds. */
@@ -524,6 +724,8 @@ export class ExteriorLagoonEcology {
     readonly lagoonFishAllInside: boolean;
     readonly flatfishPosition: readonly [number, number, number];
     readonly hasTidepoolAndSeal: boolean;
+    readonly sealSurfacedY: number;
+    readonly encounterCount: number;
   } {
     let maxEelgrassTipY = -Infinity;
     for (let i = 0; i < this.eelgrass.count; i++) {
@@ -533,9 +735,19 @@ export class ExteriorLagoonEcology {
     let fishMaxY = -Infinity;
     for (const f of this.pierFish) if (f.group.visible) fishMaxY = Math.max(fishMaxY, f.group.position.y);
     for (const f of this.lagoonFish) if (f.group.visible) fishMaxY = Math.max(fishMaxY, f.group.position.y);
+    for (const f of this.eelgrassEdgeFish) fishMaxY = Math.max(fishMaxY, f.group.position.y);
+    for (const f of this.chinookPair) fishMaxY = Math.max(fishMaxY, f.group.position.y);
     const lagoonFishAllInside = this.lagoonFish.every(
       (f) => lagoonWaterClearance(f.group.position.x, f.group.position.z) > 0,
+    ) && this.chinookPair.every(
+      (f) => lagoonWaterClearance(f.group.position.x, f.group.position.z) > 0,
     );
+    const encounterNames = [
+      'pier-fish-shoal', 'lagoon-silver-fish', 'lagoon-eelgrass-beds', 'lagoon-shore-crab',
+      'lagoon-mussel-clusters', 'lagoon-sea-stars', 'tidepool-life', 'lagoon-flatfish',
+      'outer-water-seal', 'eelgrass-edge-shoal', 'lagoon-stone-shrimp', 'lagoon-crevice-fish',
+      'lagoon-still-viewing-patch', 'pier-piling-life', 'lagoon-chinook-pair', 'tidepool-lower-basin-sculpin',
+    ];
     return {
       maxEelgrassTipY,
       crabPosition: [this.crabGroup.position.x, this.crabGroup.position.y, this.crabGroup.position.z],
@@ -547,6 +759,8 @@ export class ExteriorLagoonEcology {
         && this.group.getObjectByName('lagoon-flatfish')
         && this.group.getObjectByName('outer-water-seal'),
       ),
+      sealSurfacedY: this.sealGroup.position.y,
+      encounterCount: encounterNames.filter((n) => Boolean(this.group.getObjectByName(n))).length,
     };
   }
 

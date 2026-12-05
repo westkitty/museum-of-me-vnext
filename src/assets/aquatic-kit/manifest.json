@@ -230,6 +230,36 @@
       "usedIn": ["ExteriorIslandLife: fern ravine & pollinator meadow"]
     },
     {
+      "id": "aquatic-shrimp-crevice-minnows",
+      "name": "Stone Shrimp, Crevice Fish, Still-Patch Minnows & Tidepool Sculpin",
+      "status": "original stand-in",
+      "sourceUrl": "https://www.pac.dfo-mpo.gc.ca/sep-pmvs/docs/fish-habitat-restoration-eng.html",
+      "author": "Museum of Me (procedural)",
+      "license": "CC0-1.0",
+      "credit": "Original low-poly procedural silhouettes for shallow-water Pacific inlet species.",
+      "localPath": "src/world/exterior/ExteriorLagoonEcology.ts",
+      "animationNames": ["procedural-retreat-and-dart"],
+      "scale": 0.2,
+      "bytes": 0,
+      "sha256": null,
+      "usedIn": ["ExteriorLagoonEcology: pebbles, east crevice, NW still cove, lower tidepool"]
+    },
+    {
+      "id": "island-heron-vole-far-butterflies",
+      "name": "Lee-Shore Heron, Woodland Vole & Drifting Meadow Butterflies",
+      "status": "original stand-in",
+      "sourceUrl": "https://www.fws.gov/refuge/protection-island/species",
+      "author": "Museum of Me (procedural)",
+      "license": "CC0-1.0",
+      "credit": "Original low-poly coastal/woodland silhouettes.",
+      "localPath": "src/world/exterior/ExteriorIslandLife.ts",
+      "animationNames": ["procedural-stalk-strike-and-drift"],
+      "scale": 1.0,
+      "bytes": 0,
+      "sha256": null,
+      "usedIn": ["ExteriorIslandLife: lee shore, woodland verge, far meadow"]
+    },
+    {
       "id": "monterey-bay-cozy-chinook-sardine-jelly",
       "name": "Monterey Bay Cozy Chinook, Sardine School & Moon Jelly",
       "status": "reference only",

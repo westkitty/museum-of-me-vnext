@@ -86,6 +86,16 @@ export class ExteriorIslandLife {
   private readonly beeWings: THREE.InstancedMesh;
   private readonly beeSites: BeeSite[] = [];
   private readonly beeDummy = new THREE.Object3D();
+  // Pass 3 (doubled island encounters: 5 -> 10)
+  private readonly leeHeron = new THREE.Group();
+  private readonly heronNeckPivot = new THREE.Group();
+  private readonly crossingBird = new THREE.Group();
+  private readonly woodlandVole = new THREE.Group();
+  private readonly voleRustleTufts: THREE.InstancedMesh;
+  private readonly voleDummy = new THREE.Object3D();
+  private readonly farMeadowButterflies: THREE.InstancedMesh;
+  private readonly farButterflyDummy = new THREE.Object3D();
+  private readonly spireSongbird = new THREE.Group();
   private readonly birdPerches: readonly (readonly [number, number, number])[] = [
     [-121.6, 0.35, -7.8],
     [-123.5, 0.9, -4.5],
@@ -234,8 +244,106 @@ export class ExteriorIslandLife {
     beeGroup.add(this.beeBodies, this.beeWings);
     this.group.add(beeGroup);
 
+    // 4. Lee-shore wading heron ([118, -0.48, -38]) that stalks, freezes, and strikes
+    this.leeHeron.name = 'lee-shore-heron';
+    const heronMat = this.scope.track(new THREE.MeshStandardMaterial({ color: 0x6f7f8c, roughness: 0.8 }));
+    const heronLegGeo = this.scope.track(new THREE.CylinderGeometry(0.02, 0.02, 0.65, 5));
+    for (const lx of [-0.07, 0.07]) {
+      const leg = new THREE.Mesh(heronLegGeo, heronMat);
+      leg.position.set(lx, 0.32, 0);
+      leg.raycast = () => {};
+      this.leeHeron.add(leg);
+    }
+    const heronBody = new THREE.Mesh(this.scope.track(new THREE.SphereGeometry(0.16, 7, 6)), heronMat);
+    heronBody.scale.set(0.75, 0.8, 1.6);
+    heronBody.position.set(0, 0.66, 0);
+    heronBody.raycast = () => {};
+    this.heronNeckPivot.position.set(0, 0.72, 0.16);
+    const heronNeck = new THREE.Mesh(this.scope.track(new THREE.CylinderGeometry(0.03, 0.04, 0.42, 5)), heronMat);
+    heronNeck.position.set(0, 0.2, 0.06);
+    heronNeck.rotation.x = 0.25;
+    const heronBill = new THREE.Mesh(
+      this.scope.track(new THREE.ConeGeometry(0.022, 0.2, 4)),
+      this.scope.track(new THREE.MeshStandardMaterial({ color: 0xc99f4c, roughness: 0.7 })),
+    );
+    heronBill.rotation.x = Math.PI * 0.5;
+    heronBill.position.set(0, 0.39, 0.18);
+    heronNeck.raycast = () => {};
+    heronBill.raycast = () => {};
+    this.heronNeckPivot.add(heronNeck, heronBill);
+    this.leeHeron.add(heronBody, this.heronNeckPivot);
+    this.leeHeron.position.set(118, -0.48, -38);
+    this.group.add(this.leeHeron);
+
+    // 5. Upper-path crossing bird ([-42, 4.5, -112] <-> [-18, 5.2, -108])
+    this.crossingBird.name = 'upper-path-crossing-bird';
+    const crossFallback = new THREE.Mesh(
+      this.scope.track(new THREE.SphereGeometry(0.12, 6, 5)),
+      this.scope.track(new THREE.MeshStandardMaterial({ color: 0x5c6870, roughness: 0.8 })),
+    );
+    crossFallback.scale.set(1.8, 0.55, 1.1);
+    crossFallback.raycast = () => {};
+    this.crossingBird.add(crossFallback);
+    this.crossingBird.position.set(-42, 4.5, -112);
+    this.group.add(this.crossingBird);
+
+    // 6. Woodland floor vole + rustling grass/fern blades ([-96, -0.48, 46])
+    const voleGroup = new THREE.Group();
+    voleGroup.name = 'woodland-floor-vole';
+    const voleMat = this.scope.track(new THREE.MeshStandardMaterial({ color: 0x5d4736, roughness: 0.88 }));
+    const voleBody = new THREE.Mesh(this.scope.track(new THREE.SphereGeometry(0.08, 6, 5)), voleMat);
+    voleBody.scale.set(0.8, 0.7, 1.5);
+    voleBody.position.y = 0.06;
+    voleBody.raycast = () => {};
+    this.woodlandVole.add(voleBody);
+    this.woodlandVole.position.set(-96, -0.48, 46);
+    this.voleRustleTufts = this.scope.track(new THREE.InstancedMesh(
+      this.scope.track(new THREE.ConeGeometry(0.09, 0.28, 4)),
+      mossMat,
+      4,
+    ));
+    this.voleRustleTufts.raycast = () => {};
+    for (let i = 0; i < 4; i++) {
+      this.voleDummy.position.set(-95.6 + i * 0.55, -0.48, 45.8 + (i % 2) * 0.45);
+      this.voleDummy.rotation.set(0, i * 0.9, 0);
+      this.voleDummy.updateMatrix();
+      this.voleRustleTufts.setMatrixAt(i, this.voleDummy.matrix);
+    }
+    this.voleRustleTufts.instanceMatrix.needsUpdate = true;
+    voleGroup.add(this.woodlandVole, this.voleRustleTufts);
+    this.group.add(voleGroup);
+
+    // 7. Far-meadow drifting butterflies (4 instanced, [-76, -0.48, 124])
+    const farGroup = new THREE.Group();
+    farGroup.name = 'far-meadow-pollinators';
+    const farButterflyGeo = this.scope.track(new THREE.PlaneGeometry(0.18, 0.14));
+    this.farMeadowButterflies = this.scope.track(new THREE.InstancedMesh(
+      farButterflyGeo,
+      this.scope.track(new THREE.MeshBasicMaterial({
+        color: 0xf4c868, side: THREE.DoubleSide,
+      })),
+      4,
+    ));
+    this.farMeadowButterflies.raycast = () => {};
+    farGroup.add(this.farMeadowButterflies);
+    this.group.add(farGroup);
+
+    // 8. Spire-court perched songbird ([-98, 0.9, -76])
+    this.spireSongbird.name = 'spire-court-songbird';
+    const spireBirdFallback = new THREE.Mesh(
+      this.scope.track(new THREE.SphereGeometry(0.1, 6, 5)),
+      this.scope.track(new THREE.MeshStandardMaterial({ color: 0x705845, roughness: 0.85 })),
+    );
+    spireBirdFallback.scale.set(0.85, 0.95, 1.3);
+    spireBirdFallback.position.y = 0.09;
+    spireBirdFallback.raycast = () => {};
+    this.spireSongbird.add(spireBirdFallback);
+    this.spireSongbird.position.set(-98, 0.9, -76);
+    this.group.add(this.spireSongbird);
+
     this.applyQuality();
     this.updateBees(0);
+    this.updateFarButterflies(0);
   }
 
   private async loadCoastalModels(): Promise<void> {
@@ -256,6 +364,10 @@ export class ExteriorIslandLife {
       if (!this.disposed && bird?.object) {
         this.woodlandBird.clear();
         this.woodlandBird.add(cloneNormalized(bird.object, 0.24));
+        this.crossingBird.clear();
+        this.crossingBird.add(cloneNormalized(bird.object, 0.26));
+        this.spireSongbird.clear();
+        this.spireSongbird.add(cloneNormalized(bird.object, 0.22));
       }
     } catch { /* keep stand-in */ }
     try {
@@ -295,6 +407,21 @@ export class ExteriorIslandLife {
     }
     this.beeBodies.instanceMatrix.needsUpdate = true;
     this.beeWings.instanceMatrix.needsUpdate = true;
+  }
+
+  private updateFarButterflies(t: number): void {
+    const count = this.farMeadowButterflies.count;
+    for (let i = 0; i < count; i++) {
+      const a = t * (0.45 + i * 0.08) + i * 1.6;
+      const x = -76 + Math.cos(a) * 2.4;
+      const z = 124 + Math.sin(a * 0.8) * 2.1;
+      const y = 0.25 + Math.sin(t * 2.4 + i) * 0.18;
+      this.farButterflyDummy.position.set(x, y, z);
+      this.farButterflyDummy.rotation.set(Math.sin(t * 14 + i) * 0.45, -a, 0);
+      this.farButterflyDummy.updateMatrix();
+      this.farMeadowButterflies.setMatrixAt(i, this.farButterflyDummy.matrix);
+    }
+    this.farMeadowButterflies.instanceMatrix.needsUpdate = true;
   }
 
   setQuality(tier: QualityTier): void {
@@ -353,10 +480,83 @@ export class ExteriorIslandLife {
       this.ravineDeer.rotation.y = Math.atan2(5.2, 3.1);
     }
 
-    // 3. Meadow bumblebees: active only when visitor is within 36 m of meadow center
-    if (Math.hypot(eye[0] + 68, eye[2] - 118) < 36) {
+    // 3. Meadow bumblebees & far-meadow butterflies: active only when visitor is within 38 m
+    if (Math.hypot(eye[0] + 68, eye[2] - 118) < 38) {
       this.updateBees(t);
+      this.updateFarButterflies(t);
     }
+
+    // 4. Lee-shore wading heron ([118, -0.48, -38]): stalks, freezes, and strikes on 27 s cycle
+    if (Math.hypot(eye[0] - 118, eye[2] + 38) < 50) {
+      const hc = (t + 6.4) % 27;
+      const stalkU = hc < 14 ? hc / 14 : hc < 21 ? 1 : 1 - (hc - 21) / 6;
+      const strike = hc >= 17.5 && hc < 19.2 ? Math.sin(((hc - 17.5) / 1.7) * Math.PI) : 0;
+      this.leeHeron.position.set(118 - stalkU * 1.8, -0.48, -38 + stalkU * 2.2);
+      this.leeHeron.rotation.y = Math.atan2(-1.8, 2.2);
+      this.heronNeckPivot.rotation.x = strike * 0.95;
+    }
+
+    // 5. Upper-path crossing bird ([-42, 4.5, -112] <-> [-18, 5.2, -108]) on 19 s cycle
+    if (Math.hypot(eye[0] + 30, eye[2] + 110) < 55) {
+      const cc = (t + 3.5) % 19;
+      const u = cc < 5.5 ? cc / 5.5 : 0;
+      const ease = u * u * (3 - 2 * u);
+      this.crossingBird.visible = cc < 5.5;
+      this.crossingBird.position.set(-42 + ease * 24, 4.5 + Math.sin(ease * Math.PI) * 1.4, -112 + ease * 4);
+      this.crossingBird.rotation.y = Math.atan2(24, 4);
+    }
+
+    // 6. Woodland floor vole + rustling tufts ([-96, -0.48, 46]) on 23 s cycle
+    if (Math.hypot(eye[0] + 96, eye[2] - 46) < 40) {
+      const vc = (t + 8.8) % 23;
+      const dart = vc < 3.6 ? Math.sin((vc / 3.6) * Math.PI) : 0;
+      this.woodlandVole.position.set(-96 + dart * 1.9, -0.48, 46 + dart * 0.7);
+      this.woodlandVole.rotation.y = Math.atan2(1.9, 0.7);
+      for (let i = 0; i < 4; i++) {
+        this.voleDummy.position.set(-95.6 + i * 0.55, -0.48, 45.8 + (i % 2) * 0.45);
+        this.voleDummy.rotation.set(dart * Math.sin(t * 24 + i) * 0.35, i * 0.9, 0);
+        this.voleDummy.updateMatrix();
+        this.voleRustleTufts.setMatrixAt(i, this.voleDummy.matrix);
+      }
+      this.voleRustleTufts.instanceMatrix.needsUpdate = true;
+    }
+
+    // 7. Spire-court perched songbird ([-98, 0.9, -76]) on 17 s cycle
+    if (Math.hypot(eye[0] + 98, eye[2] + 76) < 45) {
+      const sc = (t + 2.2) % 17;
+      const hop = sc < 1.4 ? Math.sin((sc / 1.4) * Math.PI) : 0;
+      this.spireSongbird.position.set(-98 + hop * 0.35, 0.9 + hop * 0.25, -76);
+      this.spireSongbird.rotation.y = Math.sin(t * 0.8) * 0.55;
+    }
+  }
+
+  /** Step internal clock for deterministic unit/browser verification of rare sightings. */
+  advanceForVerification(seconds: number, eye?: readonly [number, number, number]): void {
+    this.elapsed = (this.elapsed + seconds) % 4096;
+    const probe = eye ?? [-126, 1.2, -2];
+    this.update(0, probe, false);
+  }
+
+  getEncounterSnapshot(): {
+    readonly encounterCount: number;
+    readonly deerX: number;
+    readonly heronStrikeAngle: number;
+    readonly crossingBirdVisible: boolean;
+    readonly voleX: number;
+  } {
+    const names = [
+      'coastal-gulls', 'lighthouse-perched-gull', 'ravine-fallen-snag',
+      'ravine-woodland-bird', 'ravine-rare-deer', 'meadow-bumblebees',
+      'lee-shore-heron', 'upper-path-crossing-bird', 'woodland-floor-vole',
+      'far-meadow-pollinators', 'spire-court-songbird',
+    ];
+    return {
+      encounterCount: names.filter((n) => Boolean(this.group.getObjectByName(n))).length,
+      deerX: this.ravineDeer.position.x,
+      heronStrikeAngle: this.heronNeckPivot.rotation.x,
+      crossingBirdVisible: this.crossingBird.visible,
+      voleX: this.woodlandVole.position.x,
+    };
   }
 
   dispose(): void {
