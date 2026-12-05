@@ -21,6 +21,8 @@ import { ExteriorRooftop } from './ExteriorRooftop';
 import { ExteriorObservatory } from './ExteriorObservatory';
 import { ExteriorRootboundHollow } from './ExteriorRootboundHollow';
 import { ExteriorDistantIslands } from './ExteriorDistantIslands';
+import { ExteriorLagoonEcology } from './ExteriorLagoonEcology';
+import { ExteriorFishingSigns } from './ExteriorFishingSigns';
 import { addIslandSupport, LAND_SUPPORT_Y } from './IslandSiteLayout';
 import type { ExhibitControl } from '../../exhibits/contract';
 import { landscapeClock } from '../../render/LandscapeShading';
@@ -83,6 +85,8 @@ export class ExteriorWorld {
   /** W08's anchor: a raindrop suspended over the reflecting rill. */
   readonly rillDroplet: RillDroplet;
   readonly weaselPierGuide: WeaselPierGuide;
+  readonly lagoonEcology: ExteriorLagoonEcology;
+  readonly fishingSigns: ExteriorFishingSigns;
 
   readonly spawnPosition: Vec3 = START_POSITION;
   readonly spawnYaw = START_YAW;
@@ -181,6 +185,10 @@ export class ExteriorWorld {
     this.root.add(this.lagoonDiveMarker);
     this.weaselPierGuide = new WeaselPierGuide(this.scope);
     this.root.add(this.weaselPierGuide.group);
+    this.lagoonEcology = new ExteriorLagoonEcology(this.scope, qualityTier, assets);
+    this.root.add(this.lagoonEcology.group);
+    this.fishingSigns = new ExteriorFishingSigns(this.scope, this.collision);
+    this.root.add(this.fishingSigns.group);
     const lamps = this.collectLamps();
     this.root.add(buildLampGlow(this.scope, lamps, 'exterior-lamp-glow'));
     const pathLamps = lamps.filter((lamp) => lamp.y < 0);
@@ -448,6 +456,7 @@ export class ExteriorWorld {
     this.wildlife.setQuality(tier);
     this.nightSkyLife.setQuality(tier);
     this.islandVisitors.setQuality(tier);
+    this.lagoonEcology.setQuality(tier);
   }
 
   authorableSceneRoots(): readonly { readonly id: string; readonly root: THREE.Object3D }[] {
@@ -461,6 +470,7 @@ export class ExteriorWorld {
   variableUpdate(dt: number, eye: readonly [number, number, number], _zone: ZoneId, reducedMotion = false): void {
     if (!reducedMotion) landscapeClock.value = (landscapeClock.value + Math.min(dt, 0.1)) % 4096;
     this.wildlife.update(dt, eye, reducedMotion);
+    this.lagoonEcology.update(dt, reducedMotion, eye);
     this.nightSkyLife.update(dt, eye, reducedMotion);
     this.signatureFeatures.update(dt, reducedMotion);
     this.rillDroplet.update(dt, reducedMotion);
@@ -475,6 +485,7 @@ export class ExteriorWorld {
   }
 
   dispose(): void {
+    this.lagoonEcology.dispose();
     this.scope.dispose();
   }
 }

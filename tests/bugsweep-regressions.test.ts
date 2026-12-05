@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { AudioManager } from '../src/audio/AudioManager';
 import { NarrationPlayer } from '../src/audio/NarrationPlayer';
@@ -6,8 +8,9 @@ import type { EnvironmentKind } from '../src/render/MuseumEnvironments';
 import { DEFAULT_PREFERENCES, sanitizePreferences } from '../src/state/Preferences';
 import { RESTORABLE_SETTINGS } from '../src/ui/SettingsPanel';
 import { CollisionWorld } from '../src/world/CollisionWorld';
+import { GROUND_Y } from '../src/world/layout';
 import { ExteriorWorld } from '../src/world/exterior/ExteriorWorld';
-import { isLagoon } from '../src/world/exterior/IslandSiteLayout';
+import { isLagoon, lagoonWaterClearance } from '../src/world/exterior/IslandSiteLayout';
 
 describe('Bug-sweep critical regressions', () => {
   it('AudioManager.setVolumes cancels scheduled setTargetAtTime ducking automation on music and ambience buses', () => {
@@ -135,5 +138,41 @@ describe('Bug-sweep critical regressions', () => {
     const outcome = await player.playOnce('w01-test-clip');
     expect(outcome?.captioned).toBe(true);
     expect(captions.announce).toHaveBeenCalledWith('Test lagoon line.', expect.any(Number));
+  });
+
+  it('ExteriorWorld includes the three rustic fishing signs and bounded lagoon ecology', () => {
+    const exterior = new ExteriorWorld('medium');
+    try {
+      const hole = exterior.root.getObjectByName('fishing-sign:fishing-hole');
+      const pier = exterior.root.getObjectByName('fishing-sign:fishing-pier');
+      const here = exterior.root.getObjectByName('fishing-sign:fish-here');
+      expect(hole?.userData.signLabel).toBe('Fishing Hole');
+      expect(pier?.userData.signLabel).toBe('Fishing Pier');
+      expect(here?.userData.signLabel).toBe('Fish Here');
+
+      const waterY = GROUND_Y - 0.95;
+      const bounds = exterior.lagoonEcology.getBoundsSnapshot();
+      expect(bounds.maxEelgrassTipY).toBeLessThan(waterY);
+      expect(bounds.fishMaxY).toBeLessThan(waterY);
+      expect(bounds.crabPosition[1]).toBeLessThan(waterY);
+      expect(lagoonWaterClearance(bounds.crabPosition[0], bounds.crabPosition[2])).toBeGreaterThan(0);
+      expect(bounds.lagoonFishAllInside).toBe(true);
+    } finally {
+      exterior.dispose();
+    }
+  });
+
+  it('aquatic-kit manifest.json is valid and every imported GLB matches its recorded byte size', () => {
+    const manifestPath = path.resolve(process.cwd(), 'src/assets/aquatic-kit/manifest.json');
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as {
+      assets: Array<{ id: string; status: string; localPath: string | null; bytes: number }>;
+    };
+    const imported = manifest.assets.filter((a) => a.status === 'imported');
+    expect(imported.length).toBeGreaterThanOrEqual(4);
+    for (const item of imported) {
+      expect(item.localPath).toBeTruthy();
+      const abs = path.resolve(process.cwd(), item.localPath!);
+      expect(fs.statSync(abs).size).toBe(item.bytes);
+    }
   });
 });

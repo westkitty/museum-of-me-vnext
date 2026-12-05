@@ -18,6 +18,7 @@ import type { SourceInstallations } from '../world/SourceInstallations';
 import type { SourceArtwork } from '../world/SourceArtwork';
 import { registerCuratedAssets, shellUrl, entranceUrl } from '../assets/curatedAssets';
 import { registerIslandVisitorAssets } from '../assets/islandVisitorAssets';
+import { registerAquaticKitAssets } from '../assets/aquaticKitAssets';
 import { registerHotDogManAssets } from '../assets/hotDogManAssets';
 import { registerQuaterniusAssets } from '../assets/quaterniusAssets';
 import { registerFullWeaselArtifact } from '../assets/fullWeaselArtifact';
@@ -300,6 +301,7 @@ export class App implements LoopCallbacks {
     registerQuaterniusAssets();
     registerHotDogManAssets();
     registerIslandVisitorAssets();
+    registerAquaticKitAssets();
     registerFullWeaselArtifact();
     registerCinemaAssets();
     if (typeof document !== 'undefined') {

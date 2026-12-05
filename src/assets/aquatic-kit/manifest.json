@@ -1,0 +1,123 @@
+{
+  "kitName": "Pacific Northwest Inlet Aquatic Asset Kit",
+  "version": "1.0.0",
+  "habitatReference": {
+    "biome": "Temperate Pacific Northwest inlet / sheltered eelgrass lagoon",
+    "sources": [
+      "https://www.pac.dfo-mpo.gc.ca/sep-pmvs/docs/fish-habitat-restoration-eng.html",
+      "https://www.usgs.gov/publications/juvenile-chinook-salmon-and-forage-fish-use-eelgrass-habitats-a-diked-and-channelized"
+    ]
+  },
+  "assets": [
+    {
+      "id": "aquatic-fish-silver",
+      "name": "Silver Forage Fish (Stand-in)",
+      "status": "imported",
+      "speciesNote": "Generic silver fish stand-in (not a verified Pacific herring)",
+      "sourceUrl": "https://poly.pizza/m/BEcU9rjiAq",
+      "bundleUrl": "https://poly.pizza/bundle/Animated-Fish-Bundle-ZkGbjS8m8g",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "credit": "Quaternius — Animated Fish Bundle (CC0).",
+      "localPath": "src/assets/aquatic-kit/fish-silver-quaternius.glb",
+      "animationNames": ["Armature|Swim", "procedural-shoal-orbit"],
+      "scale": 0.28,
+      "bytes": 81508,
+      "sha256": "9607de8de8a0ac2d857f271272e70e6d8d3fd19852d979c2cfbe9eafe1e4fcc5",
+      "usedIn": ["ExteriorLagoonEcology: under-pier shoal & east lagoon shallows"]
+    },
+    {
+      "id": "aquatic-crab",
+      "name": "Shore Crab (Generic Stand-in)",
+      "status": "imported",
+      "speciesNote": "Generic low-poly crab (not adapted to Dungeness anatomy)",
+      "sourceUrl": "https://poly.pizza/m/2DgM36qZW2u",
+      "author": "Poly by Google",
+      "license": "CC-BY-3.0",
+      "credit": "Crab by Poly by Google (https://poly.pizza/m/2DgM36qZW2u), licensed under CC BY 3.0.",
+      "localPath": "src/assets/aquatic-kit/crab-poly.glb",
+      "animationNames": ["procedural-sand-rock-patrol"],
+      "scale": 0.34,
+      "bytes": 45092,
+      "sha256": "db4f63d5337c468da09eb2236d45ec77e950af9919eec7cc7ba144cc59bfeb06",
+      "usedIn": ["ExteriorLagoonEcology: east lagoon sand-rock edge"]
+    },
+    {
+      "id": "aquatic-seastar",
+      "name": "Sea Star",
+      "status": "imported",
+      "sourceUrl": "https://poly.pizza/m/6H-0K9IEr56",
+      "author": "Poly by Google",
+      "license": "CC-BY-3.0",
+      "credit": "Starfish by Poly by Google (https://poly.pizza/m/6H-0K9IEr56), licensed under CC BY 3.0.",
+      "localPath": "src/assets/aquatic-kit/seastar-poly.glb",
+      "animationNames": ["static-benthic"],
+      "scale": 0.26,
+      "bytes": 3463340,
+      "sha256": "71f088ab919dbb4961532d325a04e03504910f5c4ed72fcb67a5876adc390a4a",
+      "usedIn": ["ExteriorLagoonEcology: east lagoon submerged slope"]
+    },
+    {
+      "id": "aquatic-mussel",
+      "name": "Mussel Shell Cluster Base",
+      "status": "imported",
+      "speciesNote": "Used tilted/nested as closed-cluster silhouettes rather than open mouths",
+      "sourceUrl": "https://poly.pizza/m/eWHAc3Pq8z",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "credit": "Mussel Open by Kenney (CC0).",
+      "localPath": "src/assets/aquatic-kit/mussel-kenney.glb",
+      "animationNames": ["static-cluster"],
+      "scale": 0.18,
+      "bytes": 8768,
+      "sha256": "f8817117d11677a55e296b6acc16cb3078c7021e18df57e4133c0a6fc8eb9b3d",
+      "usedIn": ["ExteriorLagoonEcology: east lagoon submerged rim clusters"]
+    },
+    {
+      "id": "aquatic-eelgrass-ribbons",
+      "name": "Instanced Eelgrass Ribbons",
+      "status": "original stand-in",
+      "sourceUrl": "https://www.usgs.gov/publications/juvenile-chinook-salmon-and-forage-fish-use-eelgrass-habitats-a-diked-and-channelized",
+      "author": "Museum of Me (procedural)",
+      "license": "CC0-1.0",
+      "credit": "Original procedural instanced ribbon geometry.",
+      "localPath": "src/world/exterior/ExteriorLagoonEcology.ts",
+      "animationNames": ["procedural-slow-sway"],
+      "scale": 0.72,
+      "bytes": 0,
+      "sha256": null,
+      "usedIn": ["ExteriorLagoonEcology: sheltered lagoon shallows"]
+    },
+    {
+      "id": "monterey-bay-cozy-chinook-sardine",
+      "name": "Monterey Bay Cozy Chinook & Sardine School",
+      "status": "reference only",
+      "sourceUrl": "https://github.com/matthewbcool/Monterey-Bay-Cozy",
+      "author": "matthewbcool",
+      "license": "MIT (code)",
+      "credit": "Reference for juvenile Chinook anatomy and sardine schooling kinematics.",
+      "localPath": null,
+      "animationNames": ["reference-kinematics"],
+      "scale": 0.3,
+      "bytes": 0,
+      "sha256": null,
+      "usedIn": []
+    },
+    {
+      "id": "quaternius-tropical-open-ocean-bundle-extras",
+      "name": "Dolphin / Shark / Whale / Manta Ray (Animated Fish Bundle)",
+      "status": "rejected",
+      "rejectionReason": "Open-ocean or tropical scale unsuitable for a small sheltered Pacific Northwest lagoon.",
+      "sourceUrl": "https://poly.pizza/bundle/Animated-Fish-Bundle-ZkGbjS8m8g",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "credit": "Quaternius — Animated Fish Bundle (CC0).",
+      "localPath": null,
+      "animationNames": [],
+      "scale": 1,
+      "bytes": 0,
+      "sha256": null,
+      "usedIn": []
+    }
+  ]
+}

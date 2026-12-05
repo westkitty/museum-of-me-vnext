@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import lag06Url from '../../../assets/audio/narration/lag-06.m4a';
 import w01Line01Url from '../../../assets/audio/pocket-narration/w01-01.m4a';
 import w01Line02Url from '../../../assets/audio/pocket-narration/w01-02.m4a';
 import w01Line03Url from '../../../assets/audio/pocket-narration/w01-03.m4a';
@@ -66,6 +67,7 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
     let lastMusicCue: string | null = null;
     let completionEligible = false;
     let cathedralNarrationSent = false;
+    let processionNarrationSent = false;
     const envActions: Record<W01ReefId, boolean> = { turtle: false, ray: false, whale: false };
     const awakened: Record<W01ReefId, boolean> = { turtle: false, ray: false, whale: false };
     const activeStems = new Set<W01StemId>(['bass']);
@@ -86,6 +88,15 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
       );
       if (ok) {
         ctx.announce(`Riding ocean current toward ${stationLabel(to)}. Look around freely.`, 4);
+        if (!processionNarrationSent) {
+          processionNarrationSent = true;
+          ctx.sayNarration?.({
+            id: 'w01-01',
+            url: w01Line01Url,
+            caption: 'Observe the procession. Every creature moves together, in order, in time. It is a marvel of organization.',
+            sha256: '2faf31575b2327be06f934b55945ff420c2847d70560fa455fa405f7d8b32092',
+          });
+        }
       }
       return ok;
     };
@@ -248,10 +259,10 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
         // Start the approved score only after the host has paused museum ambience.
         void musicSession.play();
         ctx.sayNarration?.({
-          id: 'w01-01',
-          url: w01Line01Url,
-          caption: 'Observe the procession. Every creature moves together, in order, in time. It is a marvel of organization.',
-          sha256: '2faf31575b2327be06f934b55945ff420c2847d70560fa455fa405f7d8b32092',
+          id: 'lag-06',
+          url: lag06Url,
+          caption: "A fine dive. Don't worry about breathing. That has already been taken care of.",
+          sha256: 'eb16a6cfd0d9cf35c87c7d31771d5e65e516c6a8d8f9600fd441bf47ca56f62e',
         });
       },
       fixedUpdate(dt: number) {
