@@ -70,6 +70,9 @@ function clampVolume(value: number): number {
   return Math.max(0, Math.min(1, value));
 }
 
+/** About −6 dB under narration. */
+export const NARRATION_DUCK = 0.5;
+
 export class AudioManager {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
@@ -83,6 +86,8 @@ export class AudioManager {
   private ambienceVolume = 0;
   private musicVolume = 0;
   private sfxVolume = 1;
+  /** Multiplier on ambience and music while narration is audible (1 = not ducked). */
+  private narrationDuck = 1;
   private started = false;
   private museumAmbiencePaused = false;
   private lifecycleSuspended = false;
@@ -203,11 +208,40 @@ export class AudioManager {
     this.musicVolume = clampVolume(music);
     this.sfxVolume = clampVolume(sfx);
     if (this.master) this.master.gain.value = this.masterVolume;
-    if (this.ambienceGain) this.ambienceGain.gain.value = this.ambienceVolume;
-    if (this.musicGain) this.musicGain.gain.value = this.musicVolume;
+    if (this.ambienceGain) this.ambienceGain.gain.value = this.ambienceVolume * this.narrationDuck;
+    if (this.musicGain) this.musicGain.gain.value = this.musicVolume * this.narrationDuck;
     if (this.sfxGain) this.sfxGain.gain.value = this.sfxVolume;
     if (this.started) this.syncPlaybackState();
     else this.syncAllMusicSessions(this.lifecycleSuspended);
+  }
+
+  /**
+   * Lower ambience and music while a narrator line is actually audible, and
+   * bring them back smoothly afterwards. The soundtrack keeps running; only its
+   * level changes. Called by NarrationPlayer when a line starts and ends.
+   */
+  setNarrationDuck(active: boolean): void {
+    const factor = active ? NARRATION_DUCK : 1;
+    if (factor === this.narrationDuck) return;
+    this.narrationDuck = factor;
+    const ctx = this.ctx;
+    for (const [bus, volume] of [[this.ambienceGain, this.ambienceVolume], [this.musicGain, this.musicVolume]] as const) {
+      if (!bus) continue;
+      const target = volume * factor;
+      const param = bus.gain;
+      if (ctx && typeof param.setTargetAtTime === 'function') {
+        const t = ctx.currentTime;
+        param.cancelScheduledValues?.(t);
+        param.setValueAtTime?.(param.value, t);
+        param.setTargetAtTime(target, t, active ? 0.05 : 0.15);
+      } else {
+        param.value = target;
+      }
+    }
+  }
+
+  get narrationDucked(): boolean {
+    return this.narrationDuck !== 1;
   }
 
   setMusicVolume(music: number): void {

@@ -35,7 +35,7 @@ describe('preferences', () => {
     store.setItem('museum-of-me:preferences', JSON.stringify({ version: 0, quality: 'high' }));
     const p = loadPreferences(store);
     expect(p.quality).toBe('high');
-    expect(p.masterVolume).toBe(DEFAULT_PREFERENCES.masterVolume);
+    expect(p.masterVolume).toBe(0); // older (pre-v3) payloads are muted once by migration, whatever the new default
     expect(p.version).toBe(PREFERENCES_VERSION);
   });
 

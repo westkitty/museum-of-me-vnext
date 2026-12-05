@@ -25,7 +25,7 @@ export function mountCinematicArrival(app: App): void {
   description.id = 'cinematic-arrival-description';
   const orientation = document.createElement('p');
   orientation.className = 'cinematic-arrival__orientation';
-  orientation.textContent = 'Walk with WASD or arrow keys. Select Resume mouse look to turn with the mouse; press F to interact. Keyboard-only visitors can turn with Q/E and look up or down with Page Up/Page Down.';
+  orientation.textContent = 'Walk with WASD or arrow keys. Select Resume mouse look to turn with the mouse; press F to interact. Keyboard-only visitors can turn with Q/E and look up or down with Page Up/Page Down. Press L to hear the narrator again.';
   const touchOrientation = document.createElement('p');
   touchOrientation.className = 'cinematic-arrival__orientation cinematic-arrival__orientation--touch';
   touchOrientation.textContent = 'Touch: move on the left, look on the right, and tap the centre reticle to interact.';
@@ -41,7 +41,35 @@ export function mountCinematicArrival(app: App): void {
   const actions = document.createElement('div');
   actions.className = 'cinematic-arrival__actions';
   actions.append(browse);
-  content.append(eyebrow, heading, description, invitation, orientation, touchOrientation, actions);
+  // Shown only when a sound-on visitor tries to enter before the score and route narration are ready.
+  const preparing = document.createElement('div');
+  preparing.className = 'cinematic-arrival__preparing';
+  preparing.hidden = true;
+  const preparingText = document.createElement('p');
+  preparingText.className = 'cinematic-arrival__orientation';
+  preparingText.setAttribute('role', 'status');
+  preparingText.textContent = 'Preparing the sound…';
+  const notReady = document.createElement('div');
+  notReady.className = 'cinematic-arrival__sound-not-ready';
+  notReady.hidden = true;
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.textContent = 'Try again';
+  retry.addEventListener('click', () => { app.retrySound(); renderPreparing(); });
+  const silent = document.createElement('button');
+  silent.type = 'button';
+  silent.textContent = 'Enter without sound';
+  silent.addEventListener('click', () => { app.enterSilently(); dismiss(); });
+  notReady.append(retry, silent);
+  preparing.append(preparingText, notReady);
+  const renderPreparing = () => {
+    const timedOut = app.soundEntryState === 'timed-out';
+    preparingText.textContent = timedOut
+      ? "The sound isn't ready yet. Try again, or enter without sound."
+      : 'Preparing the sound…';
+    notReady.hidden = !timedOut;
+  };
+  content.append(eyebrow, heading, description, invitation, orientation, touchOrientation, preparing, actions);
   root.append(content);
   document.body.append(root);
 
@@ -68,8 +96,16 @@ export function mountCinematicArrival(app: App): void {
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     window.setTimeout(() => root.remove(), reduce ? 0 : 700);
   };
+  // With sound on, entry waits until the score and route narration are ready; if that takes
+  // longer than the app's limit, the visitor can try again or enter without sound.
+  const tryEnter = () => {
+    if (app.narrationReadyForEntry) { dismiss(); return; }
+    app.noteEntryAttempt();
+    preparing.hidden = false;
+    renderPreparing();
+  };
   const onKey = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && !dismissed) dismiss();
+    if (event.key === 'Escape' && !dismissed) tryEnter();
   };
   window.addEventListener('keydown', onKey, true);
   const start = { x: app.player.position.x, z: app.player.position.z, yaw: app.player.yaw };
@@ -78,6 +114,7 @@ export function mountCinematicArrival(app: App): void {
     const p = app.player.position;
     const moved = Math.abs(p.x - start.x) > 0.6 || Math.abs(p.z - start.z) > 0.6;
     const turned = Math.abs(app.player.yaw - start.yaw) > 0.35;
-    if (moved || turned || app.input.pointerLocked || app.activeWorld !== 'exterior') dismiss();
+    if (moved || turned || app.input.pointerLocked || app.activeWorld !== 'exterior') tryEnter();
+    else if (!preparing.hidden) renderPreparing();
   });
 }

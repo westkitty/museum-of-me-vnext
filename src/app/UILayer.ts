@@ -1,4 +1,5 @@
 import { HUD } from '../ui/HUD';
+import type { NarrationEvent } from '../content/narrationScript';
 import { VisitorMenuPanel } from '../ui/VisitorMenuPanel';
 import { applyVisitorSession, exportVisitorSession, previewVisitorSession, restoreVisitorSession, SESSION_MAX_BYTES } from '../state/VisitorSession';
 import { SECRETS } from '../content/secrets';
@@ -89,7 +90,13 @@ export class UILayer {
     () => { app.issueTicket(); },
     () => window.location.reload(),
     () => app.worldDirector.dismissThresholdPrompt(),
-    () => this.visitorMenu.open(),
+    () => {
+      // The Museum button is a real gesture: if the visitor has sound on, start
+      // audio here so the menu's narration line is audible on touch as on desktop.
+      // Muted-by-default visitors stay silent.
+      if (app.preferences.masterVolume > 0) app.audio.start();
+      this.visitorMenu.open();
+    },
     () => this.openPassport(),
     () => app.pocketHost.exit());
     this.passport = new PassportPanel(app.passport, app.pocketRegistry,
@@ -246,6 +253,29 @@ export class UILayer {
     // directly so start/pause/skip/import/cross-tab reconciliation updates the
     // HUD and floor guide immediately even when rendering is suspended.
     this.unbind.push(app.visitThread.subscribe(() => this.syncVisitThread()));
+    // Narrator script lines ctl-07 and ctl-13: the first opening of each panel, once per visit.
+    // Narrator cues (src/content/narrationScript.ts): the panels only report what happened.
+    const cue = (event: NarrationEvent) => () => app.narrationTriggers?.report(event);
+    this.unbind.push(
+      this.visitorMenu.onOpen(cue('open:visitor-menu')),
+      this.passport.onOpen(cue('open:passport')),
+      this.map.onOpen(cue('open:map')),
+      this.settings.onOpen(cue('open:settings')),
+      this.dexgptGuide.onOpen(cue('open:guide')),
+      this.command.onOpen(cue('open:command')),
+      this.journal.onOpen(cue('open:journal')),
+      this.deep.onOpen(cue('exhibit-open')),
+      this.deep.onClose(cue('exhibit-close')),
+      this.deep.onReadToEnd(cue('exhibit-read-to-end')),
+      this.cinemaProgramme.onOpen(() => app.narrationTriggers?.programmeOpened()),
+      // A reply to opening a panel no longer belongs once the panel is closed.
+      ...([[this.visitorMenu, 'open:visitor-menu'], [this.passport, 'open:passport'], [this.map, 'open:map'], [this.settings, 'open:settings'],
+        [this.dexgptGuide, 'open:guide'], [this.command, 'open:command'], [this.journal, 'open:journal'], [this.deep, 'exhibit-open']] as const)
+        .map(([panel, event]) => panel.onClose(() => app.narrationTriggers?.retract(event))),
+      input.on('jump', cue('jump')),
+      // L: hear the narrator again (not while a menu holds the keyboard; typing never reaches here).
+      input.on('replay', () => { if (!input.uiCaptured) app.narrationTriggers?.replay(); }),
+    );
 
     uiRoot.append(
       this.hud.root,
@@ -539,8 +569,12 @@ export class UILayer {
     if (this.app.passport.unlockedUi && !this.pocketTransition.isPromptOpen) this.passport.open();
   }
 
+  private stampsSeen = -1;
+
   syncPocketState(): void {
     const { passport, pocketHost } = this.app;
+    if (this.stampsSeen >= 0 && passport.earnedCount > this.stampsSeen) this.app.narrationTriggers?.report('stamp');
+    this.stampsSeen = passport.earnedCount;
     this.hud.setPassportStatus(passport.unlockedUi, passport.earnedCount, passport.totalStamps);
     this.hud.setPocketWorldState(pocketHost.isActive);
     if (pocketHost.isActive) {
@@ -576,8 +610,17 @@ export class UILayer {
 
   /** Apply a preference patch immediately, then persist it. */
   applyPreferences(patch: Partial<VisitorPreferences>): void {
+    const before = { ...this.app.preferences };
     Object.assign(this.app.preferences, patch);
     const p = this.app.preferences;
+    const triggers = this.app.narrationTriggers;
+    if (triggers) {
+      if (before.masterVolume <= 0 && p.masterVolume > 0) triggers.report('sound-on');
+      if (before.subtitles && !p.subtitles) triggers.report('pref:captions-off');
+      if (before.musicVolume > 0 && p.musicVolume === 0) triggers.report('pref:music-off');
+      if ('quality' in patch && before.quality !== p.quality && p.quality === 'low') triggers.report('pref:quality-low');
+      if ('quality' in patch && before.quality !== p.quality && p.quality === 'high') triggers.report('pref:quality-high');
+    }
 
     document.documentElement.style.setProperty('--ui-scale', String(p.uiScale));
     document.documentElement.style.setProperty('--hud-opacity', String(p.hudOpacity));
@@ -595,6 +638,7 @@ export class UILayer {
     this.app.camera.updateProjectionMatrix();
     this.app.audio.setVolumes(p.masterVolume, p.ambienceVolume, p.musicVolume);
     if (('masterVolume' in patch || 'ambienceVolume' in patch || 'musicVolume' in patch) && p.masterVolume > 0) {
+      this.app.ensureNarrationPreload();
       this.app.audio.start();
       this.app.audio.setZone(this.app.currentZone);
     }

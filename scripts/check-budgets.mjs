@@ -5,13 +5,15 @@
 // model (data/exhibit-mapping.json) carries no per-exhibit byte figure to
 // check against a ceiling, so this validates tier categorization only, not
 // that any given exhibit's actual assets fit inside its tier's MB budget.
-import { statSync, existsSync } from 'node:fs';
+import { statSync, existsSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { readJson, walk, report } from './_lib.mjs';
 
 const TIER_MB = { A: 15, B: 8, C: 4 };
 /** Plan §24: application shell + Rotunda, first visit. */
 const INITIAL_VISIT_MB = 20;
+/** The complete visitor package (everything a visitor could download). */
+const PACKAGE_MB = 300;
 // Finished first-party applications are fetched only when a visitor explicitly
 // opens their iframe. They are physically present in the release/standalone
 // package for offline use, but are not part of the Museum's initial transfer.
@@ -31,19 +33,37 @@ notes.push(`tiers: ${Object.entries(tiers).map(([t, n]) => `${t}=${n}`).join(', 
 notes.push(`ceilings: A=${TIER_MB.A} MB, B=${TIER_MB.B} MB, C=${TIER_MB.C} MB`);
 
 // If a production build exists, hold it to the initial-visit budget.
+// Pre-entry audio: the published narration clips and the museum score. They are fetched after
+// the opening is on screen (sound-on visitors wait for them before entering), so they count
+// toward the complete package, not the 20 MB opening.
+const preEntryNarration = new Set(existsSync('src/assets/audio/narration/narration-clips.json')
+  ? (JSON.parse(readFileSync('src/assets/audio/narration/narration-clips.json', 'utf8')).clips ?? []).map((c) => c.file)
+  : []);
+const isPreEntryAudio = (file) => {
+  const name = basename(file);
+  if (/^museum-score-[A-Za-z0-9_-]+\.m4a$/.test(name)) return true;
+  const m = /^([a-z0-9]+-\d\d)-[A-Za-z0-9_-]+\.(m4a|ogg|wav)$/i.exec(name);
+  return Boolean(m && preEntryNarration.has(`${m[1]}.${m[2].toLowerCase()}`));
+};
 if (existsSync('dist')) {
   let bytes = 0;
   let deferredBytes = 0;
+  let preEntryBytes = 0;
+  let packageBytes = 0;
   for (const f of walk('dist', [
     '.js', '.css', '.html', '.wasm', '.glb', '.ktx2', '.png', '.jpg',
     '.jpeg', '.webp', '.avif', '.ogg', '.mp3', '.m4a', '.opus', '.wav', '.mp4',
   ])) {
     if (f.endsWith('.map')) continue;
     const normalized = f.split('\\').join('/');
+    const size = statSync(f).size;
+    packageBytes += size;
     if (DEFERRED_EMBEDDED_ARTIFACTS.some((dir) => normalized.startsWith(`dist/${dir}/`))) {
-      deferredBytes += statSync(f).size;
+      deferredBytes += size;
+    } else if (isPreEntryAudio(normalized)) {
+      preEntryBytes += size;
     } else {
-      bytes += statSync(f).size;
+      bytes += size;
     }
   }
   const mb = bytes / (1024 * 1024);
@@ -51,6 +71,10 @@ if (existsSync('dist')) {
   if (mb > INITIAL_VISIT_MB) {
     errors.push(`initial visit bundle is ${mb.toFixed(2)} MB, over the ${INITIAL_VISIT_MB} MB budget`);
   }
+  notes.push(`pre-entry audio (narration and score, fetched after the opening): ${(preEntryBytes / (1024 * 1024)).toFixed(2)} MB`);
+  const packageMb = packageBytes / (1024 * 1024);
+  notes.push(`complete visitor package: ${packageMb.toFixed(2)} MB of ${PACKAGE_MB} MB`);
+  if (packageMb > PACKAGE_MB) errors.push(`complete visitor package is ${packageMb.toFixed(2)} MB, over the ${PACKAGE_MB} MB ceiling`);
   if (deferredBytes > 0) {
     notes.push(`deferred local iframe artifact: ${(deferredBytes / (1024 * 1024)).toFixed(2)} MB; fetched only on E27 engagement (or one cinema film at a time, when a visitor chooses it)`);
   }
@@ -74,8 +98,22 @@ const shipped = [
   ...walk('public/assets', ['.glb', '.ktx2', '.png', '.jpg', '.ogg', '.mp3', '.m4a', '.opus', '.wav']),
   ...(existsSync('dist/assets') ? walk('dist/assets', ['.glb', '.ogg', '.mp3', '.m4a', '.opus', '.wav']) : []),
 ];
+// Narration clips are registered at runtime from the published narration
+// manifest (src/audio/narrationCatalog.ts), not by a literal registerAsset call.
+// That manifest is their declaration: a shipped narrator clip counts as declared
+// only when its ID and format match a published entry exactly.
+const narrationManifest = 'src/assets/audio/narration/narration-clips.json';
+const narrationFiles = new Set(existsSync(narrationManifest)
+  ? (JSON.parse(readFileSync(narrationManifest, 'utf8')).clips ?? []).map((clip) => clip.file)
+  : []);
+const isPublishedNarration = (file) => {
+  const m = /^([a-z0-9]+-\d\d)-[^/]+\.(m4a|ogg|wav)$/i.exec(basename(file));
+  return Boolean(m && narrationFiles.has(`${m[1]}.${m[2].toLowerCase()}`));
+};
 let undeclared = 0;
+let narrationShipped = 0;
 for (const f of shipped) {
+  if (f.startsWith('dist/') && isPublishedNarration(f)) { narrationShipped++; continue; }
   // Declared ids are semantic (e.g. "kit.plinth"), not filenames, so this
   // accepts any declared id whose final segment matches the file's stem.
   const stem = basename(f).replace(/\.[^.]+$/, '');
@@ -86,6 +124,6 @@ for (const f of shipped) {
   if (!isDeclared) { errors.push(`${f}: shipped binary has no matching registerAsset/registerProcedural id`); undeclared++; }
   notes.push(`shipped binary: ${f}${isDeclared ? '' : ' (undeclared)'}`);
 }
-notes.push(`${declared.size} declared assets, ${shipped.length} shipped binaries, ${undeclared} undeclared`);
+notes.push(`${declared.size} declared assets, ${shipped.length} shipped binaries (${narrationShipped} published narration clips, declared by ${narrationManifest}), ${undeclared} undeclared`);
 
 process.exit(report('budgets', errors, notes));

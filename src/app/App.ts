@@ -68,6 +68,13 @@ import { PocketWorldRegistry } from '../world/pocket/PocketWorldRegistry';
 import { isPocketPortalControlId, type HostWorldId } from '../world/pocket/types';
 import { WorldDirector, type WorldId } from './WorldDirector';
 import type { AuthorableSceneRegistry } from '../workshop/AuthorableSceneRegistry';
+import { NarrationPlayer } from '../audio/NarrationPlayer';
+import { localPreviewNarrationCatalog, publishedNarrationCatalog } from '../audio/narrationSources';
+import { NarrationTriggers } from './NarrationTriggers';
+import { NarrationPreloader } from '../audio/NarrationPreloader';
+import { MUSEUM_SCORE_ASSET_ID, MuseumScore } from '../audio/MuseumScore';
+import { NARRATION_SCRIPT } from '../content/narrationScript';
+import { getAsset } from '../assets/manifest';
 
 export interface AppOptions {
   canvas: HTMLCanvasElement;
@@ -115,6 +122,83 @@ export class App implements LoopCallbacks {
   private readonly cameraFeel = new CameraFeel();
   readonly interaction = new InteractionManager();
   readonly audio = new AudioManager();
+  /**
+   * Approved narrator lines, said through `audio` and captioned on the HUD.
+   * Never awaited by movement; a missing or failed clip leaves the caption.
+   */
+  readonly narration: NarrationPlayer = new NarrationPlayer(this.audio, {
+    announce: (text, seconds) => this.ui?.hud.announce(text, seconds),
+    subtitlesEnabled: () => this.preferences.subtitles,
+  }, publishedNarrationCatalog());
+  /** When each narrator line plays (src/content/narrationScript.ts); created with the UI. */
+  narrationTriggers: NarrationTriggers | null = null;
+  private readonly narrationLookScratch = new THREE.Vector3();
+  /** Downloads the wired narration as the museum opens, so it is ready before the visitor can enter. */
+  readonly narrationPreloader = new NarrationPreloader(this.audio.assetLoader, (id) => getAsset(id)?.url);
+  private narrationPreloadStarted = false;
+  /** The museum's background score (src/audio/MuseumScore.ts). */
+  readonly museumScore = new MuseumScore(this.audio);
+  private entryWaitStartedAt: number | null = null;
+
+  /**
+   * Sound and entry. Silent visitors enter at once. With sound on, entry waits until the score
+   * is decoded and the route narration downloaded, so both are ready before the visitor can
+   * reach a cue. If that takes longer than ENTRY_WAIT_MS from the first attempt, the welcome
+   * says the sound isn't ready and offers Try again or Enter without sound; nothing is
+   * claimed ready and no delayed audio starts by itself.
+   */
+  get soundEntryState(): 'silent' | 'ready' | 'waiting' | 'timed-out' {
+    if (this.preferences.masterVolume <= 0) return 'silent';
+    const route = this.narrationPreloader.status;
+    const scoreNeeded = this.preferences.musicVolume > 0;
+    if (route !== null && route.failed.length === 0 && (!scoreNeeded || this.museumScore.isReady)) return 'ready';
+    if (this.entryWaitStartedAt !== null && performance.now() - this.entryWaitStartedAt > App.ENTRY_WAIT_MS) return 'timed-out';
+    return 'waiting';
+  }
+
+  get narrationReadyForEntry(): boolean {
+    const state = this.soundEntryState;
+    return state === 'silent' || state === 'ready';
+  }
+
+  /** The visitor tried to enter while the sound was still preparing: the wait limit starts now. */
+  noteEntryAttempt(): void {
+    this.entryWaitStartedAt ??= performance.now();
+  }
+
+  /** "Try again": fetch whatever failed, retry the score, and restart the wait. */
+  retrySound(): void {
+    this.entryWaitStartedAt = performance.now();
+    this.museumScore.retry();
+    if (this.preferences.masterVolume > 0) this.audio.start();
+    const failed = this.narrationPreloader.status?.failed ?? [];
+    if (failed.length) void this.narrationPreloader.preload(failed);
+  }
+
+  /** "Enter without sound": this visit continues silently; sound can be raised later in Settings. */
+  enterSilently(): void {
+    this.ui.applyPreferences({ masterVolume: 0 });
+  }
+
+  static readonly ENTRY_WAIT_MS = 30_000;
+
+  /**
+   * Start downloading the wired lines (once), for every visitor, as soon as the museum is built.
+   * A visitor can enter the moment the welcome shows and may turn sound on just before, so waiting
+   * for sound would leave the route audio still downloading after entry. Only compressed bytes are
+   * held (about 2.8 MB); a line is decoded when it plays. Nothing plays unless sound is on, so silent
+   * entry is unchanged.
+   */
+  ensureNarrationPreload(): void {
+    if (this.narrationPreloadStarted) return;
+    this.narrationPreloadStarted = true;
+    const ids = NARRATION_SCRIPT
+      .filter((e) => e.status === 'wired')
+      .map((e) => this.narration.assetIdFor(e.id))
+      .filter((id): id is string => id !== null);
+    // The score first: a sound-on visitor hears it before entering.
+    void this.narrationPreloader.preload([MUSEUM_SCORE_ASSET_ID, ...ids]);
+  }
   private readonly thirdPersonBoom = new ThirdPersonBoom();
   /** Hidden things to find; saved on this device. */
   readonly secretsLog = new SecretsLog();
@@ -290,16 +374,58 @@ export class App implements LoopCallbacks {
     const cap = this.preferences.frameCap;
     this.loop.setFrameCap(cap === '30' ? 30 : cap === '60' ? 60 : 0);
     this.ui = new UILayer(this);
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- getters below read live App state
+    const app = this;
+    this.narrationTriggers = new NarrationTriggers({
+      narration: this.narration,
+      get isOutside() { return app.isOutside; },
+      get currentZone() { return app.currentZone; },
+      player: this.player,
+      input: this.input,
+      cameraForwardXZ: () => {
+        const d = this.camera.getWorldDirection(this.narrationLookScratch);
+        const len = Math.hypot(d.x, d.z) || 1;
+        return [d.x / len, d.z / len];
+      },
+      get interactionExhibitId() { return app.interaction.currentFocus?.exhibitId ?? null; },
+      get hotDogServes() { return app.exteriorWorld.rooftop.hotDogMan.serveCount; },
+      get filmState() { return app.interiorWorld?.cinema?.playback.snapshot().state ?? null; },
+      get resolutionAtFloor() { return app.adaptiveResolution.currentScale <= app.adaptiveResolution.minimumScale + 1e-3; },
+      get shootingStar() { return app.exteriorWorld.nightSkyLife.starPosition; },
+      cameraForward: () => {
+        const d = this.camera.getWorldDirection(this.narrationLookScratch);
+        return [d.x, d.y, d.z];
+      },
+      get reducedMotion() { return app.preferences.reducedMotion; },
+      get fishCentres() { return app.exteriorWorld.wildlife.fishCentres; },
+      beamPoints: () => this.exteriorWorld.lighthouse.beamPoints(),
+      get uiOpen() { return app.input.uiCaptured; },
+      get inputMode() { return app.input.touchActive ? 'touch' as const : 'keyboard' as const; },
+    });
+    this.ensureNarrationPreload();
+    // Browser audio unlock: a visitor whose saved sound is on starts audio with their first
+    // key, click or touch (browsers refuse audio before a gesture). Silent visitors are untouched.
+    const unlock = () => {
+      if (this.preferences.masterVolume > 0) this.audio.start();
+      for (const type of ['keydown', 'pointerdown', 'touchstart'] as const) window.removeEventListener(type, unlock, true);
+    };
+    for (const type of ['keydown', 'pointerdown', 'touchstart'] as const) window.addEventListener(type, unlock, true);
+    void localPreviewNarrationCatalog(window.location.search)
+      .then((catalog) => { if (catalog && !this.disposed) this.narration.setCatalog(catalog); })
+      .catch((error) => console.warn('[Narration] local preview unavailable', error));
     this.lifecycle = new Lifecycle(this.loop, this.input, this.renderer, () => this.preferences, (message) => {
       this.ui.hud.announce(message);
     }, () => !this.ui.fullWeasel.isOpen, (reason) => {
       this.pocketHost.abortPendingEntry();
       if (reason === 'contextlost') this.pocketHost.exit({ reason: 'abort', viaVhsRewind: false });
+      // A half-spoken line is not resumed later: it stops now; its caption fades on its own.
+      this.narration.stop();
       if (reason !== 'hidden' || this.preferences.autoPauseOnBlur) {
         this.audio.suspendForLifecycle(reason);
       }
     }, (reason) => {
       this.audio.resumeFromLifecycle(reason);
+      if (reason === 'visible') this.narrationTriggers?.returnFromHidden();
     });
   }
 
@@ -668,13 +794,20 @@ export class App implements LoopCallbacks {
   dismissArrival(): void {
     this.cinematicArrivalEntered = true;
     this.cinematicCameraCancelled = true;
+    this.onArrivalEntered();
   }
 
   enterArrival(): boolean {
-    if (!this.arrivalReady) return false;
+    if (!this.arrivalReady || !this.narrationReadyForEntry) return false;
     this.cinematicArrivalEntered = true;
     this.cinematicCameraCancelled = true;
+    this.onArrivalEntered();
     return true;
+  }
+
+  /** Script line arr-01 plays "first arrival, after the title screen", once per visit. */
+  private onArrivalEntered(): void {
+    this.narrationTriggers?.arrive();
   }
 
   setQuality(tier: QualityTier | 'auto'): void {
@@ -977,6 +1110,11 @@ export class App implements LoopCallbacks {
     this.developerOverlay?.update();
 
     this.updateLocationAnnouncement(eye, zoneChanged);
+    this.narrationTriggers?.update(dt);
+    this.museumScore.update({
+      inPocketWorld: this.pocketHost.isActive,
+      filmPlaying: this.interiorWorld?.cinema?.playback.snapshot().state === 'playing',
+    });
     this.secrets.update(this.isOutside ? 'exterior' : 'interior', this.player.position, this.currentZone);
 
     if (this.interiorWorld) {
@@ -1110,6 +1248,8 @@ export class App implements LoopCallbacks {
     this.ambientLoadTimer = null;
     this.pocketHost.dispose();
     this.ui?.dispose();
+    this.narration.dispose();
+    this.museumScore.dispose();
     this.audio.dispose();
     this.assets.dispose();
     this.exteriorWorld.dispose();

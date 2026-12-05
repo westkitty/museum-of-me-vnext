@@ -82,8 +82,14 @@ export class HotDogMan {
   }
 
   /** Visitor bought a hot dog: play the serving gesture now. */
+  /** Hot dogs actually served this visit (the narrator counts conversations by it). */
+  get serveCount(): number { return this.served; }
+  private served = 0;
+
   serve(): void {
-    if (this.stateValue === 'ready') this.sinceServe = 0;
+    if (this.stateValue !== 'ready') return;
+    this.sinceServe = 0;
+    this.served += 1;
   }
 
   update(dt: number, eye: readonly [number, number, number], reducedMotion: boolean): void {

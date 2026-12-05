@@ -67,6 +67,11 @@ export class ExteriorWildlife {
   private time = 0;
   private lastDraw = 0;
 
+  /** Where each lagoon fish circles (x, z), for the narrator's "watching the fish" cue. */
+  get fishCentres(): readonly (readonly [number, number])[] {
+    return this.fishSites.map((f) => [f.x, f.z] as const);
+  }
+
   constructor(private readonly scope: ResourceScope, tier: QualityTier) {
     this.root.name = 'island-wildlife';
     // Reserve bounded high-tier capacity so later settings changes can grow as well as shrink.

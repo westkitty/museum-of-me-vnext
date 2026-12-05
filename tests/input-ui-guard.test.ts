@@ -218,3 +218,58 @@ describe('installation raw code capture respects semantic UI isolation', () => {
     expect(interact).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('the Museum HUD button passes non-activation keys to the museum', () => {
+  const museumButton = {
+    tagName: 'BUTTON',
+    getAttribute: (name: string) => (name === 'data-game-keys' ? 'pass' : null),
+  };
+
+  it('keeps Enter and Space for the focused button, so they never interact or jump', () => {
+    const interact = vi.fn();
+    const jump = vi.fn();
+    input.on('interact', interact);
+    input.on('jump', jump);
+    keydown('Enter', museumButton);
+    keydown('Space', museumButton);
+    expect(interact).not.toHaveBeenCalled();
+    expect(jump).not.toHaveBeenCalled();
+  });
+
+  it('lets movement and other museum keys through while the button holds focus', () => {
+    const settings = vi.fn();
+    input.on('settings', settings);
+    keydown('KeyW', museumButton);
+    expect(input.isDown('forward')).toBe(true);
+    keyup('KeyW', museumButton);
+    expect(input.isDown('forward')).toBe(false);
+    keydown('KeyO', museumButton);
+    expect(settings).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves every other button owning all of its keys', () => {
+    keydown('KeyW', { tagName: 'BUTTON', getAttribute: () => null });
+    expect(input.isDown('forward')).toBe(false);
+  });
+});
+
+describe('L replays the narrator, but never from text entry, menus\' controls or an engaged exhibit', () => {
+  it('fires from the canvas, not from inputs, buttons, role=button or while an installation owns the keys', () => {
+    const replay = vi.fn();
+    input.on('replay', replay);
+    keydown('KeyL', { tagName: 'INPUT' });
+    keydown('KeyL', { tagName: 'TEXTAREA' });
+    keydown('KeyL', { tagName: 'DIV', isContentEditable: true });
+    keydown('KeyL', { tagName: 'BUTTON' });
+    keydown('KeyL', { tagName: 'DIV', getAttribute: (n: string) => (n === 'role' ? 'button' : null) });
+    expect(replay).not.toHaveBeenCalled();
+    input.setCodeCapture(() => false);             // an engaged installation, even one that ignores L
+    keydown('KeyL', { tagName: 'CANVAS' });
+    keyup('KeyL', { tagName: 'CANVAS' });
+    expect(replay).not.toHaveBeenCalled();
+    input.setCodeCapture(null);
+    keydown('KeyL', { tagName: 'CANVAS' });
+    expect(replay).toHaveBeenCalledTimes(1);
+  });
+});
+

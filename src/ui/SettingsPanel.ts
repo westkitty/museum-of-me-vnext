@@ -92,7 +92,7 @@ export class SettingsPanel extends Panel {
       this.check('Invert vertical look', 'Moving the mouse or your finger up looks down, like an aircraft stick.', p.invertY, (v) => this.handlers.update({ invertY: v })),
 
       el('h3', { text: 'Sound' }),
-      this.range('masterVolume', 'Overall volume', 'Muted by default. Raise this only when you want sound.', p.masterVolume,
+      this.range('masterVolume', 'Overall volume', 'On by default. Turn it to 0 for a silent visit.', p.masterVolume,
         (v) => this.handlers.update({ masterVolume: v })),
       this.range('ambienceVolume', 'Ambience', 'Controls the room-tone mix once Overall volume is raised.', p.ambienceVolume,
         (v) => this.handlers.update({ ambienceVolume: v })),

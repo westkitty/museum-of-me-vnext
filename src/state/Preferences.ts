@@ -53,9 +53,10 @@ export const DEFAULT_PREFERENCES: VisitorPreferences = {
   highContrast: false,
   uiScale: 1,
   subtitles: true,
-  masterVolume: 0,
+  // Owner decision 2026-12-04: music and narration are on by default; a visitor can turn sound down to 0.
+  masterVolume: 0.8,
   ambienceVolume: 0,
-  musicVolume: 0,
+  musicVolume: 0.6,
   mouseSensitivity: 1,
   touchSensitivity: 1,
   invertY: false,

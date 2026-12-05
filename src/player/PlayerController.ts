@@ -86,6 +86,8 @@ export class PlayerController {
   private jumpQueued = false;
   /** Air jumps spent since the visitor last stood on support. */
   private airJumpsUsed = 0;
+  /** Air jumps used since the last landing (a double jump makes it 1). */
+  get airJumpsInUse(): number { return this.airJumpsUsed; }
   /** Cleared on entering flight, set once the visitor has actually cleared
    * the floor -- see FLIGHT_LEAVE_GROUND_MARGIN. */
   private hasLeftGroundInFlight = false;

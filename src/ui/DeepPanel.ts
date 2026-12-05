@@ -9,16 +9,34 @@ import { exhibitReading, type ExhibitReadingContext } from './ExhibitReading';
 export class DeepPanel extends Panel {
   private exhibitId: string | null = null;
 
+  private readonly readToEndListeners = new Set<() => void>();
+  private readToEndFired = false;
+
   constructor(
     private readonly journal: Journal,
     private readonly guideTo?: (exhibitId: string) => void,
     private readonly locate?: ExhibitReadingContext['locate'],
   ) {
     super('deep', 'Exhibit', 'Deeper reading');
+    // "Read to the end": a reading long enough to scroll, scrolled to its bottom (once per reading).
+    this.content.addEventListener('scroll', () => {
+      const c = this.content;
+      if (this.readToEndFired || c.scrollHeight <= c.clientHeight + 40) return;
+      if (c.scrollTop + c.clientHeight >= c.scrollHeight - 8) {
+        this.readToEndFired = true;
+        for (const fn of [...this.readToEndListeners]) fn();
+      }
+    }, { passive: true });
+  }
+
+  onReadToEnd(fn: () => void): () => void {
+    this.readToEndListeners.add(fn);
+    return () => this.readToEndListeners.delete(fn);
   }
 
   openFor(exhibitId: string): void {
     this.exhibitId = exhibitId;
+    this.readToEndFired = false;
     if (!this.isOpen) {
       this.open();
       return;

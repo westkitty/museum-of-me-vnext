@@ -5,7 +5,7 @@
 export type Action =
   | 'forward' | 'back' | 'left' | 'right'
   | 'lookLeft' | 'lookRight' | 'lookUp' | 'lookDown'
-  | 'run' | 'jump' | 'descend' | 'interact' | 'map' | 'journal' | 'passport'
+  | 'run' | 'jump' | 'descend' | 'interact' | 'map' | 'journal' | 'passport' | 'replay'
   | 'settings' | 'diagnostics' | 'accessibility'
   | 'curator' | 'study' | 'thread' | 'command';
 
@@ -31,6 +31,7 @@ const BINDINGS: Record<string, Action> = {
   KeyM: 'map',
   KeyJ: 'journal',
   KeyP: 'passport',
+  KeyL: 'replay',
   KeyO: 'settings',
   KeyC: 'curator',
   KeyY: 'study',
@@ -58,9 +59,12 @@ export function touchLookGain(touchSensitivity: number, mouseSensitivity: number
 }
 
 /** Actions that fire once per physical key press rather than being held. */
+/** Keys a focused button uses to activate itself. */
+const ACTIVATION_CODES = new Set(['Enter', 'NumpadEnter', 'Space']);
+
 const EDGE_ACTIONS = new Set<Action>([
   'jump', 'interact', 'map', 'journal', 'passport', 'settings', 'diagnostics', 'accessibility',
-  'curator', 'study', 'thread', 'command',
+  'curator', 'study', 'thread', 'command', 'replay',
 ]);
 
 function clamp(v: number, lo: number, hi: number): number {
@@ -261,9 +265,15 @@ export class InputManager {
       getAttribute?: (name: string) => string | null;
     } | null;
     const tag = target?.tagName?.toUpperCase() ?? '';
-    return /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(tag)
+    const semantic = /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(tag)
       || Boolean(target?.isContentEditable)
       || target?.getAttribute?.('role') === 'button';
+    // A HUD control that stays on screen while the visitor walks (the Museum
+    // button) gets focus back when its panel closes. Marked
+    // data-game-keys="pass", it owns only its activation keys; movement and
+    // the other museum keys still reach the museum, so walking resumes at once.
+    if (semantic && target?.getAttribute?.('data-game-keys') === 'pass') return ACTIVATION_CODES.has(e.code);
+    return semantic;
   }
 
   private readonly onKeyDown = (e: KeyboardEvent): void => {
@@ -291,6 +301,8 @@ export class InputManager {
     const action = BINDINGS[e.code];
     if (!action) return;
     if (fromSemanticControl) return;
+    // An engaged installation owns the keyboard: L never replays narration over it.
+    if (action === 'replay' && this.codeCapture) return;
 
     if (EDGE_ACTIONS.has(action)) {
       if (this.edgeHeldCodes.has(e.code)) return;

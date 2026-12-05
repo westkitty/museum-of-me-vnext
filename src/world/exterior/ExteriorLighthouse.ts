@@ -826,6 +826,20 @@ export class ExteriorLighthouse {
     };
   }
 
+  /**
+   * Points `distance` metres out along each visible beam (fore and aft), in world space,
+   * from the turret's current rotation. The narrator uses them for "looking at the beam".
+   */
+  beamPoints(distance = 20): readonly (readonly [number, number, number])[] {
+    this.lensTurret.updateWorldMatrix(true, false);
+    const origin = new THREE.Vector3().setFromMatrixPosition(this.lensTurret.matrixWorld);
+    const q = new THREE.Quaternion().setFromRotationMatrix(this.lensTurret.matrixWorld);
+    return [1, -1].map((side) => {
+      const d = new THREE.Vector3(0, 0, side).applyQuaternion(q).normalize();
+      return [origin.x + d.x * distance, origin.y + d.y * distance, origin.z + d.z * distance] as const;
+    });
+  }
+
   update(dt: number, reducedMotion: boolean): void {
     if (reducedMotion) return;
     this.beamAngle = (this.beamAngle + dt * 0.28) % (Math.PI * 2);

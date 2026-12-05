@@ -157,6 +157,10 @@ export class NightSkyLife {
 
   get fireflyCount(): number { return this.fireflies.geometry.drawRange.count; }
   get starActive(): boolean { return this.shootingStar.visible; }
+  /** Where the current shooting star started, while one is crossing the sky (for the narrator's "seen" check). */
+  get starPosition(): readonly [number, number, number] | null {
+    return this.shootingStar.visible ? [this.start.x, this.start.y, this.start.z] : null;
+  }
 
   update(dt: number, eye: readonly [number, number, number], reducedMotion: boolean): void {
     this.time += dt;
