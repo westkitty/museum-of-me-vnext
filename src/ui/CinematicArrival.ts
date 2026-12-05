@@ -110,7 +110,11 @@ export function mountCinematicArrival(app: App): void {
   window.addEventListener('keydown', onKey, true);
   const start = { x: app.player.position.x, z: app.player.position.z, yaw: app.player.yaw };
   app.setArrivalUpdate(() => {
-    if (!root.isConnected) { app.setArrivalUpdate(null); return; }
+    if (!root.isConnected) {
+      window.removeEventListener('keydown', onKey, true);
+      app.setArrivalUpdate(null);
+      return;
+    }
     const p = app.player.position;
     const moved = Math.abs(p.x - start.x) > 0.6 || Math.abs(p.z - start.z) > 0.6;
     const turned = Math.abs(app.player.yaw - start.yaw) > 0.35;

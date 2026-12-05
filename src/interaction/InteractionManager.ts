@@ -52,6 +52,7 @@ export class InteractionManager {
     this.controlsDirty = true;
     control.object.userData.interactive = true;
     return () => {
+      if (this.controls.get(control.object) !== entry) return;
       if (this.focused?.object === control.object) this.setFocus(null);
       this.controls.delete(control.object);
       this.controlsDirty = true;
@@ -118,8 +119,9 @@ export class InteractionManager {
       this.setFocus(null);
       return;
     }
-    // A hit may be a descendant of the registered object.
-    let node: THREE.Object3D | null = this.raycastHits[0].object;
+    // A hit may be a descendant of the registered object; skip hidden descendants.
+    const firstVisibleHit = this.raycastHits.find((hit) => isVisible(hit.object));
+    let node: THREE.Object3D | null = firstVisibleHit?.object ?? null;
     while (node && !this.controls.has(node)) node = node.parent;
     this.setFocus(node ? this.controls.get(node)! : null);
   }
@@ -127,7 +129,7 @@ export class InteractionManager {
   /** The visitor pressed interact. Returns true if something handled it. */
   activate(): boolean {
     const focus = this.focused;
-    if (!focus) return false;
+    if (!focus || !isVisible(focus.object)) return false;
     const before = typeof focus.label === 'function' ? focus.label() : null;
     try {
       focus.activate();
@@ -162,7 +164,11 @@ export class InteractionManager {
     object.updateWorldMatrix(true, false);
     this.worldCentre.copy(bound.center).applyMatrix4(object.matrixWorld);
     object.getWorldScale(this.worldScale);
-    const radius = bound.radius * Math.max(this.worldScale.x, this.worldScale.y, this.worldScale.z);
+    const radius = bound.radius * Math.max(
+      Math.abs(this.worldScale.x),
+      Math.abs(this.worldScale.y),
+      Math.abs(this.worldScale.z),
+    );
     return this.worldCentre.distanceToSquared(this.raycaster.ray.origin)
       <= (radius + this.reach + 1.5) ** 2;
   }

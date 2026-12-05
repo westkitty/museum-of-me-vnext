@@ -214,9 +214,9 @@ export class Journal {
 
   restorePrevious(): boolean {
     if (!this.storage) return false;
-    const raw = this.storage.getItem(BACKUP_KEY);
-    if (!raw) return false;
     try {
+      const raw = this.storage.getItem(BACKUP_KEY);
+      if (!raw) return false;
       const parsed = JSON.parse(raw) as JournalPayload;
       if (!parsed || typeof parsed !== 'object'
         || !parsed.entries || typeof parsed.entries !== 'object' || Array.isArray(parsed.entries)) return false;
@@ -248,8 +248,8 @@ export class Journal {
   private applyParsed(parsed: JournalPayload): number {
     const { entries, dropped } = readEntries(parsed.entries);
     for (const [id, entry] of entries) this.entries.set(id, entry);
-    for (const id of parsed.heardVisitors ?? []) if (typeof id === 'string') this.heard.add(id);
-    for (const id of parsed.supplementaryRead ?? []) if (typeof id === 'string') this.supplementary.add(id);
+    if (Array.isArray(parsed.heardVisitors)) for (const id of parsed.heardVisitors) if (typeof id === 'string') this.heard.add(id);
+    if (Array.isArray(parsed.supplementaryRead)) for (const id of parsed.supplementaryRead) if (typeof id === 'string') this.supplementary.add(id);
     if (Array.isArray(parsed.checkpoints)) this.checkpoints = parsed.checkpoints.slice(-8);
     if (Array.isArray(parsed.history)) this.history = parsed.history.slice(-40);
     if (parsed.guideTarget && typeof parsed.guideTarget.id === 'string') this.guideTarget = parsed.guideTarget;
@@ -332,11 +332,12 @@ export class Journal {
 
   private load(): void {
     if (!this.storage) return;
+    let raw: string | null = null;
     try {
-      const raw = this.storage.getItem(JOURNAL_KEY);
+      raw = this.storage.getItem(JOURNAL_KEY);
       if (!raw) return;
       const parsed = JSON.parse(raw) as JournalPayload;
-      if (typeof parsed !== 'object' || parsed === null || typeof parsed.entries !== 'object') {
+      if (typeof parsed !== 'object' || parsed === null || typeof parsed.entries !== 'object' || parsed.entries === null) {
         this.quarantine(raw, 'wrong-shape');
         this.recoveryNotice = 'Journal data was unreadable and has been quarantined. A fresh journal is in use.';
         return;
@@ -360,7 +361,6 @@ export class Journal {
         this.recoveryNotice = `${dropped} journal ${dropped === 1 ? 'entry was' : 'entries were'} unreadable and set aside (a copy is quarantined). The rest of your journal loaded.`;
       }
     } catch {
-      const raw = this.storage.getItem(JOURNAL_KEY) ?? '';
       if (raw) this.quarantine(raw, 'malformed-json');
       this.recoveryNotice = 'Journal JSON was corrupt and has been quarantined. Existing visitor data was not silently discarded.';
     }
@@ -381,7 +381,14 @@ export class Journal {
       const previous = this.storage.getItem(JOURNAL_KEY);
       // Another tab wrote since this one last read: merge, never overwrite its visits.
       if (previous !== null && previous !== this.lastRaw && !discard) this.mergeExternal(previous);
-      if (previous) this.storage.setItem(BACKUP_KEY, previous);
+      if (previous) {
+        try {
+          const prevParsed = JSON.parse(previous) as { entries?: unknown };
+          if (prevParsed && typeof prevParsed === 'object' && prevParsed.entries && typeof prevParsed.entries === 'object') {
+            this.storage.setItem(BACKUP_KEY, previous);
+          }
+        } catch { /* best-effort backup */ }
+      }
       const raw = JSON.stringify(this.exportPayload());
       this.storage.setItem(JOURNAL_KEY, raw);
       this.lastRaw = raw;

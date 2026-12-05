@@ -80,8 +80,10 @@ function disposeScene(scene: THREE.Scene): void {
 export function bakeEnvironment(renderer: THREE.WebGLRenderer, kind: EnvironmentKind): THREE.WebGLRenderTarget {
   const scene = kind === 'gallery' ? galleryScene() : nightScene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const target = pmrem.fromScene(scene, kind === 'gallery' ? 0.03 : 0.02, 0.1, 200);
-  pmrem.dispose();
-  disposeScene(scene);
-  return target;
+  try {
+    return pmrem.fromScene(scene, kind === 'gallery' ? 0.03 : 0.02, 0.1, 200);
+  } finally {
+    pmrem.dispose();
+    disposeScene(scene);
+  }
 }

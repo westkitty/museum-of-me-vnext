@@ -366,10 +366,17 @@ export class CinemaCuratorPanel extends Panel {
   private message = '';
   private messageKind: 'ok' | 'error' = 'ok';
   private previews = new Set<string>();
+  private unsubDrafts: (() => void) | null = null;
 
   constructor(private readonly host: CuratorHost) {
     super('cinema-curator', 'Add video', 'The Museum Cinema · curator');
-    host.drafts.onChange(() => { if (this.isOpen) this.render(); });
+    this.unsubDrafts = host.drafts.onChange(() => { if (this.isOpen) this.render(); });
+  }
+
+  override dispose(): void {
+    this.unsubDrafts?.();
+    this.unsubDrafts = null;
+    super.dispose();
   }
 
   protected override render(): void {
@@ -421,10 +428,14 @@ export class CinemaCuratorPanel extends Panel {
       onchange: async () => {
         const file = importInput.files?.[0];
         if (!file) return;
-        if (file.size > 512 * 1024) { this.say('That file is too large to be a cinema programme.', 'error'); this.render(); return; }
-        const result = this.host.drafts.importText(await file.text());
-        this.say(`Imported ${result.added} draft${result.added === 1 ? '' : 's'}.${result.skipped.length ? ` Skipped: ${result.skipped.join('; ')}.` : ''}`, result.added ? 'ok' : 'error');
-        this.render();
+        if (file.size > 512 * 1024) { this.say('That file is too large to be a cinema programme.', 'error'); if (this.isOpen) this.render(); return; }
+        try {
+          const result = this.host.drafts.importText(await file.text());
+          this.say(`Imported ${result.added} draft${result.added === 1 ? '' : 's'}.${result.skipped.length ? ` Skipped: ${result.skipped.join('; ')}.` : ''}`, result.added ? 'ok' : 'error');
+        } catch {
+          this.say('Could not read the selected file.', 'error');
+        }
+        if (this.isOpen) this.render();
       },
     }) as HTMLInputElement;
     const promote = this.host.promote;
@@ -434,10 +445,14 @@ export class CinemaCuratorPanel extends Panel {
         onclick: async () => {
           this.say('Checking the drafts with YouTube and saving…', 'ok');
           this.render();
-          const result = await promote(this.host.drafts.list);
-          if (result.ok) this.host.drafts.clear();
-          this.say(result.message, result.ok ? 'ok' : 'error');
-          this.render();
+          try {
+            const result = await promote(this.host.drafts.list);
+            if (result.ok) this.host.drafts.clear();
+            this.say(result.message, result.ok ? 'ok' : 'error');
+          } catch {
+            this.say('Could not save drafts right now.', 'error');
+          }
+          if (this.isOpen) this.render();
         },
       })
       : null;

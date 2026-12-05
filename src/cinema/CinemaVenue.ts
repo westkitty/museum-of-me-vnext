@@ -150,6 +150,8 @@ export class CinemaVenue {
     return true;
   }
 
+  private chooseToken = 0;
+
   /** Choose a film: load it, then play it (the choice is the visitor's action). */
   async choose(filmId: string): Promise<boolean> {
     const film = this.programme.films.find((f) => f.id === filmId);
@@ -157,8 +159,10 @@ export class CinemaVenue {
       this.host.announce('That film is not in the programme.');
       return false;
     }
+    const token = ++this.chooseToken;
     this.host.announce(`Loading ${film.title}.`);
     const loaded = await this.playback.load(film);
+    if (token !== this.chooseToken) return false;
     if (!loaded) {
       const reason = this.playback.snapshot().error ?? 'unavailable';
       if (this.playback.state === 'error') {
@@ -169,6 +173,7 @@ export class CinemaVenue {
     }
     this.showPicture();
     const playing = await this.playback.play();
+    if (token !== this.chooseToken) return false;
     if (playing) {
       this.host.announce(film.kind === 'youtube'
         ? `Starting ${film.title} from YouTube (${PROVIDER_LABEL}). Sound is off; turn it on with the Sound button.`

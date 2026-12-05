@@ -541,14 +541,18 @@ export function createW05WorldFactory(onReady?: (handle: W05PreviewHandle) => vo
     const tmpA = new THREE.Vector3();
     const tmpB = new THREE.Vector3();
     const tmpN = new THREE.Vector3();
-    const aimMirror = (pivot: THREE.Group, origin: THREE.Vector3, sky: THREE.Vector3, target: THREE.Vector3 | null, instant: boolean) => {
+    const tmpFwd = new THREE.Vector3(0, 0, 1);
+    const tmpGoalQ = new THREE.Quaternion();
+    const tmpParentInv = new THREE.Quaternion();
+    const aimMirror = (pivot: THREE.Group, origin: THREE.Vector3, sky: THREE.Vector3, target: THREE.Vector3 | null, instant: boolean, dt = 1 / 60) => {
       const toSky = tmpA.subVectors(sky, origin).normalize();
       const toTarget = target ? tmpB.subVectors(target, origin).normalize() : tmpB.set(0, 1, 0);
       tmpN.addVectors(toSky, toTarget).normalize();
-      const goal = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), tmpN);
-      const parentInv = pivot.parent!.quaternion.clone().invert();
-      goal.premultiply(parentInv);
-      if (instant) pivot.quaternion.copy(goal); else pivot.quaternion.slerp(goal, 0.08);
+      tmpGoalQ.setFromUnitVectors(tmpFwd, tmpN);
+      tmpParentInv.copy(pivot.parent!.quaternion).invert();
+      tmpGoalQ.premultiply(tmpParentInv);
+      if (instant) pivot.quaternion.copy(tmpGoalQ);
+      else pivot.quaternion.slerp(tmpGoalQ, 1 - Math.exp(-5 * Math.max(0, dt)));
     };
     const pondMirrorOrigin = new THREE.Vector3(SUN_MIRROR_POS[0], 1.5, SUN_MIRROR_POS[2]);
     const pondSky = new THREE.Vector3(SUN_MIRROR_POS[0] - 3, SKYLIGHT_Y, SUN_MIRROR_POS[2] + 2);
@@ -587,8 +591,8 @@ export function createW05WorldFactory(onReady?: (handle: W05PreviewHandle) => vo
         }
         for (const def of ROUTE_CHECKPOINTS) {
           if (checkpoints.includes(def.id) || !onLanding(def)) continue;
+          if (!ctx.saveCheckpoint()) continue;
           checkpoints.push(def.id);
-          ctx.saveCheckpoint();
           if (def === DECK) ctx.announce('The Fern Hall. Step onto the leaf raft and open its valve to flood the cistern.', 7);
           if (def === GALLERY) ctx.announce('The Vine Gallery. Climb the leaf ramp to the canopy.', 6);
           if (def === CANOPY) {

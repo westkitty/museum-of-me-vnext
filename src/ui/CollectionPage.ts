@@ -136,7 +136,12 @@ export function showCollectionPage(exhibitParam: string | null, unavailable = fa
  * loading.
  */
 function scrollToHash(root: HTMLElement): void {
-  const id = decodeURIComponent(window.location.hash.slice(1));
+  let id = '';
+  try {
+    id = decodeURIComponent(window.location.hash.slice(1));
+  } catch {
+    return;
+  }
   if (!id) return;
   const target = root.ownerDocument.getElementById(id);
   if (!target) return;

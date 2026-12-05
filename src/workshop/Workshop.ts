@@ -241,8 +241,8 @@ export class Workshop {
     this.savedVisitorPosition = null;
     if (wasWorld === 'exterior' && this.app.museumWorld !== 'exterior') this.app.worldDirector.switchToExterior();
     if (wasWorld === 'interior' && this.app.museumWorld !== 'interior') {
-      void this.app.worldDirector.switchToInterior().then(() => {
-        if (original) this.app.player.teleport([original.x, original.y, original.z], yaw);
+      void this.app.worldDirector.switchToInterior().then((ready) => {
+        if (ready && original) this.app.player.teleport([original.x, original.y, original.z], yaw);
       }).catch((error) => console.error('[Museum Builder] restore interior failed', error));
     } else if (original) this.app.player.teleport([original.x, original.y, original.z], yaw);
     this.app.ui.setBuildModeActive(false);
@@ -278,6 +278,8 @@ export class Workshop {
     this.transform.removeEventListener('objectChange', this.onTransformChange);
     this.transform.detach();
     this.transform.disconnect();
+    this.transform.dispose();
+    this.setWalkwayGhost(null);
     this.helper.removeFromParent();
     this.wallPreview.removeFromParent();
     this.wallPreview.geometry.dispose();
@@ -460,7 +462,14 @@ export class Workshop {
     this.cancelWallDrawing();
     if (world === 'interior') {
       this.note('Preparing museum interior…', 'ok');
-      const ready = await this.app.worldDirector.switchToInterior();
+      let ready = false;
+      try {
+        ready = await this.app.worldDirector.switchToInterior();
+      } catch (error) {
+        this.note(error instanceof Error ? error.message : 'Interior preparation failed.', 'error');
+        return;
+      }
+      if (!this.openState) return;
       if (!ready) return this.note('Interior preparation is not ready.', 'warn');
       this.app.player.teleport([7, 0, 0]);
     } else {
@@ -927,7 +936,7 @@ export class Workshop {
     this.app.camera.getWorldDirection(direction);
     const x = this.app.camera.position.x + direction.x * 5;
     const z = this.app.camera.position.z + direction.z * 5;
-    const collision = this.app.museum?.collision ?? this.app.player.collisionWorld;
+    const collision = this.app.player.collisionWorld;
     const y = collision.supportHeight(x, z, this.app.player.position.y, 1.5) ?? this.app.player.position.y;
     const before = this.placements.captureManifest();
     try {
@@ -1303,15 +1312,19 @@ export class Workshop {
     try {
       this.note('Converting texture into local WebP…', 'ok');
       const bitmap = await createImageBitmap(file);
-      const factor = Math.min(1, 2048 / Math.max(bitmap.width, bitmap.height));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(bitmap.width * factor));
-      canvas.height = Math.max(1, Math.round(bitmap.height * factor));
-      const context = canvas.getContext('2d');
-      if (!context) throw new Error('Image canvas is unavailable');
-      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      bitmap.close();
-      const blob = await new Promise<Blob | null>((resolveBlob) => canvas.toBlob(resolveBlob, 'image/webp', 0.85));
+      let blob: Blob | null = null;
+      try {
+        const factor = Math.min(1, 2048 / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(bitmap.width * factor));
+        canvas.height = Math.max(1, Math.round(bitmap.height * factor));
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('Image canvas is unavailable');
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        blob = await new Promise<Blob | null>((resolveBlob) => canvas.toBlob(resolveBlob, 'image/webp', 0.85));
+      } finally {
+        bitmap.close();
+      }
       if (!blob || blob.size > 3 * 1024 * 1024) throw new Error('Converted texture exceeds 3 MB');
       const response = await fetch(MEDIA_ENDPOINT, {
         method: 'POST', headers: { 'Content-Type': 'image/webp' }, body: blob,
@@ -1542,7 +1555,7 @@ export class Workshop {
     this.app.camera.getWorldDirection(direction);
     const x = this.app.camera.position.x + direction.x * 4;
     const z = this.app.camera.position.z + direction.z * 4;
-    const collision = this.app.museum?.collision ?? this.app.player.collisionWorld;
+    const collision = this.app.player.collisionWorld;
     const y = collision.supportHeight(x, z, this.app.player.position.y, 1.5)
       ?? this.app.player.position.y;
     const def = WORKSHOP_PREFABS.find((item) => item.id === prefab);
@@ -1557,27 +1570,39 @@ export class Workshop {
       collision: prefab === 'partition-wall' || prefab === 'floor-slab' ? 'solid' : 'none',
       worldId: this.app.museumWorld,
     };
-    const after = this.placements.setRecord(record);
-    this.history.push(`Add ${record.label}`, before, after);
-    this.select(record.id);
-    if (prefab === 'wall-art' || prefab === 'wall-panel') this.beginWallPlacement();
-    else this.note(`${record.label} added.`, 'ok');
+    try {
+      const after = this.placements.setRecord(record);
+      this.history.push(`Add ${record.label}`, before, after);
+      this.select(record.id);
+      if (prefab === 'wall-art' || prefab === 'wall-panel') this.beginWallPlacement();
+      else this.note(`${record.label} added.`, 'ok');
+    } catch (error) {
+      this.placements.replaceManifest(before);
+      this.note(error instanceof Error ? error.message : 'Placement refused by Museum conservation.', 'error');
+    }
     this.refresh();
   }
 
   private duplicate(): void {
+    if (this.placements.isComparingOriginal) return;
     const record = this.record();
     if (!record) return;
     const before = this.placements.captureManifest();
+    if (before.objects.length >= 256) return this.note('Workshop object limit reached.', 'error');
     const copy: WorkshopPlacementRecord = {
       ...record,
       id: this.uniqueId(record.prefab),
       label: `${record.label} copy`.slice(0, 80),
       position: [record.position[0] + 0.8, record.position[1], record.position[2] + 0.8],
     };
-    const after = this.placements.setRecord(copy);
-    this.history.push(`Duplicate ${record.label}`, before, after);
-    this.select(copy.id);
+    try {
+      const after = this.placements.setRecord(copy);
+      this.history.push(`Duplicate ${record.label}`, before, after);
+      this.select(copy.id);
+    } catch (error) {
+      this.placements.replaceManifest(before);
+      this.note(error instanceof Error ? error.message : 'Duplicate refused by Museum conservation.', 'error');
+    }
     this.refresh();
   }
 
@@ -1610,19 +1635,24 @@ export class Workshop {
     const object = this.object();
     const record = this.record();
     if (!object || !record) return;
-    const collision = this.app.museum?.collision ?? this.app.player.collisionWorld;
+    const collision = this.app.player.collisionWorld;
     const floor = collision.supportHeight(
       object.position.x, object.position.z, object.position.y, 2.0,
     );
     if (floor === null) return this.note('No supporting collision floor found here.', 'warn');
     const before = this.placements.captureManifest();
-    const after = this.placements.setRecord({
-      ...record,
-      anchor: 'floor',
-      position: [object.position.x, floor, object.position.z],
-    });
-    this.history.push(`Snap ${record.label} to floor`, before, after);
-    this.select(record.id);
+    try {
+      const after = this.placements.setRecord({
+        ...record,
+        anchor: 'floor',
+        position: [object.position.x, floor, object.position.z],
+      });
+      this.history.push(`Snap ${record.label} to floor`, before, after);
+      this.select(record.id);
+    } catch (error) {
+      this.placements.replaceManifest(before);
+      this.note(error instanceof Error ? error.message : 'Snap refused by Museum conservation.', 'error');
+    }
     this.refresh();
   }
 
@@ -1654,9 +1684,14 @@ export class Workshop {
       return this.note('Wall mounting requires wall art or a paintable panel.', 'warn');
     }
     const before = this.placements.captureManifest();
-    const after = this.placements.setRecord({ ...record, label, anchor });
-    this.history.push(`Edit ${record.label}`, before, after);
-    this.select(record.id);
+    try {
+      const after = this.placements.setRecord({ ...record, label, anchor });
+      this.history.push(`Edit ${record.label}`, before, after);
+      this.select(record.id);
+    } catch (error) {
+      this.placements.replaceManifest(before);
+      this.note(error instanceof Error ? error.message : 'Edit refused by Museum conservation.', 'error');
+    }
     this.refresh();
   }
 
@@ -1692,13 +1727,13 @@ export class Workshop {
       after = sceneEntry
         ? this.placements.setSceneOverride(sceneEntry.id, this.captureTransform(object))
         : this.placements.captureManifest();
+      if (record) after = this.rememberManualMove(record.id, this.followKit(before, record.id, after));
     } catch (error) {
       this.placements.replaceManifest(before);
       this.note(error instanceof Error ? error.message : 'Transform rejected by Museum conservation.', 'error');
       this.refresh();
       return;
     }
-    if (record) after = this.rememberManualMove(record.id, this.followKit(before, record.id, after));
     this.history.push(`Transform ${label}`, before, after);
     if (record?.collision === 'solid') this.placements.invalidateCollisions();
     this.selectionBox?.update();
@@ -1828,15 +1863,19 @@ export class Workshop {
     this.note('Preparing local artwork…', 'ok');
     try {
       const bitmap = await createImageBitmap(file);
-      const factor = Math.min(1, 2048 / Math.max(bitmap.width, bitmap.height));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(bitmap.width * factor));
-      canvas.height = Math.max(1, Math.round(bitmap.height * factor));
-      const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('Image canvas unavailable');
-      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      bitmap.close();
-      const blob = await new Promise<Blob | null>((resolveBlob) => canvas.toBlob(resolveBlob, 'image/webp', 0.86));
+      let blob: Blob | null = null;
+      try {
+        const factor = Math.min(1, 2048 / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(bitmap.width * factor));
+        canvas.height = Math.max(1, Math.round(bitmap.height * factor));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Image canvas unavailable');
+        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        blob = await new Promise<Blob | null>((resolveBlob) => canvas.toBlob(resolveBlob, 'image/webp', 0.86));
+      } finally {
+        bitmap.close();
+      }
       if (!blob || blob.type !== 'image/webp' || blob.size > 3 * 1024 * 1024) {
         throw new Error('Image conversion failed or exceeded 3 MB');
       }

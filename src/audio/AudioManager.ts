@@ -208,8 +208,18 @@ export class AudioManager {
     this.musicVolume = clampVolume(music);
     this.sfxVolume = clampVolume(sfx);
     if (this.master) this.master.gain.value = this.masterVolume;
-    if (this.ambienceGain) this.ambienceGain.gain.value = this.ambienceVolume * this.narrationDuck;
-    if (this.musicGain) this.musicGain.gain.value = this.musicVolume * this.narrationDuck;
+    const t = this.ctx?.currentTime;
+    for (const [bus, target] of [
+      [this.ambienceGain, this.ambienceVolume * this.narrationDuck],
+      [this.musicGain, this.musicVolume * this.narrationDuck],
+    ] as const) {
+      if (!bus) continue;
+      if (t !== undefined) {
+        bus.gain.cancelScheduledValues?.(t);
+        bus.gain.setValueAtTime?.(target, t);
+      }
+      bus.gain.value = target;
+    }
     if (this.sfxGain) this.sfxGain.gain.value = this.sfxVolume;
     if (this.started) this.syncPlaybackState();
     else this.syncAllMusicSessions(this.lifecycleSuspended);
@@ -614,5 +624,9 @@ export class AudioManager {
     this.sfxGain = null;
     this.musicGain = null;
     this.started = false;
+    this.narrationDuck = 1;
+    this.lifecycleSuspended = false;
+    this.museumAmbiencePaused = false;
+    this.currentZone = null;
   }
 }

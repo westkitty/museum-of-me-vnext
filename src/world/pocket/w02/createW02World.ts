@@ -254,11 +254,12 @@ export function createW02WorldFactory(onReady?: (handle: W02PreviewHandle) => vo
           return;
         }
         if (!crossed && bridge.complete && p.x >= GORGE_EAST + 0.5 && onShelf(EAST_SHELF)) crossed = true;
+        if (bridge.open && !checkpointSaved && onShelf(WEST_SHELF)) checkpointSaved = ctx.saveCheckpoint();
         if (crossed) {
           for (const def of ROUTE_CHECKPOINTS) {
             if (checkpoints.includes(def.id) || !onShelf(def)) continue;
+            if (!ctx.saveCheckpoint()) continue;
             checkpoints.push(def.id);
-            ctx.saveCheckpoint();
             if (def === BALCONY) ctx.announce('From the Fern Balcony the veiled gorge falls away below. The Elder Fern waits on the summit.', 7);
             if (def === SUMMIT) {
               summitReached = true;
@@ -281,6 +282,9 @@ export function createW02WorldFactory(onReady?: (handle: W02PreviewHandle) => vo
         flora.update(time, reduced);
         finale.update(time, finaleProgress, finaleStarted, 1, reduced);
         if (!reduced && !bridge.open) seed.rotation.y = time * 0.6;
+      },
+      dispose() {
+        bridge.dispose();
       },
     };
   };

@@ -482,7 +482,12 @@ export class VisitThread {
 
   restorePrevious(): boolean {
     if (!this.storage) return false;
-    const raw = this.storage.getItem(VISIT_THREAD_BACKUP_KEY);
+    let raw: string | null = null;
+    try {
+      raw = this.storage.getItem(VISIT_THREAD_BACKUP_KEY);
+    } catch {
+      return false;
+    }
     if (!raw) return false;
     const preview = this.previewImport(raw);
     if (!preview.ok || !preview.state) return false;
@@ -555,7 +560,9 @@ export class VisitThread {
     if (!this.storage) return;
     try {
       const current = this.storage.getItem(VISIT_THREAD_KEY);
-      if (backup && current) this.storage.setItem(VISIT_THREAD_BACKUP_KEY, current);
+      if (backup && current) {
+        try { this.storage.setItem(VISIT_THREAD_BACKUP_KEY, current); } catch { /* best-effort backup */ }
+      }
       this.storage.setItem(VISIT_THREAD_KEY, JSON.stringify(this.exportPayload()));
       persistenceHealth.saved('visit-thread');
     } catch (error) { persistenceHealth.failed('visit-thread', error); }
@@ -564,7 +571,12 @@ export class VisitThread {
   private read(): VisitThreadState {
     const empty = sanitizeVisitThreadState({ version: VISIT_THREAD_VERSION, writerId: this.writerId });
     if (!this.storage) return empty;
-    const raw = this.storage.getItem(VISIT_THREAD_KEY);
+    let raw: string | null = null;
+    try {
+      raw = this.storage.getItem(VISIT_THREAD_KEY);
+    } catch {
+      return empty;
+    }
     if (!raw) return empty;
     if (raw.length > VISIT_THREAD_IMPORT_MAX_BYTES) {
       this.quarantine(raw, 'size-limit');

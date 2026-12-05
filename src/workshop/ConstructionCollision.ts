@@ -14,6 +14,7 @@ export function constructionColliders(record: WorkshopPlacementRecord, matrix?: 
     new THREE.Vector3(...record.scale),
   );
   if (record.prefab === 'floor-slab') {
+    if (Math.abs(transform.determinant()) < 1e-8) return [];
     const box = new THREE.Box3(new THREE.Vector3(-1, -0.16, -1), new THREE.Vector3(1, 0, 1))
       .applyMatrix4(transform);
     const inverse = transform.clone().invert();

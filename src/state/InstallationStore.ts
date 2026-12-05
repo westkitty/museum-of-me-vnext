@@ -134,7 +134,9 @@ export class InstallationStore {
     if (!this.storage) return;
     try {
       const previous = this.storage.getItem(KEY);
-      if (previous) this.storage.setItem(BACKUP_KEY, previous);
+      if (previous) {
+        try { this.storage.setItem(BACKUP_KEY, previous); } catch { /* best-effort backup */ }
+      }
       this.storage.setItem(KEY, JSON.stringify(attachIntegrity(this.exportPayload())));
       persistenceHealth.saved('installations');
     } catch (error) {

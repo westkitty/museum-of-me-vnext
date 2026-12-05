@@ -272,9 +272,14 @@ export class UILayer {
       ...([[this.visitorMenu, 'open:visitor-menu'], [this.passport, 'open:passport'], [this.map, 'open:map'], [this.settings, 'open:settings'],
         [this.dexgptGuide, 'open:guide'], [this.command, 'open:command'], [this.journal, 'open:journal'], [this.deep, 'exhibit-open']] as const)
         .map(([panel, event]) => panel.onClose(() => app.narrationTriggers?.retract(event))),
-      input.on('jump', cue('jump')),
-      // L: hear the narrator again (not while a menu holds the keyboard; typing never reaches here).
-      input.on('replay', () => { if (!input.uiCaptured) app.narrationTriggers?.replay(); }),
+      input.on('jump', () => {
+        if (!input.uiCaptured && !app.pocketHost.isActive) app.narrationTriggers?.report('jump');
+      }),
+      // L: hear the narrator again (not while a menu, pocket world, or film holds the visitor).
+      input.on('replay', () => {
+        const filmPlaying = app.interiorWorld?.cinema?.playback.snapshot().state === 'playing';
+        if (!input.uiCaptured && !app.pocketHost.isActive && !filmPlaying) app.narrationTriggers?.replay();
+      }),
     );
 
     uiRoot.append(
@@ -313,7 +318,13 @@ export class UILayer {
         input.releasePointerLock();
         input.uiCaptured = true;
         app.player.setFrozen(true);
-        originalOpen();
+        try {
+          originalOpen();
+        } catch (err) {
+          this.releaseCapture();
+          throw err;
+        }
+        if (!panel.isOpen) this.releaseCapture();
       };
       this.unbind.push(panel.onClose(() => this.releaseCapture()));
     }
@@ -389,6 +400,7 @@ export class UILayer {
   openFullWeasel(): void {
     if (this.fullWeasel.isOpen) return;
     this.fullWeasel.open();
+    if (!this.fullWeasel.isOpen) return;
     this.app.streaming?.setBackgroundPaused(true);
     if (this.app.loop.isRunning) {
       this.embeddedPaused = true;
@@ -450,7 +462,7 @@ export class UILayer {
   private readonly onPointerLock = (): void => {
     const locked = document.pointerLockElement === this.app.renderer.canvas;
     this.hud.setPointerLocked(locked);
-    if (locked) {
+    if (locked && this.app.preferences.masterVolume > 0) {
       this.app.audio.start();
       this.app.audio.setZone(this.app.currentZone);
     }
@@ -489,7 +501,7 @@ export class UILayer {
       meta.href = url;
       meta.download = `reliquary-view-${Date.now()}.json`;
       meta.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       this.hud.announce('View captured with metadata sidecar.');
     } catch {
       this.hud.announce('View capture failed in this browser context.');
@@ -515,7 +527,7 @@ export class UILayer {
     a.href = url;
     a.download = `reliquary-session-${Date.now()}.json`;
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   private async importSession(file: File): Promise<string> {
@@ -637,7 +649,9 @@ export class UILayer {
     this.app.camera.fov = p.fieldOfView;
     this.app.camera.updateProjectionMatrix();
     this.app.audio.setVolumes(p.masterVolume, p.ambienceVolume, p.musicVolume);
-    if (('masterVolume' in patch || 'ambienceVolume' in patch || 'musicVolume' in patch) && p.masterVolume > 0) {
+    if (p.masterVolume <= 0) {
+      this.app.narration.stop();
+    } else if ('masterVolume' in patch || 'ambienceVolume' in patch || 'musicVolume' in patch) {
       this.app.ensureNarrationPreload();
       this.app.audio.start();
       this.app.audio.setZone(this.app.currentZone);

@@ -106,6 +106,21 @@ export class ResourceScope {
             this.track(value);
           }
         }
+        const uniforms = (m as THREE.ShaderMaterial).uniforms;
+        if (uniforms && typeof uniforms === 'object') {
+          for (const u of Object.values(uniforms)) {
+            const val = u?.value;
+            if (val && typeof val === 'object' && (val as { isTexture?: boolean }).isTexture) {
+              this.track(val);
+            } else if (Array.isArray(val)) {
+              for (const item of val) {
+                if (item && typeof item === 'object' && (item as { isTexture?: boolean }).isTexture) {
+                  this.track(item);
+                }
+              }
+            }
+          }
+        }
       }
     });
     return root;

@@ -489,7 +489,7 @@ export class PlayerController {
     // Head clearance.
     const ceiling = this.world.ceilingHeight(this.position.x, this.position.z, this.position.y);
     if (Number.isFinite(ceiling) && this.position.y + PLAYER_HEIGHT > ceiling) {
-      this.position.y = Math.max(support ?? this.position.y, ceiling - PLAYER_HEIGHT);
+      this.position.y = support !== null ? Math.max(support, ceiling - PLAYER_HEIGHT) : ceiling - PLAYER_HEIGHT;
       if (this.velocity.y > 0) this.velocity.y = 0;
     }
 

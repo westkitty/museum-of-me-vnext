@@ -100,7 +100,7 @@ export class NightSkyLife {
           float blink = pow(max(0.0, sin(t * 0.9)), 4.0);
           vGlow = mix(0.8, 0.35 + 0.65 * blink, m);
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
-          gl_PointSize = clamp(260.0 / -mv.z, 2.5, 16.0);
+          gl_PointSize = clamp(260.0 / max(0.2, -mv.z), 2.5, 16.0);
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: /* glsl */ `

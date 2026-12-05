@@ -111,11 +111,11 @@ export class StarsilkUniverse extends ExhibitBase {
       p.setY(p.y * 0.55 + 4.4),
     );
     const starMat = this.emissive(0xdfe3ff, 0.85);
-    this.stars = new THREE.InstancedMesh(
+    this.stars = scope.track(new THREE.InstancedMesh(
       scope.track(new THREE.IcosahedronGeometry(0.045, 0)),
       starMat,
       this.starBase.length,
-    );
+    ));
     this.loom.add(this.stars);
 
     // ── world miniatures beneath the loom ──

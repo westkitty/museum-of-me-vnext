@@ -131,6 +131,7 @@ export abstract class Panel {
 
   dispose(): void {
     this.close();
+    this.openListeners.clear();
     this.closeListeners.clear();
     this.root.remove();
   }

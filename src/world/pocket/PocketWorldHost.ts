@@ -684,7 +684,9 @@ export class PocketWorldHost {
       this.host.onPocketStateChange?.();
       if (opts.reason !== 'abort') {
         if (snap.focusedElement?.isConnected) snap.focusedElement.focus({ preventScroll: true });
-        if (snap.pointerLocked) this.host.input.requestPointerLock();
+        if (snap.pointerLocked && !this.host.isContextLost() && (typeof document === 'undefined' || !document.hidden)) {
+          this.host.input.requestPointerLock();
+        }
       }
       return true;
     } finally {

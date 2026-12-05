@@ -753,7 +753,11 @@ export class MuseumPlacements {
       void handle.ready.then((object) => {
         // A stale handle was already released when its scope was disposed.
         if (state.scope.isDisposed || this.managedModels.get(record.id) !== state) return;
-        object.traverse((node) => { node.userData.workshopId = record.id; });
+        object.traverse((node) => {
+          node.userData.workshopId = record.id;
+          if ((node as THREE.SkinnedMesh).isSkinnedMesh) state.scope.track((node as THREE.SkinnedMesh).skeleton);
+          if ((node as THREE.InstancedMesh).isInstancedMesh) state.scope.track(node);
+        });
         if (record.color || record.texture) this.applyRecordFinish(object, record, state.scope);
         root.clear(); root.add(object);
       }).catch((error: unknown) => {
@@ -773,6 +777,14 @@ export class MuseumPlacements {
 
   private applyRecordFinish(root: THREE.Object3D, record: WorkshopPlacementRecord, scope = this.scope): void {
     const url = record.texture ? resolveBuilderResourceUrl(record.texture) : null;
+    let sharedTexture: THREE.Texture | null = null;
+    if (url) {
+      sharedTexture = scope.track(new THREE.TextureLoader().load(url, undefined, undefined,
+        (error) => console.warn('[Museum Builder] model finish failed', record.texture, error)));
+      sharedTexture.colorSpace = THREE.SRGBColorSpace;
+      sharedTexture.wrapS = THREE.RepeatWrapping;
+      sharedTexture.wrapT = THREE.RepeatWrapping;
+    }
     root.traverse((node) => {
       const mesh = node as THREE.Mesh;
       if (!mesh.isMesh || mesh.userData.workshopImageSurface) return;
@@ -780,14 +792,7 @@ export class MuseumPlacements {
       const cloned = incoming.map((material) => {
         const mat = scope.track(material.clone()) as THREE.MeshStandardMaterial;
         if ('color' in mat && mat.color?.isColor) mat.color.set(record.color ?? '#ffffff');
-        if (url && 'map' in mat) {
-          const texture = scope.track(new THREE.TextureLoader().load(url, undefined, undefined,
-            (error) => console.warn('[Museum Builder] model finish failed', record.texture, error)));
-          texture.colorSpace = THREE.SRGBColorSpace;
-          texture.wrapS = THREE.RepeatWrapping;
-          texture.wrapT = THREE.RepeatWrapping;
-          mat.map = texture;
-        }
+        if (sharedTexture && 'map' in mat) mat.map = sharedTexture;
         mat.needsUpdate = true;
         return mat;
       });
@@ -805,7 +810,11 @@ export class MuseumPlacements {
         return;
       }
       root.clear();
-      object.traverse((node) => { node.userData.workshopId = record.id; });
+      object.traverse((node) => {
+        node.userData.workshopId = record.id;
+        if ((node as THREE.SkinnedMesh).isSkinnedMesh) recordScope.track((node as THREE.SkinnedMesh).skeleton);
+        if ((node as THREE.InstancedMesh).isInstancedMesh) recordScope.track(node);
+      });
       root.add(object);
       if (record.color || record.texture) this.applyRecordFinish(object, record, recordScope);
       if (!this.shapeBounds.has(this.shapeKey(record))) this.shapeBounds.set(this.shapeKey(record), collectLocalBounds(root));

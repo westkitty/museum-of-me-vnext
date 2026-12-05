@@ -483,9 +483,7 @@ export function createW07WorldFactory(onReady?: (handle: W07PreviewHandle) => vo
     const groundedIn = (r: { minX: number; maxX: number; minZ: number; maxZ: number }, y: number) =>
       player.grounded && inRect(r, player.position.x, player.position.z) && Math.abs(player.position.y - y) < 0.3;
     const checkpoint = (id: string) => {
-      if (checkpoints.includes(id)) return;
-      checkpoints.push(id);
-      ctx.saveCheckpoint();
+      if (!checkpoints.includes(id) && ctx.saveCheckpoint()) checkpoints.push(id);
     };
 
     const snapshot = (): W07Snapshot => ({

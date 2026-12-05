@@ -170,7 +170,7 @@ export class JournalPanel extends Panel {
   }
 
   private visibleEntries(entries: readonly JournalEntry[]): JournalEntry[] {
-    let out = [...entries];
+    let out = entries.filter((entry) => EXHIBITS_BY_ID.has(entry.exhibitId));
     if (this.view === 'bookmarks') out = out.filter((entry) => entry.bookmarked);
     else if (this.view === 'notes') out = out.filter((entry) => entry.note.trim().length > 0);
     const query = this.query.trim().toLocaleLowerCase();
@@ -223,10 +223,18 @@ export class JournalPanel extends Panel {
   }
 
   private noteEditor(entry: JournalEntry): HTMLElement {
-    const record = EXHIBITS_BY_ID.get(entry.exhibitId)!;
+    const record = EXHIBITS_BY_ID.get(entry.exhibitId);
+    if (!record) return document.createTextNode('') as unknown as HTMLElement;
+    const copyBtn = el('button', { type: 'button', text: 'Copy note', disabled: !entry.note.trim(), onclick: () => void this.copyNote(entry) }) as HTMLButtonElement;
+    const clearBtn = el('button', { type: 'button', text: 'Clear note', disabled: !entry.note, onclick: () => { this.journal.setNote(entry.exhibitId, ''); this.statusMessage = 'Note cleared.'; this.render(); } }) as HTMLButtonElement;
     const textarea = el('textarea', {
       rows: 5, class: 'journal-note', 'aria-label': `Your note about ${record.title}`,
-      oninput: (event: Event) => this.journal.setNote(entry.exhibitId, (event.target as HTMLTextAreaElement).value),
+      oninput: (event: Event) => {
+        const value = (event.target as HTMLTextAreaElement).value;
+        this.journal.setNote(entry.exhibitId, value);
+        copyBtn.disabled = !value.trim();
+        clearBtn.disabled = !value;
+      },
     }) as HTMLTextAreaElement;
     textarea.value = entry.note;
     return el('section', { class: 'journal-editor' },
@@ -237,8 +245,8 @@ export class JournalPanel extends Panel {
       textarea,
       el('div', { class: 'journal-editor__actions' },
         el('button', { type: 'button', text: entry.bookmarked ? 'Remove bookmark' : 'Bookmark this', onclick: () => { this.journal.toggleBookmark(entry.exhibitId); this.render(); } }),
-        el('button', { type: 'button', text: 'Copy note', disabled: !entry.note.trim(), onclick: () => void this.copyNote(entry) }),
-        el('button', { type: 'button', text: 'Clear note', disabled: !entry.note, onclick: () => { this.journal.setNote(entry.exhibitId, ''); this.statusMessage = 'Note cleared.'; this.render(); } }),
+        copyBtn,
+        clearBtn,
       ),
     );
   }

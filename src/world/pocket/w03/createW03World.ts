@@ -325,8 +325,8 @@ export function createW03WorldFactory(onReady?: (handle: W03PreviewHandle) => vo
         }
         for (const def of ROUTE_CHECKPOINTS) {
           if (checkpoints.includes(def.id) || !onLanding(def)) continue;
+          if (!ctx.saveCheckpoint()) continue;
           checkpoints.push(def.id);
-          ctx.saveCheckpoint();
           if (def === FORECAST_GALLERY) ctx.announce('The Forecast Gallery. The piston lift rises when its lamp turns amber; step on while it glows green.', 7);
           if (def === ESCAPEMENT_GALLERY) ctx.announce('The Escapement Gallery. The shuttle carries you north to the Orrery Landing.', 7);
           if (def === ORRERY_LANDING) ctx.announce('The Orrery Landing. Ride the turning crown gear to the ramp. A quiet alcove lies east.', 7);

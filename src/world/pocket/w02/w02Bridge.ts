@@ -33,6 +33,7 @@ export interface RootBridge {
   readonly group: THREE.Group;
   grow(reducedMotion: boolean): void;
   fixedUpdate(dt: number): void;
+  dispose(): void;
 }
 
 export function buildRootBridge(ctx: PocketWorldContext, rootMaterial: THREE.Material): RootBridge {
@@ -195,6 +196,13 @@ export function buildRootBridge(ctx: PocketWorldContext, rootMaterial: THREE.Mat
       if (!open || growth >= 1) return;
       growth = Math.min(1, growth + dt / BRIDGE_GROW_SECONDS);
       apply();
+    },
+    dispose() {
+      collision.setDynamicFloor(BRIDGE_FLOOR_ID, null);
+      collision.setDynamicWall(WEST_LIP_ID, null);
+      collision.setDynamicWall(FRONT_WALL_ID, null);
+      collision.setDynamicWall(RAIL_N_ID, null);
+      collision.setDynamicWall(RAIL_S_ID, null);
     },
   };
 }

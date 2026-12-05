@@ -309,6 +309,7 @@ export function createW06WorldFactory(onReady?: (handle: W06PreviewHandle) => vo
     });
     onReady?.({ getSnapshot: snapshot });
 
+    let lastFlowerSwell = -1;
     return {
       spawnPosition: SPAWN,
       spawnYaw: 0,
@@ -334,8 +335,8 @@ export function createW06WorldFactory(onReady?: (handle: W06PreviewHandle) => vo
         wind.fixedUpdate(reduced());
         for (const island of ROUTE_CHECKPOINTS) {
           if (checkpoints.includes(island.id) || !onLanding(island)) continue;
+          if (!ctx.saveCheckpoint()) continue;
           checkpoints.push(island.id);
-          ctx.saveCheckpoint();
           if (island.id === 'cloud-orchard') ctx.announce('The Cloud Orchard. Step into the rising petals: the updraft will lift you.', 7);
           if (island.id === 'wind-terrace') ctx.announce('The Wind Terrace. Another updraft rises to the north.', 6);
           if (island.id === 'sky-pavilion') ctx.announce('The Sky Pavilion. Glide off the north lip into the Great Thermal.', 7);
@@ -367,13 +368,16 @@ export function createW06WorldFactory(onReady?: (handle: W06PreviewHandle) => vo
         // Flowers swell as the gardens bloom in the finale.
         if (finaleStarted) {
           const swell = 1 + ef * 0.6;
-          swellM.makeScale(swell, swell, swell);
-          flowerSets.forEach(({ flowers, flowerBase }) => {
-            flowerBase.forEach((base, k) => {
-              flowers.setMatrixAt(k, mtx.copy(base).multiply(swellM));
+          if (Math.abs(swell - lastFlowerSwell) > 1e-4) {
+            lastFlowerSwell = swell;
+            swellM.makeScale(swell, swell, swell);
+            flowerSets.forEach(({ flowers, flowerBase }) => {
+              flowerBase.forEach((base, k) => {
+                flowers.setMatrixAt(k, mtx.copy(base).multiply(swellM));
+              });
+              flowers.instanceMatrix.needsUpdate = true;
             });
-            flowers.instanceMatrix.needsUpdate = true;
-          });
+          }
         }
 
         // The Great Migration.

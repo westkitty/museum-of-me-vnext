@@ -148,6 +148,7 @@ export class NarrationPlayer {
     if (!this.audio.isAudioAvailable || !ctx || !bus) return finish('unavailable');
     const volumes = this.audio.getVolumes();
     if (volumes.master <= 0 || volumes.sfx <= 0) return finish('muted');
+    if (ctx.state !== 'running') return finish('unavailable');
     if (!line.assetId) return finish('no-file');
 
     const scope = new ResourceScope(`narration:${id}`);
@@ -183,7 +184,15 @@ export class NarrationPlayer {
       this.audio.setNarrationDuck?.(false);
     };
     this.current = { source, gain, scope, abort };
-    source.start();
+    try {
+      source.start();
+    } catch (error) {
+      if (this.current?.source === source) this.current = null;
+      try { gain.disconnect(); } catch { /* already disconnected */ }
+      scope.dispose();
+      const message = error instanceof Error ? error.message : String(error);
+      return finish('failed', null, message);
+    }
     this.audio.setNarrationDuck?.(true);
     if (captioned) this.captions.announce(line.caption, Math.max(captionSeconds(line.caption), buffer.duration + 1));
     return finish('played', buffer.duration);

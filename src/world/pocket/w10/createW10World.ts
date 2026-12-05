@@ -197,6 +197,7 @@ export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => vo
       if (near(0, 3, -103, 5) && eligible) { completeRequested = true; ctx.requestComplete(); }
     };
     const offInteract = input.on('interact', use);
+    scope.track({ dispose: offInteract });
     onReady?.({ getSnapshot: (): W10Snapshot => ({ hasGlider, gliding: hasGlider && !player.grounded && !updraft, climbing, stamina, updraft, blockSteps: [...blockSteps], shrineOpen, checkpoints: [...checkpoints], optionalFound, panoramaProgress, completeRequested, rigStatus: character.status }) });
     return {
       spawnPosition: SPAWN,

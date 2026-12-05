@@ -335,8 +335,8 @@ export function createW04WorldFactory(onReady?: (handle: W04PreviewHandle) => vo
         }
         for (const def of ROUTE_CHECKPOINTS) {
           if (checkpoints.includes(def.id) || !onLanding(def)) continue;
+          if (!ctx.saveCheckpoint()) continue;
           checkpoints.push(def.id);
-          ctx.saveCheckpoint();
           if (def === DECK) ctx.announce('The Beat Deck. Set the EQ console so the bars form a stair.', 7);
           if (def === MEZZANINE) ctx.announce('The Mezzanine. The Stage waits at the top of the ramp.', 6);
           if (def === STAGE) {

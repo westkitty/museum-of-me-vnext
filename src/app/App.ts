@@ -353,7 +353,11 @@ export class App implements LoopCallbacks {
       reducedMotion: () => this.preferences.reducedMotion,
       announce: (message, seconds) => this.ui?.hud.announce(message, seconds),
       getTransitionController: () => this.ui?.pocketTransition ?? null,
-      onPocketStateChange: () => this.ui?.syncPocketState(),
+      onPocketStateChange: () => {
+        if (this.pocketHost.isActive) this.narration.stop();
+        else this.narrationTriggers?.resetAbsenceTimers();
+        this.ui?.syncPocketState();
+      },
     });
     this.registerPocketAnchors();
     this.longFrames.start();
@@ -363,8 +367,9 @@ export class App implements LoopCallbacks {
     this.assets.attachRenderer(this.renderer.renderer);
 
     this.input.on('interact', () => {
+      const focusId = this.interaction.currentFocus?.exhibitId;
       if (!this.input.uiCaptured && this.interaction.activate()) {
-        this.recordInteractionVisit();
+        this.recordInteractionVisit(focusId);
         if (this.preferences.masterVolume > 0) this.audio.start();
         this.audio.tick();
       }
@@ -405,10 +410,16 @@ export class App implements LoopCallbacks {
     this.ensureNarrationPreload();
     // Browser audio unlock: a visitor whose saved sound is on starts audio with their first
     // key, click or touch (browsers refuse audio before a gesture). Silent visitors are untouched.
-    const unlock = () => {
-      if (this.preferences.masterVolume > 0) this.audio.start();
+    const removeUnlock = () => {
       for (const type of ['keydown', 'pointerdown', 'touchstart'] as const) window.removeEventListener(type, unlock, true);
     };
+    const unlock = () => {
+      removeUnlock();
+      this.removeAudioUnlock = null;
+      if (this.disposed) return;
+      if (this.preferences.masterVolume > 0) this.audio.start();
+    };
+    this.removeAudioUnlock = removeUnlock;
     for (const type of ['keydown', 'pointerdown', 'touchstart'] as const) window.addEventListener(type, unlock, true);
     void localPreviewNarrationCatalog(window.location.search)
       .then((catalog) => { if (catalog && !this.disposed) this.narration.setCatalog(catalog); })
@@ -562,8 +573,7 @@ export class App implements LoopCallbacks {
     }
   }
 
-  recordInteractionVisit(): void {
-    const id = this.interaction.currentFocus?.exhibitId;
+  recordInteractionVisit(id = this.interaction.currentFocus?.exhibitId): void {
     // Cinema seats, boards, dormant world anchors, the Rootbound relic, and rooftop interactables are not exhibits: keep out of visit journal.
     if (
       !id
@@ -939,6 +949,7 @@ export class App implements LoopCallbacks {
   resumeFromEmbedded(): void {
     if (this.disposed || typeof document !== 'undefined' && document.hidden
       || this.renderer.isContextLost || this.lifecycle?.isSuspended) return;
+    this.audio.resumeFromLifecycle('embedded');
     this.loop.start();
   }
 
@@ -1231,9 +1242,13 @@ export class App implements LoopCallbacks {
     }
   }
 
+  private removeAudioUnlock: (() => void) | null = null;
+
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.removeAudioUnlock?.();
+    this.removeAudioUnlock = null;
     this.loop.stop();
     this.longFrames.stop();
     this.secrets.dispose();

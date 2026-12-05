@@ -54,6 +54,7 @@ export class ExteriorSignatureFeatures {
   private windGroveVanes: THREE.Object3D[] = [];
   private rillWaterMesh: THREE.Mesh | null = null;
   private meadowButterflies: THREE.InstancedMesh | null = null;
+  private readonly butterflyDummy = new THREE.Object3D();
   private butterflyTransforms: { x: number; y: number; z: number; phase: number; radius: number; speed: number }[] = [];
   private animTime = 0;
 
@@ -453,7 +454,7 @@ export class ExteriorSignatureFeatures {
     const butterflyMat = this.scope.track(new THREE.MeshStandardMaterial({
       color: 0xe6a832, roughness: 0.5, side: THREE.DoubleSide, emissive: 0x553311, emissiveIntensity: 0.18,
     }));
-    const butterflies = new THREE.InstancedMesh(wingGeo, butterflyMat, butterflyCount);
+    const butterflies = this.scope.track(new THREE.InstancedMesh(wingGeo, butterflyMat, butterflyCount));
     butterflies.name = 'pollinator-meadow-butterflies';
     this.meadowButterflies = butterflies;
 
@@ -476,7 +477,7 @@ export class ExteriorSignatureFeatures {
 
   private updateMeadowButterflies(_dt: number, reducedMotion: boolean): void {
     if (!this.meadowButterflies) return;
-    const dummy = new THREE.Object3D();
+    const dummy = this.butterflyDummy;
     for (let i = 0; i < this.butterflyTransforms.length; i++) {
       const b = this.butterflyTransforms[i];
       if (reducedMotion) {

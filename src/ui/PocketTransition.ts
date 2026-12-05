@@ -248,7 +248,12 @@ export class PocketTransition implements PocketTransitionController {
     // Restore base FOV before host snapshots camera state for the pocket world.
     this.restoreCameraFov();
 
-    const entered = await onEnter();
+    let entered = false;
+    try {
+      entered = await onEnter();
+    } catch {
+      entered = false;
+    }
     if (!this.promptOpen || this.onEnterCallback !== onEnter) return;
 
     if (entered) {

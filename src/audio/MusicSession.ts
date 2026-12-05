@@ -1001,6 +1001,7 @@ export class MusicSession {
       this.audioDegraded = true;
       this.buffersLoaded = false;
       this.buffers.clear();
+      this.sessionScope.releaseAll();
       console.warn(`[MusicSession:${this.sheet.id}] audio unavailable; using silent timeline fallback:`, errors);
       return false;
     }

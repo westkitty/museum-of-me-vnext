@@ -228,6 +228,14 @@ export class NarrationTriggers {
     this.director.arrive(this.clock());
   }
 
+  /** Reset idle/stay timers after returning from a pocket world without reporting tab-return. */
+  resetAbsenceTimers(): void {
+    if (!this.arrived) return;
+    const now = this.clock();
+    this.lastActivity = now;
+    this.director.resumeAfterAbsence(now);
+  }
+
   /** The tab is visible again: nothing from before is said late; then the tab-return line. */
   returnFromHidden(): void {
     if (!this.arrived) return;
@@ -275,7 +283,8 @@ export class NarrationTriggers {
       if (h.player.airJumpsInUse > this.airJumps) this.report('double-jump');
       if (h.hotDogServes > this.serves) this.report('hot-dog-served');
     }
-    // The cinema: films ending, and leaving partway through one.
+    // The cinema: films starting/ending, and leaving partway through one.
+    if (film === 'playing' && this.filmState !== 'playing') h.narration.stop?.();
     if (this.arrived && film === 'ended' && this.filmState !== 'ended') { this.filmsEnded++; this.report('film-ended'); }
     const inCinema = !h.isOutside && h.currentZone === 'cinema';
     if (this.arrived && this.wasInCinema && !inCinema && (film === 'playing' || film === 'paused')) this.report('film-left');

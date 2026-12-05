@@ -51,8 +51,14 @@ export class RendererHost {
   private readonly onContextRestored = () => {
     this.contextLost = false;
     console.warn('[RendererHost] WebGL context restored');
+    this.releaseEnvironments();
+    this.scene.environment = null;
+    this.environmentReady = false;
+    this.environmentWarmupStarted = false;
+    this.environmentWarmupPromise = null;
     this.applyShadowSettings();
     this.resize();
+    void this.warmEnvironment();
   };
 
   constructor(canvas: HTMLCanvasElement, tier: QualityTier) {
@@ -122,7 +128,7 @@ export class RendererHost {
 
   /** Pixel budget can change without changing simulation, geometry or assets. */
   setResolutionScale(scale: number): void {
-    const next = Math.max(0.75, Math.min(1, Number.isFinite(scale) ? scale : 1));
+    const next = Math.max(0.5, Math.min(1, Number.isFinite(scale) ? scale : 1));
     if (Math.abs(next - this.resolutionScale) < 0.025) return;
     this.resolutionScale = next;
     this.resize();
@@ -169,7 +175,7 @@ export class RendererHost {
         // short slices first, with the environment set only around each compile
         // call, so visible frames keep their existing programs until then.
         await this.precompileWithEnvironment(target.texture);
-        if (this.disposed) return;
+        if (this.disposed || this.contextLost) return;
         this.environmentReady = true;
         this.applyEnvironment();
       } catch (error) {
@@ -236,6 +242,7 @@ export class RendererHost {
       if (performance.now() - sliceStart > this.warmSliceMs) { await this.nextFrame(); sliceStart = performance.now(); }
     }
     for (let frames = 0; frames < 600; frames++) {
+      if (this.disposed || this.contextLost) return;
       const programs = (this.renderer.info.programs ?? []) as unknown as { isReady?: () => boolean }[];
       if (programs.every((program) => program.isReady?.() !== false)) break;
       await this.nextFrame();
@@ -339,6 +346,7 @@ export class RendererHost {
 
     let sliceStart = performance.now();
     for (const texture of textures) {
+      if (this.disposed || this.contextLost) return;
       if (!texture.image) continue;
       this.renderer.initTexture(texture);
       if (performance.now() - sliceStart > this.warmSliceMs) { await this.nextFrame(); sliceStart = performance.now(); }
@@ -357,6 +365,7 @@ export class RendererHost {
     // Wait, a frame at a time, until the driver reports every program linked.
     // (A final compileAsync(root) would re-walk the whole world in one task.)
     for (let frames = 0; frames < 600; frames++) {
+      if (this.disposed || this.contextLost) return;
       const programs = (this.renderer.info.programs ?? []) as unknown as { isReady?: () => boolean }[];
       if (programs.every((program) => program.isReady?.() !== false)) break;
       await this.nextFrame();
@@ -489,6 +498,7 @@ export class RendererHost {
   }
 
   private nextFrame(): Promise<void> {
+    if (this.disposed) return Promise.resolve();
     const waitStarted = performance.now();
     return new Promise<void>((resolve) => this.frameWaiters.push(resolve)).then(() => {
       this.warmSliceMs = this.warmWaits.observe(performance.now() - waitStarted);

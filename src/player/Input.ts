@@ -286,6 +286,7 @@ export class InputManager {
       for (const fn of this.listeners.get('command') ?? []) fn();
       return;
     }
+    if (e.metaKey || e.altKey || (e.ctrlKey && e.code !== 'ControlLeft' && e.code !== 'ControlRight')) return;
 
     // A source installation the visitor has engaged takes its own control keys
     // first, exactly as the historical Reliquary did while operating an
@@ -301,6 +302,7 @@ export class InputManager {
     const action = BINDINGS[e.code];
     if (!action) return;
     if (fromSemanticControl) return;
+    if (this.uiCaptured && !['map', 'journal', 'passport', 'settings', 'help', 'thread', 'command'].includes(action)) return;
     // An engaged installation owns the keyboard: L never replays narration over it.
     if (action === 'replay' && this.codeCapture) return;
 

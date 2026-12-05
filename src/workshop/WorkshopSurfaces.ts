@@ -77,7 +77,7 @@ export class WorkshopSurfaces {
       const found = this.resolve(override.id);
       if (!found) continue; // e.g. interior still loading or model changed
       const { mesh } = found;
-      this.originals.set(mesh, mesh.material);
+      if (!this.originals.has(mesh)) this.originals.set(mesh, mesh.material);
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       const copies = materials.map((source) => {
         const mat = this.resources.track(source.clone());

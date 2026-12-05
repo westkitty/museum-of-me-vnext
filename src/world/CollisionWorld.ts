@@ -73,7 +73,8 @@ function snapshotCollider(id: string, ownership: 'static' | 'dynamic', collider:
   }
   if (collider.kind === 'wall') return { ...collider, id, ownership,
     ...(collider.oriented ? { oriented: { ...collider.oriented } } : {}) };
-  return { ...collider, id, ownership };
+  return { ...collider, id, ownership,
+    ...(collider.oriented ? { oriented: { ...collider.oriented } } : {}) };
 }
 
 const CELL = 12;
@@ -94,9 +95,23 @@ class DynamicColliderIndex<T extends Wall | Floor> {
   }
 
   set(id: string, collider: T | null): void {
-    if (collider && (![collider.minX, collider.maxX, collider.minZ, collider.maxZ].every(Number.isFinite)
-      || collider.minX > collider.maxX || collider.minZ > collider.maxZ)) {
-      throw new Error('Dynamic collider has invalid bounds');
+    if (collider) {
+      if (![collider.minX, collider.maxX, collider.minZ, collider.maxZ].every(Number.isFinite)
+        || collider.minX > collider.maxX || collider.minZ > collider.maxZ) {
+        throw new Error('Dynamic collider has invalid bounds');
+      }
+      if (collider.kind === 'wall' && (!Number.isFinite(collider.minY) || !Number.isFinite(collider.maxY) || collider.minY > collider.maxY)) {
+        throw new Error('Dynamic wall collider has invalid Y bounds');
+      }
+      if (collider.kind === 'floor' && !Number.isFinite(collider.y)) {
+        throw new Error('Dynamic floor collider has invalid Y');
+      }
+      if (collider.kind === 'wall' && collider.oriented) {
+        const o = collider.oriented;
+        if (![o.centerX, o.centerZ, o.halfX, o.halfZ, o.yaw].every(Number.isFinite) || o.halfX <= 0 || o.halfZ <= 0) {
+          throw new Error('Dynamic oriented wall collider has invalid dimensions');
+        }
+      }
     }
     const previous = this.entries.get(id);
     if (previous) {
@@ -183,6 +198,9 @@ export class CollisionWorld {
   }
 
   add(c: Collider): void {
+    if (![c.minX, c.maxX, c.minZ, c.maxZ].every(Number.isFinite) || c.minX > c.maxX || c.minZ > c.maxZ) {
+      throw new Error('Collider has invalid XZ bounds');
+    }
     const index = this.colliders.length;
     this.colliders.push(c);
     for (let x = Math.floor(c.minX / CELL); x <= Math.floor(c.maxX / CELL); x++) {
@@ -233,6 +251,7 @@ export class CollisionWorld {
     // Every caller consumes this synchronously; none nests another near() call.
     const out = this.nearby;
     out.length = 0;
+    if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(radius) || radius < 0) return out;
     if (this.seen.length < this.colliders.length) {
       const grown = new Uint32Array(Math.max(this.colliders.length, this.seen.length * 2));
       grown.set(this.seen);
@@ -273,7 +292,7 @@ export class CollisionWorld {
       if (c.kind === 'floor' && c.contains && !c.contains(x, z)) continue;
       if (c.kind === 'ramp' && c.oriented && orientedRampT(c, x, z) === null) continue;
       const y = c.kind === 'floor' ? c.y : rampHeight(c, x, z);
-      if (y > ceiling) continue;
+      if (!Number.isFinite(y) || y > ceiling) continue;
       if (best === null || y > best) best = y;
     }
     return best;
@@ -379,7 +398,7 @@ export class CollisionWorld {
       if (c.kind === 'floor' && c.contains && !c.contains(x, z)) continue;
       if (c.kind === 'ramp' && c.oriented && orientedRampT(c, x, z) === null) continue;
       const y = c.kind === 'floor' ? c.y : rampHeight(c, x, z);
-      if (y <= minY || y > maxY) continue;
+      if (!Number.isFinite(y) || y <= minY || y > maxY) continue;
       if (best === null || y < best) best = y;
     }
     return best;
@@ -407,6 +426,7 @@ export class CollisionWorld {
 /** Position (0–1) along an oriented ramp's rise, or null outside its rectangle. */
 function orientedRampT(r: Ramp, x: number, z: number): number | null {
   const o = r.oriented!;
+  if (!Number.isFinite(o.halfX) || o.halfX <= 0 || !Number.isFinite(o.halfZ) || o.halfZ <= 0) return null;
   const cos = Math.cos(o.yaw), sin = Math.sin(o.yaw);
   const dx = x - o.centerX, dz = z - o.centerZ;
   const localX = cos * dx - sin * dz;

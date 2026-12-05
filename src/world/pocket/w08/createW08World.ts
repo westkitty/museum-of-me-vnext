@@ -524,7 +524,7 @@ export function createW08WorldFactory(onReady?: (handle: W08PreviewHandle) => vo
           const remaining = padTarget - padZ;
           const stepZ = r ? remaining : Math.sign(remaining) * Math.min(Math.abs(remaining), PAD_SPEED * dt);
           padZ += stepZ;
-          if (onPadNow) p.z += stepZ;
+          if (onPadNow) player.shift(0, 0, stepZ);
           if (padZ === padTarget) {
             if (onPadNow) {
               padCrossings++;
@@ -551,13 +551,17 @@ export function createW08WorldFactory(onReady?: (handle: W08PreviewHandle) => vo
           // The rider stays inside the bubble's membrane and on its floor.
           const dx = p.x - BUBBLE_CRADLE[0], dz = p.z - BUBBLE_CRADLE[2];
           const d = Math.hypot(dx, dz);
+          let shiftX = 0, shiftZ = 0, shiftY = 0;
           if (d > BUBBLE_RIDE_RADIUS) {
-            p.x = BUBBLE_CRADLE[0] + (dx / d) * BUBBLE_RIDE_RADIUS;
-            p.z = BUBBLE_CRADLE[2] + (dz / d) * BUBBLE_RIDE_RADIUS;
+            shiftX = BUBBLE_CRADLE[0] + (dx / d) * BUBBLE_RIDE_RADIUS - p.x;
+            shiftZ = BUBBLE_CRADLE[2] + (dz / d) * BUBBLE_RIDE_RADIUS - p.z;
           }
           if (p.y < bubbleY) {
-            p.y = bubbleY;
+            shiftY = bubbleY - p.y;
             if (player.velocity.y < 0) player.velocity.y = 0;
+          }
+          if (shiftX !== 0 || shiftY !== 0 || shiftZ !== 0) {
+            player.shift(shiftX, shiftY, shiftZ);
           }
           if (r) player.restorePose([p.x, bubbleY, p.z], player.yaw, player.pitch);
           if (bubbleY >= BUBBLE_TOP_Y) {
@@ -581,8 +585,8 @@ export function createW08WorldFactory(onReady?: (handle: W08PreviewHandle) => vo
         for (const t of TERRACES) {
           if (checkpoints.includes(t.id)) continue;
           if (!player.grounded || !inRect(t, p.x, p.z) || Math.abs(p.y - t.y) > 0.3) continue;
+          if (!ctx.saveCheckpoint()) continue;
           checkpoints.push(t.id);
-          ctx.saveCheckpoint();
           if (t.id === 'crown') crownReached = true;
           ctx.announce(terraceMessages[t.id], 7);
         }

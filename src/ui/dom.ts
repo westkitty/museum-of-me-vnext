@@ -43,7 +43,7 @@ export function isActivationKey(event: Pick<KeyboardEvent, 'key'>): boolean {
 /** Trap focus inside a modal so keyboard visitors cannot fall out of it. */
 export function trapFocus(container: HTMLElement): () => void {
   const selector =
-    'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== 'Tab') return;
     const focusable = [...container.querySelectorAll<HTMLElement>(selector)].filter(
@@ -52,10 +52,11 @@ export function trapFocus(container: HTMLElement): () => void {
     if (focusable.length === 0) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
+    const active = document.activeElement as HTMLElement | null;
+    if (e.shiftKey && (active === first || active === container || !active || !container.contains(active))) {
       e.preventDefault();
       last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
+    } else if (!e.shiftKey && (active === last || !active || !container.contains(active))) {
       e.preventDefault();
       first.focus();
     }

@@ -16,7 +16,7 @@ export interface SettingsHandlers {
 /** The comfort settings a visitor can change here, restored together. Quality
  * goes through its own handler; the version and stored-only fields are left. */
 export const RESTORABLE_SETTINGS = [
-  'uiScale', 'highContrast', 'reducedMotion', 'fieldOfView', 'mouseSensitivity', 'touchSensitivity', 'invertY',
+  'uiScale', 'highContrast', 'reducedMotion', 'motion', 'fieldOfView', 'mouseSensitivity', 'touchSensitivity', 'invertY',
   'masterVolume', 'ambienceVolume', 'musicVolume', 'subtitles', 'hudOpacity', 'autoPauseOnBlur', 'frameCap',
   'wakeLock', 'showMapVisitors', 'reducedTransparency', 'showTooltips', 'interfaceDensity',
 ] as const satisfies readonly (keyof VisitorPreferences)[];
@@ -80,7 +80,7 @@ export class SettingsPanel extends Panel {
 
       el('h3', { text: 'Motion' }),
       this.check('Reduced motion', 'Stops exhibit animation and camera easing. Every exhibit stays fully usable — its moving parts simply hold still.', p.reducedMotion,
-        (v) => this.handlers.update({ reducedMotion: v })),
+        (v) => this.handlers.update({ reducedMotion: v, motion: v ? 'reduce' : 'full' })),
       this.range('fieldOfView', 'Field of view', 'Wider views reduce motion discomfort for some visitors. The view changes as you drag.', p.fieldOfView,
         (v) => this.handlers.update({ fieldOfView: v })),
 
