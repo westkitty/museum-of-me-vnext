@@ -1,5 +1,13 @@
 import * as THREE from 'three';
 import { landscapeDetail } from './LandscapeShading';
+import {
+  attributeCompiles,
+  highestProgramId,
+  MAX_COMPILE_ATTRIBUTIONS,
+  MAX_COMPILED_PROGRAM_IDS,
+  programsCreatedSince,
+  type CompiledProgram,
+} from './compileAttribution';
 import { bakeEnvironment, type EnvironmentKind } from './MuseumEnvironments';
 import { QUALITY, type QualitySettings, type QualityTier } from './QualityTiers';
 import { SustainedFrameWait } from '../util/yieldToEventLoop';
@@ -34,7 +42,19 @@ export class RendererHost {
     grownSlices: 0, largestSliceMs: 0,
   };
   /** Shader programs compiled while drawing a visible frame (each one stalls that frame). */
-  readonly frameTelemetry = { compilesInFrame: 0, framesWithCompile: 0 };
+  readonly frameTelemetry = {
+    compilesInFrame: 0,
+    framesWithCompile: 0,
+    /** Which drawables caused them (first few only), so a failing gate names its cause. */
+    compileAttributions: [] as string[],
+    /**
+     * IDs of the programs created inside visible frames, read at compile time
+     * (first few hundred). IDs are meaningful only within this renderer run.
+     */
+    compiledProgramIds: [] as number[],
+  };
+  /** Program IDs already attributed, so one program is never named twice. */
+  private readonly attributedProgramIds = new Set<number>();
   private readonly frameWaiters: (() => void)[] = [];
   /** Drawables waiting for their first GPU upload, a few per frame (see uploadBatch). */
   private readonly uploadQueue: { object: THREE.Object3D; world: THREE.Object3D }[] = [];
@@ -506,14 +526,32 @@ export class RendererHost {
     if (this.contextLost) return;
     if (this.uploadQueue.length) this.uploadBatch();
     const programsBefore = this.renderer.info.programs?.length ?? 0;
+    const highestBefore = highestProgramId((this.renderer.info.programs ?? []) as unknown as CompiledProgram[]);
     this.renderer.render(this.scene, this.camera);
     // A program created inside the visible frame is a stall the visitor sees.
     const compiled = (this.renderer.info.programs?.length ?? 0) - programsBefore;
     if (compiled > 0) {
       this.frameTelemetry.compilesInFrame += compiled;
       this.frameTelemetry.framesWithCompile++;
+      this.recordCompiledPrograms(highestBefore);
     }
     if (!this.environmentWarmupStarted) void this.warmEnvironment();
+  }
+
+  /** Compile-time record of this frame's new programs: their IDs, and who uses them. */
+  private recordCompiledPrograms(highestBefore: number): void {
+    const created = programsCreatedSince((this.renderer.info.programs ?? []) as unknown as CompiledProgram[], highestBefore);
+    const { compileAttributions, compiledProgramIds } = this.frameTelemetry;
+    for (const program of created) {
+      if (compiledProgramIds.length < MAX_COMPILED_PROGRAM_IDS) compiledProgramIds.push(program.id);
+    }
+    compileAttributions.push(...attributeCompiles(
+      this.scene,
+      this.renderer.properties,
+      created,
+      MAX_COMPILE_ATTRIBUTIONS - compileAttributions.length,
+      this.attributedProgramIds,
+    ));
   }
 
   dispose(): void {
