@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { INTERACTION_ONLY_LAYER } from '../../../interaction/InteractionManager';
 import type { Wall } from '../../CollisionWorld';
 import type { PocketWorldContext } from '../types';
 import { easeInOut, inRect, paintVertices } from '../kit/worldKit';
@@ -179,7 +180,15 @@ export function buildCistern(ctx: PocketWorldContext, mats: CisternMaterials) {
   wheel.position.set(post.position.x, 1.0, post.position.z);
   wheel.rotation.x = Math.PI / 2;
   const valve = new THREE.Group();
-  valve.add(post, wheel);
+  // The wheel's open centre can miss a centre-screen interaction ray. Give its
+  // hub an interaction-only surface without adding a visible draw call.
+  const valveHit = new THREE.Mesh(
+    scope.track(new THREE.SphereGeometry(0.42, 8, 6)),
+    scope.track(new THREE.MeshBasicMaterial()),
+  );
+  valveHit.position.copy(wheel.position);
+  valveHit.layers.set(INTERACTION_ONLY_LAYER);
+  valve.add(post, wheel, valveHit);
   raft.add(valve);
   raft.position.set((RAFT.minX + RAFT.maxX) / 2, 0, (RAFT.minZ + RAFT.maxZ) / 2);
   root.add(raft);

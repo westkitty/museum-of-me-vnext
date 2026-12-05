@@ -263,17 +263,21 @@ export function createW05WorldFactory(onReady?: (handle: W05PreviewHandle) => vo
       root.add(wall);
     }
     const cistern = buildCistern(ctx, { leaf, iron, brass, water });
-    // Ivy over the gallery's face above the cistern: what a rising rider looks at.
+    // Ivy frames the gallery landing without hiding it from a rising rider.
+    // Keep the existing 90 non-interactive instances, but leave the centre of
+    // the shaft open; the landing and the raft's ascent are the visual event.
     const ivyGeo = scope.track(new THREE.CircleGeometry(0.32, 6));
     const ivy = new THREE.InstancedMesh(ivyGeo, scope.track(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, side: THREE.DoubleSide })), 90);
     const ivyRand = (k: number) => (Math.sin(k * 12.9898) * 43758.5453) % 1;
     const ivyColor = new THREE.Color();
     for (let k = 0; k < 90; k++) {
-      const strand = k % 9;
-      const x = -2.7 + strand * 0.68 + ivyRand(k) * 0.2;
-      const y = GALLERY.y - 0.2 - Math.floor(k / 9) * (0.4 + Math.abs(ivyRand(k + 3)) * 0.35) * (0.5 + (strand % 3) * 0.35);
+      const side = k % 2 ? 1 : -1;
+      const column = Math.floor(k / 2) % 5;
+      const row = Math.floor(k / 10);
+      const x = side * (2.2 + column * 0.3 + Math.abs(ivyRand(k)) * 0.35);
+      const y = GALLERY.y + 2.1 - row * 0.65 + ivyRand(k + 3) * 0.35;
       e.set(0, 0, ivyRand(k + 7) * 1.2);
-      ivy.setMatrixAt(k, mtx.compose(new THREE.Vector3(x, Math.max(0.3, y), GALLERY.maxZ + 0.03), q.setFromEuler(e), new THREE.Vector3(1, 1.25, 1)));
+      ivy.setMatrixAt(k, mtx.compose(new THREE.Vector3(x, y, GALLERY.maxZ + 0.03 + Math.abs(ivyRand(k + 5)) * 0.18), q.setFromEuler(e), new THREE.Vector3(1, 1.25, 1)));
       ivy.setColorAt(k, ivyColor.setHSL(0.28 + ivyRand(k + 11) * 0.04, 0.5, 0.22 + Math.abs(ivyRand(k + 5)) * 0.1));
     }
     ivy.raycast = () => {};
