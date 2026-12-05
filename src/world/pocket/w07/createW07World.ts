@@ -119,6 +119,19 @@ export function createW07WorldFactory(onReady?: (handle: W07PreviewHandle) => vo
     root.add(stand);
     collision.addBox([SLINGSHOT_POS[0], 0.5, SLINGSHOT_POS[2]], [0.5, 0.6, 0.5]);
     const gateMesh = new THREE.Mesh(worldBox(scope, { ...FOYER_GATE, minY: 0, maxY: 5 }, 1.2), mats.hazard);
+    // The closed foyer gate is the first thing a visitor sees. Give the
+    // hazard panel a portal-lab identity that leaves with the gate itself.
+    const gateMark = new THREE.Group();
+    gateMark.name = 'w07-foyer-gate-portal-mark';
+    gateMark.position.set(0, 2.65, FOYER_GATE.maxZ + 0.22);
+    const markPlate = new THREE.Mesh(scope.track(new THREE.BoxGeometry(2.8, 3.4, 0.08)), mats.metal);
+    const markRingGeo = scope.track(new THREE.TorusGeometry(0.62, 0.065, 8, 36));
+    const amberMark = new THREE.Mesh(markRingGeo, glowMat(AMBER, 1.3));
+    const tealMark = new THREE.Mesh(markRingGeo, glowMat(TEAL, 1.3));
+    amberMark.position.set(-0.52, 0.25, 0.07);
+    tealMark.position.set(0.52, 0.25, 0.07);
+    gateMark.add(markPlate, amberMark, tealMark);
+    gateMesh.add(gateMark);
     root.add(gateMesh);
     const doorBMesh = new THREE.Mesh(worldBox(scope, { ...B_DOOR, minY: 0, maxY: 5 }, 1.2), mats.hazard);
     root.add(doorBMesh);
