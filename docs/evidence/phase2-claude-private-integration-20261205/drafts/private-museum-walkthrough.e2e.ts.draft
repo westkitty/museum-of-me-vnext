@@ -1,0 +1,114 @@
+// DRAFT, NOT RUN, NOT TYPECHECKED (host below 11 GiB free on 2026-12-05: no worktree, Chrome or tsc allowed).
+// Target: tests/browser/private-museum-walkthrough.e2e.ts on claude/private-worlds-integration-20261205, run with
+// playwright.worlds.config.ts (Metal runner, long timeouts) against the DEV server with ?preview=all.
+//
+// End-to-end proof for the reverse-order lane: normal arrival (no ?qa, no dismissArrival), real keyboard input,
+// progression earned in-session (no recordExit seeding, no placeInMuseum, no direct world load).
+// Before running: move the W08 keyboard journey out of tests/browser/w08-raindrop.e2e.ts (actOne/actTwo/actThree +
+// finale) into helpers/routes.ts as `w08Route(page, v, dir)`, unchanged, and import it here. That is test-only.
+import { expect, test, type Page } from '@playwright/test';
+import type { W10Snapshot } from '../../src/world/pocket/w10/createW10World';
+import { APPROACHES, expectAtPierStart, walkBackToPier, walkToEntrance, type ApproachId } from './helpers/natural-approach';
+import { l01Route, w08Route, w09Route, w10Route } from './helpers/routes';
+import { persistentPassportRaw, pose, snapshot } from './helpers/world-journey';
+import { keyboardVisitor, type Visitor } from './helpers/visitor';
+
+const DIR = 'test-results/private-walkthrough';
+
+/** Normal arrival: the real title card, dismissed with the visitor's own Enter key. */
+async function arrive(page: Page): Promise<string[]> {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?preview=all', { waitUntil: 'commit' });
+  await page.waitForFunction(() => Boolean(window.__museum && window.__worldPreviewRegistered), undefined, { timeout: 120_000 });
+  await page.getByRole('button', { name: /begin exploring/i }).press('Enter');
+  await expect.poll(() => page.evaluate(() => window.__museum!.input.uiCaptured), { timeout: 15_000 }).toBe(false);
+  await expectAtPierStart(page);
+  return errors;
+}
+
+/** Fraction of near-white pixels in the current frame (the 2026-11-20 "white void" check). */
+const whiteFraction = (page: Page) => page.evaluate(() => {
+  const src = window.__museum!.renderer.canvas;
+  const c = document.createElement('canvas'); c.width = 160; c.height = 90;
+  const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(src, 0, 0, 160, 90);
+  const d = g.getImageData(0, 0, 160, 90).data; let w = 0;
+  for (let i = 0; i < d.length; i += 4) if (d[i] > 225 && d[i + 1] > 225 && d[i + 2] > 225) w++;
+  return w / (d.length / 4);
+});
+
+/** Visitor state that must be restored on every return: world, camera mode, input, frozen player. */
+async function expectCleanReturn(page: Page) {
+  await expect.poll(() => page.evaluate(() => window.__museum!.activeWorld), { timeout: 30_000 }).toBe('exterior');
+  const s = await page.evaluate(() => {
+    const app = window.__museum!;
+    return { camera: app.pocketHost.activeCameraMode, frozen: app.player.isFrozen, captured: app.input.uiCaptured };
+  });
+  expect(s).toEqual({ camera: 'first-person', frozen: false, captured: false });
+  expect(await whiteFraction(page)).toBeLessThan(0.08);
+  // TODO before running: assert no pocket music session is still playing and museum ambience resumed. Read the
+  // AudioManager's public state accessor on this branch; do not add one in this test.
+}
+
+async function enter(page: Page, v: Visitor, id: ApproachId) {
+  await v.enterFromAnchor(APPROACHES[id].title, APPROACHES[id].id);
+  await expect.poll(() => page.evaluate(() => window.__museum!.activeWorld), { timeout: 30_000 }).toBe(`pocket:${APPROACHES[id].id}`);
+}
+
+test('private museum: reverse-order worlds walked from normal arrival with earned progression', async ({ page }) => {
+  test.setTimeout(3_600_000);
+  const errors = await arrive(page);
+  const v = keyboardVisitor(page);
+  const passportBefore = await persistentPassportRaw(page);
+
+  // W10 is locked until a stamp is earned: the pier guide must not admit the visitor yet.
+  expect(await page.evaluate(() => window.__museum!.pocketRegistry.canEnter('W10', window.__museum!.passport))).toMatchObject({ reason: 'locked-stamps' });
+
+  // W09 earns the first stamp the ordinary way.
+  await walkToEntrance(v, 'W09');
+  await enter(page, v, 'W09');
+  await w09Route(page, v, `${DIR}/w09`);
+  await expectCleanReturn(page);
+  expect(await page.evaluate(() => window.__museum!.passport.hasStamp('W09'))).toBe(true);
+  await walkBackToPier(v, 'W09');
+
+  // W10 through the real wind guide, unlocked by that earned stamp only.
+  await expect.poll(() => page.evaluate(() => window.__museum!.exteriorWorld.weaselPierGuide.group.visible)).toBe(true);
+  await walkToEntrance(v, 'W10');
+  await enter(page, v, 'W10');
+  expect((await snapshot<W10Snapshot>(page, 'W10')).rigStatus).toBe('TEST_ONLY_NOT_APPROVED_DEXTER');
+  await w10Route(page, v, `${DIR}/w10`);
+  await expectCleanReturn(page);
+
+  // L01, a bonus: completes without a stamp.
+  const stampsBeforeL01 = await page.evaluate(() => window.__museum!.passport.earnedCount);
+  await walkToEntrance(v, 'L01');
+  await enter(page, v, 'L01');
+  await l01Route(page, v, `${DIR}/l01`);
+  await expectCleanReturn(page);
+  expect(await page.evaluate(() => window.__museum!.passport.earnedCount)).toBe(stampsBeforeL01);
+  await walkBackToPier(v, 'L01');
+
+  // W08 on main's route (the separate splash candidate is not merged).
+  await walkToEntrance(v, 'W08');
+  await enter(page, v, 'W08');
+  await w08Route(page, v, `${DIR}/w08`);
+  await expectCleanReturn(page);
+
+  // Repeat visits: Back twice each, no duplicate stamps, nothing carried over.
+  const earned = await page.evaluate(() => window.__museum!.passport.earnedCount);
+  for (const id of ['W08', 'W10'] as const) {
+    for (let round = 0; round < 2; round++) {
+      const at = await pose(page);
+      await v.aimAt(APPROACHES[id].aim, APPROACHES[id].anchorId);
+      await enter(page, v, id);
+      await v.pressButton('Back to Museum');
+      await expectCleanReturn(page);
+      const back = await pose(page);
+      expect(Math.hypot(back.x - at.x, back.z - at.z)).toBeLessThan(1.5);
+    }
+  }
+  expect(await page.evaluate(() => window.__museum!.passport.earnedCount)).toBe(earned);
+  expect(await persistentPassportRaw(page)).toBe(passportBefore); // development passports stay in memory
+  expect(errors).toEqual([]);
+});
