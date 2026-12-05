@@ -168,8 +168,7 @@ Finish finishSurface() {
     float tone = finHash(cell + floor(n.xz * 7.0));
     float joint = max(finLine(du, finPanel.w, px.x), finLine(dv, finPanel.w, px.y));
     f.tint *= (0.965 + 0.07 * tone) * (1.0 - 0.42 * joint);
-    float microPlaster = texture2D(map, vec2(u * 0.37, height * 0.41)).g;
-    f.rough = mix(0.82, 1.06, tone) * (0.92 + 0.16 * microPlaster);
+    f.rough = mix(0.82, 1.06, tone);
     float bu = finBevel(du, 0.045, px.x);
     float bv = finBevel(dv, 0.045, px.y);
     f.bump += t * bu * 0.34 + vec3(0.0, 1.0, 0.0) * bv * 0.34;

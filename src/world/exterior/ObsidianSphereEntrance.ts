@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { applyLandscape } from '../../render/LandscapeShading';
-import { addVolumetricShaft } from '../../render/SoftLight';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { ResourceScope } from '../../assets/ResourceScope';
 import type { CollisionWorld } from '../CollisionWorld';
@@ -119,9 +118,8 @@ export class ObsidianSphereEntrance {
 
   /** Build once. No runtime asset requests, side effects or extra frame loop. */
   build(): THREE.Group {
-    const obsidian = applyLandscape(this.scope.track(new THREE.MeshPhysicalMaterial({
-      color: 0x2a3340, metalness: 0.82, roughness: 0.24,
-      clearcoat: 0.85, clearcoatRoughness: 0.12,
+    const obsidian = applyLandscape(this.scope.track(new THREE.MeshStandardMaterial({
+      color: 0x2a3340, metalness: 0.85, roughness: 0.2,
       side: THREE.DoubleSide,
     })), 'obsidian');
     const innerObsidian = applyLandscape(this.scope.track(new THREE.MeshStandardMaterial({
@@ -156,14 +154,6 @@ export class ObsidianSphereEntrance {
       0, GROUND_Y + CENTER_Y + R * Math.cos(OCULUS_POLAR_ANGLE), CENTER_Z,
     );
     oculus.rotation.x = Math.PI / 2;
-    addVolumetricShaft(this.scope, this.group, {
-      position: [0, GROUND_Y + 7.5, CENTER_Z],
-      color: 0x8cc9ff,
-      opacity: 0.11,
-      height: 14,
-      bottomRadius: 3.2,
-      name: 'obsidian-oculus-shaft',
-    });
 
     // Skipped sectors carve real open sightlines at both ends. Collision uses
     // the same sectors with oriented segments, not one impassable cylinder.

@@ -316,23 +316,31 @@ export class ExteriorSignatureFeatures {
       this.collision.addBox([bx, by + radius * 0.5, bz], [radius * 1.05, radius * 0.85, radius * 1.05]);
     }
 
-    // Sculpted tiered fern fronds
+    // Sculpted tiered fern fronds (1 instanced draw call)
     const frondGeo = this.scope.track(new THREE.PlaneGeometry(0.42, 1.35, 1, 3));
     const fernPositions: [number, number][] = [
       [-125, 1], [-127, 2], [-130, 0], [-124, -2], [-126, -5],
       [-122, 1], [-129, -4], [-127, 5], [-121, -6], [-131, 3],
       [-125, -1], [-123, 3],
     ];
+    const fronds = this.scope.track(new THREE.InstancedMesh(frondGeo, this.fernLeafMat, fernPositions.length * 6));
+    fronds.name = 'living-fern-ravine-fronds';
+    fronds.castShadow = true;
+    fronds.raycast = () => {};
+    const frondDummy = new THREE.Object3D();
+    let fi = 0;
     for (const [fx, fz] of fernPositions) {
       for (let fr = 0; fr < 6; fr++) {
         const angle = (fr / 6) * Math.PI * 2;
-        const frond = new THREE.Mesh(frondGeo, this.fernLeafMat);
-        frond.position.set(fx + Math.cos(angle) * 0.35, center[1] + 0.45, fz + Math.sin(angle) * 0.35);
-        frond.rotation.set(0.45, angle, 0);
-        frond.castShadow = true;
-        group.add(frond);
+        frondDummy.position.set(fx + Math.cos(angle) * 0.35, center[1] + 0.45, fz + Math.sin(angle) * 0.35);
+        frondDummy.rotation.set(0.45, angle, 0);
+        frondDummy.updateMatrix();
+        fronds.setMatrixAt(fi++, frondDummy.matrix);
       }
     }
+    fronds.instanceMatrix.needsUpdate = true;
+    fronds.computeBoundingSphere();
+    group.add(fronds);
 
     // Gnarled surface roots creeping over boulders
     const rootGeo = this.scope.track(new THREE.CylinderGeometry(0.12, 0.18, 4.2, 7));
@@ -360,20 +368,28 @@ export class ExteriorSignatureFeatures {
     meadow.receiveShadow = true;
     group.add(meadow);
 
-    // Clumped ornamental grasses
+    // Clumped ornamental grasses (1 instanced draw call)
     const grassBladeGeo = this.scope.track(new THREE.PlaneGeometry(0.2, 0.95));
+    const grassClumps = this.scope.track(new THREE.InstancedMesh(grassBladeGeo, this.grassMat, 18 * 5));
+    grassClumps.name = 'pollinator-meadow-grass-clumps';
+    grassClumps.raycast = () => {};
+    const grassDummy = new THREE.Object3D();
+    let gi = 0;
     for (let g = 0; g < 18; g++) {
       const gAngle = (g / 18) * Math.PI * 2 + Math.sin(g * 7);
       const gDist = 2.5 + (g % 5) * 1.8;
       const gx = center[0] + Math.cos(gAngle) * gDist;
       const gz = center[2] + Math.sin(gAngle) * gDist;
       for (let b = 0; b < 5; b++) {
-        const blade = new THREE.Mesh(grassBladeGeo, this.grassMat);
-        blade.position.set(gx, center[1] + 0.45, gz);
-        blade.rotation.set(0.25, (b / 5) * Math.PI * 2, 0);
-        group.add(blade);
+        grassDummy.position.set(gx, center[1] + 0.45, gz);
+        grassDummy.rotation.set(0.25, (b / 5) * Math.PI * 2, 0);
+        grassDummy.updateMatrix();
+        grassClumps.setMatrixAt(gi++, grassDummy.matrix);
       }
     }
+    grassClumps.instanceMatrix.needsUpdate = true;
+    grassClumps.computeBoundingSphere();
+    group.add(grassClumps);
 
     // Distinct flower silhouettes (coneflowers, bluebells, buttercups)
     const stemGeo = this.scope.track(new THREE.CylinderGeometry(0.025, 0.035, 0.75, 4));
@@ -1199,38 +1215,40 @@ export class ExteriorSignatureFeatures {
       this.collision.addBox([tx, -0.48 + 0.35, tz], [0.5, 0.4, 0.5]);
     }
 
-    const shadowGeo = this.scope.track(new THREE.PlaneGeometry(1, 1));
-    const shadowMat = this.scope.track(new THREE.MeshBasicMaterial({
-      color: 0x04070d,
-      alphaMap: radialFloorMask(this.scope),
-      transparent: true,
-      opacity: 0.38,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -1,
-    }));
-    const contactShadows = this.scope.track(new THREE.InstancedMesh(shadowGeo, shadowMat, nodes.length * 2));
-    contactShadows.name = 'plaza-furnishings-contact-shadows';
-    const dummy = new THREE.Object3D();
-    let si = 0;
-    for (const [nx, nz, rot] of nodes) {
-      dummy.position.set(nx, -0.472, nz);
-      dummy.rotation.set(-Math.PI / 2, 0, rot);
-      dummy.scale.set(2.35, 1.1, 1);
-      dummy.updateMatrix();
-      contactShadows.setMatrixAt(si++, dummy.matrix);
+    if (this.quality !== 'low') {
+      const shadowGeo = this.scope.track(new THREE.PlaneGeometry(1, 1));
+      const shadowMat = this.scope.track(new THREE.MeshBasicMaterial({
+        color: 0x04070d,
+        alphaMap: radialFloorMask(this.scope),
+        transparent: true,
+        opacity: 0.38,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+      }));
+      const contactShadows = this.scope.track(new THREE.InstancedMesh(shadowGeo, shadowMat, nodes.length * 2));
+      contactShadows.name = 'plaza-furnishings-contact-shadows';
+      const dummy = new THREE.Object3D();
+      let si = 0;
+      for (const [nx, nz, rot] of nodes) {
+        dummy.position.set(nx, -0.472, nz);
+        dummy.rotation.set(-Math.PI / 2, 0, rot);
+        dummy.scale.set(2.35, 1.1, 1);
+        dummy.updateMatrix();
+        contactShadows.setMatrixAt(si++, dummy.matrix);
 
-      const tx = nx + Math.cos(rot + Math.PI / 2) * 1.35;
-      const tz = nz + Math.sin(rot + Math.PI / 2) * 1.35;
-      dummy.position.set(tx, -0.472, tz);
-      dummy.rotation.set(-Math.PI / 2, 0, 0);
-      dummy.scale.set(1.3, 1.3, 1);
-      dummy.updateMatrix();
-      contactShadows.setMatrixAt(si++, dummy.matrix);
+        const tx = nx + Math.cos(rot + Math.PI / 2) * 1.35;
+        const tz = nz + Math.sin(rot + Math.PI / 2) * 1.35;
+        dummy.position.set(tx, -0.472, tz);
+        dummy.rotation.set(-Math.PI / 2, 0, 0);
+        dummy.scale.set(1.3, 1.3, 1);
+        dummy.updateMatrix();
+        contactShadows.setMatrixAt(si++, dummy.matrix);
+      }
+      contactShadows.instanceMatrix.needsUpdate = true;
+      contactShadows.computeBoundingSphere();
+      group.add(contactShadows);
     }
-    contactShadows.instanceMatrix.needsUpdate = true;
-    contactShadows.computeBoundingSphere();
-    group.add(contactShadows);
 
     this.root.add(group);
   }

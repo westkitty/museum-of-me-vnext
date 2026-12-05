@@ -578,8 +578,8 @@ export class PocketWorldHost {
       for (const bind of activateControls) bind();
       activateControls.clear();
       this.host.worldDirector.commitPocket(id);
-      instance.onEnter?.();
       this.host.onPocketStateChange?.();
+      instance.onEnter?.();
       return true;
     } finally {
       releaseFreeze();

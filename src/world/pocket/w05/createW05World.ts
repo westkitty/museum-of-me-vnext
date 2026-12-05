@@ -79,7 +79,7 @@ export function createW05WorldFactory(onReady?: (handle: W05PreviewHandle) => vo
     const fog = new THREE.FogExp2(0x0c2422, 0.012);
     const scenery = buildW05Scenery(ctx, fog);
     addPocketVistaRing(ctx, { color: 0x1c4a3e, accentColor: 0x62d99b, kind: 'arch', minRadius: 54, maxRadius: 82, minY: -2, maxY: 18 });
-    if (ctx.quality.tier !== 'low') {
+    if (ctx.quality.tier === 'high') {
       addVolumetricShaft(ctx.scope, root, { position: [0, 14, -10], color: 0xe8fff0, opacity: 0.12, height: 18, bottomRadius: 4.0 });
     }
     const glow = (hex: number, intensity = 1) => scope.track(new THREE.MeshStandardMaterial({ color: 0x101410, emissive: hex, emissiveIntensity: intensity }));

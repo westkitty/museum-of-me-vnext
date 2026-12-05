@@ -39,7 +39,7 @@ export function createW09WorldFactory(onReady?: (handle: W09PreviewHandle) => vo
     gradientSkyDome(ctx, { zenith: 0x03091d, horizon: 0x1c2747, nadir: 0x111326 }, 360);
     addLightRig(ctx, { sky: 0x8fa7d7, ground: 0x252035, hemiIntensity: 1.5, sun: 0xb7caff, sunIntensity: 1.2, sunPosition: [-20, 65, 30] });
     addPocketVistaRing(ctx, { color: 0x283254, accentColor: 0xb9dcff, kind: 'orb', minRadius: 64, maxRadius: 98, minY: -6, maxY: 24, center: [0, 2, -25] });
-    if (ctx.quality.tier !== 'low') {
+    if (ctx.quality.tier === 'high') {
       addVolumetricShaft(ctx.scope, root, { position: [0, 12, -4], color: 0xb9dcff, opacity: 0.12, height: 18, bottomRadius: 3.8 });
     }
 
@@ -73,6 +73,7 @@ export function createW09WorldFactory(onReady?: (handle: W09PreviewHandle) => vo
     };
     const firstBridge = makeBridge(5, 14);
     const secondBridge = makeBridge(-23, -13);
+    let galleryNarrationSent = false;
     const unlockBridge = (id: string, mesh: THREE.Mesh, minZ: number, maxZ: number) => {
       mesh.visible = true;
       collision.setDynamicFloor(id, { kind: 'floor', minX: -2.5, maxX: 2.5, minZ, maxZ, y: 0 });
@@ -222,12 +223,15 @@ export function createW09WorldFactory(onReady?: (handle: W09PreviewHandle) => vo
         }
         if (orreryBridge && p.z < 4) {
           markCheckpoint('alignment-gallery');
-          ctx.sayNarration?.({
-            id: 'w09-02',
-            url: w09Line02Url,
-            caption: 'You may notice that nothing here moves. That is the exhibit. Notice how restful it is.',
-            sha256: 'f263fa9b5ad4fefdac8ac26c9afafeedd1187426d2cb0b398a50c3b2156599fb',
-          });
+          if (!galleryNarrationSent) {
+            galleryNarrationSent = true;
+            ctx.sayNarration?.({
+              id: 'w09-02',
+              url: w09Line02Url,
+              caption: 'You may notice that nothing here moves. That is the exhibit. Notice how restful it is.',
+              sha256: 'f263fa9b5ad4fefdac8ac26c9afafeedd1187426d2cb0b398a50c3b2156599fb',
+            });
+          }
         }
         if (!meteorBridge && aligned.every(Boolean)) {
           meteorBridge = true; unlockBridge('w09-meteor-bridge', secondBridge, -23, -13);

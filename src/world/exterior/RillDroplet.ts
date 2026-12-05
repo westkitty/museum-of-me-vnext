@@ -37,9 +37,8 @@ export class RillDroplet {
       }
     }
     geo.computeVertexNormals();
-    this.drop = new THREE.Mesh(geo, scope.track(new THREE.MeshPhysicalMaterial({
-      color: 0xd8f4ff, transparent: true, opacity: 0.62, roughness: 0.04, metalness: 0.1,
-      clearcoat: 1.0, clearcoatRoughness: 0.06, iridescence: 0.65,
+    this.drop = new THREE.Mesh(geo, scope.track(new THREE.MeshStandardMaterial({
+      color: 0xd8f4ff, transparent: true, opacity: 0.62, roughness: 0.04, metalness: 0.15,
       emissive: 0x6ac8e8, emissiveIntensity: 0.55,
     })));
     const glint = new THREE.Mesh(scope.track(new THREE.SphereGeometry(0.05, 10, 8)), scope.track(new THREE.MeshBasicMaterial({ color: 0xffffff })));

@@ -635,6 +635,15 @@ export class PlayerController {
     return out;
   }
 
+  /** Write alpha-interpolated body position into caller-owned Vector3. */
+  writeInterpolatedPosition(out: THREE.Vector3, alpha: number): THREE.Vector3 {
+    return out.set(
+      lerp(this.prevPosition.x, this.position.x, alpha),
+      lerp(this.prevPosition.y, this.position.y, alpha),
+      lerp(this.prevPosition.z, this.position.z, alpha),
+    );
+  }
+
   get forward(): THREE.Vector3 {
     return new THREE.Vector3(
       -Math.sin(this.yaw) * Math.cos(this.pitch),

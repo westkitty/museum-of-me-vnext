@@ -31,7 +31,7 @@ export function createL01WorldFactory(onReady?: (handle: L01PreviewHandle) => vo
     gradientSkyDome(ctx, { zenith: 0x14233b, horizon: 0x51677a, nadir: 0x0f273c }, 420);
     addLightRig(ctx, { sky: 0xb4c8d8, ground: 0x274052, hemiIntensity: 1.2, sun: 0xe4cfaa, sunIntensity: 1.1, sunPosition: [40, 60, -30] });
     addPocketVistaRing(ctx, { color: 0x294456, accentColor: 0xffe8a2, kind: 'monolith', minRadius: 62, maxRadius: 94, minY: -8, maxY: 12 });
-    if (ctx.quality.tier !== 'low') {
+    if (ctx.quality.tier === 'high') {
       addVolumetricShaft(ctx.scope, root, { position: [22, 12, -33], color: 0xffe8a2, opacity: 0.13, height: 18, bottomRadius: 3.8 });
     }
     const fog = new THREE.FogExp2(0x506475, 0.008);

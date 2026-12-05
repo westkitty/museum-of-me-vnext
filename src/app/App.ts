@@ -44,7 +44,7 @@ import { WEASEL_PIER_GUIDE_ID } from '../world/exterior/WeaselPierGuide';
 import { ROOTBOUND_RELIC_ID } from '../world/exterior/ExteriorRootboundHollow';
 import { GREENHOUSE_FLOWER_ID, ROOF_FLIGHT_PAD_II_TELEPORT_ID, ROOF_FLIGHT_PAD_II_TELEPORT_CENTER, isOnRooftopFlightPad, ROOF_FLIGHT_PAD_II_LAUNCH_SPEED } from '../world/exterior/rooftopLayout';
 import { isInsideObsidianChamber } from '../world/exterior/ObsidianSphereEntrance';
-import { isLagoon, LAND_SUPPORT_Y } from '../world/exterior/IslandSiteLayout';
+import { isLagoon, LAGOON_OUTLINE, LAND_SUPPORT_Y } from '../world/exterior/IslandSiteLayout';
 import { START_POSITION } from '../world/start';
 import type { StreamingManager } from '../exhibits/StreamingManager';
 
@@ -99,6 +99,9 @@ export interface AppOptions {
  * construction (Museum.build(), 35 exhibit mount anchors, installations, visitors)
  * is dynamically deferred and loaded on approach or intent without freezing the app.
  */
+const LAGOON_CENTER_X = LAGOON_OUTLINE.reduce((s, [x]) => s + x, 0) / LAGOON_OUTLINE.length;
+const LAGOON_CENTER_Z = LAGOON_OUTLINE.reduce((s, [, z]) => s + z, 0) / LAGOON_OUTLINE.length;
+
 const POCKET_ENVIRONMENT_BIOME: Readonly<Record<PocketWorldId, EnvironmentKind>> = {
   W01: 'ocean',
   W02: 'brass',
@@ -372,7 +375,10 @@ export class App implements LoopCallbacks {
       getTransitionController: () => this.ui?.pocketTransition ?? null,
       onPocketStateChange: () => {
         if (this.pocketHost.isActive) this.narration.stop();
-        else this.narrationTriggers?.resetAbsenceTimers();
+        else {
+          this.narrationTriggers?.resetAbsenceTimers();
+          this.exteriorWorld.weaselPierGuide.group.visible = this.pocketRegistry.isPlayable('W10', this.passport);
+        }
         this.ui?.syncPocketState();
       },
       sayNarration: (clip) => {
@@ -432,23 +438,28 @@ export class App implements LoopCallbacks {
     // Browser audio & fullscreen unlock: a visitor whose saved sound/fullscreen is on starts on their
     // first key, click or touch (browsers refuse audio and fullscreen before a gesture).
     const onFullscreenChange = () => { if (!this.disposed) this.renderer.resize(); };
-    if (typeof document !== 'undefined') document.addEventListener('fullscreenchange', onFullscreenChange);
+    if (typeof document !== 'undefined') {
+      document.addEventListener('fullscreenchange', onFullscreenChange);
+      this.removeFullscreenListener = () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+    }
     const removeUnlock = () => {
       for (const type of ['keydown', 'pointerdown', 'touchstart'] as const) window.removeEventListener(type, unlock, true);
     };
-    const unlock = () => {
+    const unlock = (event: Event) => {
       removeUnlock();
       this.removeAudioUnlock = null;
       if (this.disposed) return;
       if (this.preferences.masterVolume > 0) this.audio.start();
-      if (this.preferences.fullscreen && typeof document !== 'undefined' && !document.fullscreenElement) {
+      if (
+        this.preferences.fullscreen
+        && typeof document !== 'undefined'
+        && !document.fullscreenElement
+        && (event.type !== 'pointerdown' || this.input.uiCaptured)
+      ) {
         void this.requestFullscreen();
       }
     };
-    this.removeAudioUnlock = () => {
-      removeUnlock();
-      if (typeof document !== 'undefined') document.removeEventListener('fullscreenchange', onFullscreenChange);
-    };
+    this.removeAudioUnlock = removeUnlock;
     for (const type of ['keydown', 'pointerdown', 'touchstart'] as const) window.addEventListener(type, unlock, true);
     void localPreviewNarrationCatalog(window.location.search)
       .then((catalog) => { if (catalog && !this.disposed) this.narration.setCatalog(catalog); })
@@ -1081,15 +1092,32 @@ export class App implements LoopCallbacks {
     if (this.activeWorld === 'exterior') {
       const p = this.player.position;
       if (!this.pocketHost.isTransitionBusy && !this.player.flightMode && isLagoon(p.x, p.z) && p.y < LAND_SUPPORT_Y - 0.35) {
-        const shoreY = this.exteriorWorld.collision.supportHeight(53.5, 4, 5, 1) ?? LAND_SUPPORT_Y;
-        this.player.restorePose([53.5, shoreY, 4], -Math.PI / 2, 0);
+        const dx = p.x - LAGOON_CENTER_X;
+        const dz = p.z - LAGOON_CENTER_Z;
+        const len = Math.hypot(dx, dz) || 1;
+        const ux = dx / len;
+        const uz = dz / len;
+        let rx = 53.5;
+        let rz = 4;
+        for (let step = 1; step <= 45; step += 1.5) {
+          const cx = p.x + ux * step;
+          const cz = p.z + uz * step;
+          if (!isLagoon(cx, cz)) {
+            rx = cx;
+            rz = cz;
+            break;
+          }
+        }
+        const shoreY = this.exteriorWorld.collision.supportHeight(rx, rz, 5, 1) ?? LAND_SUPPORT_Y;
+        const yaw = Math.atan2(LAGOON_CENTER_X - rx, LAGOON_CENTER_Z - rz) + Math.PI;
+        this.player.restorePose([rx, shoreY, rz], yaw, 0);
         this.player.velocity.set(0, 0, 0);
         if (performance.now() >= this.lagoonPromptCooldownUntil) {
           this.lagoonPromptCooldownUntil = performance.now() + 2500;
           void this.pocketHost.requestEntry('W01', {
             hostWorld: 'exterior',
-            position: [53.5, shoreY, 4],
-            yaw: -Math.PI / 2,
+            position: [rx, shoreY, rz],
+            yaw,
             pitch: 0,
           });
         }
@@ -1116,23 +1144,24 @@ export class App implements LoopCallbacks {
     );
 
     // Weight for the museum's own camera only; pocket worlds own theirs.
-    this.cameraFeel.update(dt, {
-      velocity: this.player.velocity,
-      yaw: this.player.yaw,
-      grounded: this.player.grounded,
-      enabled: !this.preferences.reducedMotion && !this.pocketHost.isActive && !this.player.flightMode
-        && !this.player.developerFlightMode && !this.player.isSeated && !this.player.isFrozen && !this.input.uiCaptured,
-    });
+    const cfInput = this.cameraFeelInputScratch;
+    cfInput.velocity = this.player.velocity;
+    cfInput.yaw = this.player.yaw;
+    cfInput.grounded = this.player.grounded;
+    cfInput.enabled = !this.preferences.reducedMotion && !this.pocketHost.isActive && !this.player.flightMode
+      && !this.player.developerFlightMode && !this.player.isSeated && !this.player.isFrozen && !this.input.uiCaptured;
+    this.cameraFeel.update(dt, cfInput);
     this.ui?.pocketTransition.update(dt);
     this.audio.update(dt);
-    this.museumScore.update({
-      inPocketWorld: this.pocketHost.isActive,
-      filmPlaying: this.interiorWorld?.cinema?.playback.snapshot().state === 'playing',
-    });
+    const scoreInput = this.museumScoreInputScratch;
+    scoreInput.inPocketWorld = this.pocketHost.isActive;
+    scoreInput.filmPlaying = this.interiorWorld?.cinema?.playback.snapshot().state === 'playing';
+    this.museumScore.update(scoreInput);
     if (this.pocketHost.isActive) {
+      const pocketId = this.pocketHost.activeWorldId;
+      if (pocketId) this.renderer.setEnvironmentKind(POCKET_ENVIRONMENT_BIOME[pocketId]);
       // Pocket worlds keep the order they were authored against.
       this.sky.mesh.renderOrder = -1;
-      if (this.pocketHost.usesMuseumSky) this.sky.follow(this.camera);
       this.interaction.update(this.camera, dt);
       this.pocketHost.variableUpdate(dt, this.player.writeEyePosition(this.eyePositionScratch));
       this.ui?.update(dt);
@@ -1187,8 +1216,7 @@ export class App implements LoopCallbacks {
     this.updateTicketCard();
 
     this.lighting.update(eye);
-    const pocketId = this.pocketHost?.activeWorldId;
-    this.renderer.setEnvironmentKind(pocketId ? POCKET_ENVIRONMENT_BIOME[pocketId] : (this.isOutside ? 'night' : 'gallery'));
+    this.renderer.setEnvironmentKind(this.isOutside ? 'night' : 'gallery');
 
     this.diagnostics.stats.activeExhibits = this.streaming?.telemetry.active ?? 0;
     this.diagnostics.stats.streamingResident = this.streaming?.telemetry.resident ?? 0;
@@ -1213,7 +1241,6 @@ export class App implements LoopCallbacks {
     );
     if (targetBeforeUpdate && !this.wayfinding.currentTarget) this.ui.clearGuideOnArrival(targetBeforeUpdate);
     this.arrivalGarden.update(dt, this.preferences.reducedMotion);
-    this.sky.follow(this.camera);
     // Last of the opaque draws: the sky shader runs only where the sky shows.
     this.sky.mesh.renderOrder = 1;
 
@@ -1246,7 +1273,7 @@ export class App implements LoopCallbacks {
       // first-person transform is reapplied from PlayerController on return.
       // The boom keeps the camera in front of cliffs and walls (V6 finishing).
       const yaw = this.player.yaw;
-      const target = this.player.position;
+      const target = this.player.writeInterpolatedPosition(this.thirdPersonTargetScratch, alpha);
       this.thirdPersonBoom.place(this.camera, target, yaw, this.pocketHost.activeRoot, this.loop.frameTimeMs / 1000);
       this.camera.lookAt(target.x - Math.sin(yaw) * 10, target.y + 1.5 + Math.sin(this.player.pitch) * 5, target.z - Math.cos(yaw) * 10);
     } else {
@@ -1254,16 +1281,16 @@ export class App implements LoopCallbacks {
     }
     if (this.cinematicArrivalEnabled && !this.cinematicArrivalEntered
       && !this.cinematicCameraCancelled && !this.preferences.reducedMotion
-      && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      && !this.reducedMotionQuery?.matches) {
       const prewarm = this.titlePrewarmStatus;
       const elapsed = performance.now() - (prewarm.startedAtMs ?? this.cinematicArrivalStartMs);
       const offset = sampleArrivalCamera(elapsed, prewarm.minimumDwellMs);
       this.camera.position.y += offset.rise;
       this.camera.position.z += offset.retreat;
       this.camera.rotation.x += offset.pitch;
-      this.sky.follow(this.camera);
     }
     this.workshopCameraOverride?.();
+    if (!this.pocketHost.isActive || this.pocketHost.usesMuseumSky) this.sky.follow(this.camera);
     this.renderer.render();
     // A YouTube screening is laid over the cinema screen as this frame's camera sees it.
     if (this.activeWorld === 'interior') this.interiorWorld?.cinema?.afterRender(this.camera, this.renderer.canvas);
@@ -1303,12 +1330,29 @@ export class App implements LoopCallbacks {
 
   private lagoonPromptCooldownUntil = 0;
   private removeAudioUnlock: (() => void) | null = null;
+  private removeFullscreenListener: (() => void) | null = null;
+  private readonly thirdPersonTargetScratch = new THREE.Vector3();
+  private readonly reducedMotionQuery = typeof window !== 'undefined'
+    ? window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null
+    : null;
+  private readonly cameraFeelInputScratch = {
+    velocity: new THREE.Vector3(),
+    yaw: 0,
+    grounded: true,
+    enabled: false,
+  };
+  private readonly museumScoreInputScratch = {
+    inPocketWorld: false,
+    filmPlaying: false,
+  };
 
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
     this.removeAudioUnlock?.();
     this.removeAudioUnlock = null;
+    this.removeFullscreenListener?.();
+    this.removeFullscreenListener = null;
     this.loop.stop();
     this.longFrames.stop();
     this.secrets.dispose();

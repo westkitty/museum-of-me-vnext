@@ -129,18 +129,23 @@ export class RendererHost {
   /** Pixel budget can change without changing simulation, geometry or assets. */
   setResolutionScale(scale: number): void {
     const next = Math.max(0.5, Math.min(1, Number.isFinite(scale) ? scale : 1));
-    if (Math.abs(next - this.resolutionScale) < 0.025) return;
+    if (Math.abs(next - this.resolutionScale) < 0.01) return;
     this.resolutionScale = next;
     this.resize();
   }
 
   /** Device pixel ratio after the quality cap, before adaptive scaling. */
   get basePixelRatio(): number {
-    return Math.min(window.devicePixelRatio || 1, this.settings.maxPixelRatio);
+    const raw = Math.min(window.devicePixelRatio || 1, this.settings.maxPixelRatio);
+    if (this.settings.tier === 'medium' && typeof window !== 'undefined') {
+      const area = (window.innerWidth || 1) * (window.innerHeight || 1);
+      if (area > 1280 * 800) return Math.min(raw, 1.25);
+    }
+    return raw;
   }
 
   get effectivePixelRatio(): number {
-    return Math.min(window.devicePixelRatio || 1, this.settings.maxPixelRatio) * this.resolutionScale;
+    return this.basePixelRatio * this.resolutionScale;
   }
 
   private applyShadowSettings(): void {
@@ -451,13 +456,24 @@ export class RendererHost {
     }
   }
 
+  private lastResizeW = 0;
+  private lastResizeH = 0;
+  private lastResizeDpr = 0;
+
   resize(): void {
     // A hidden or not-yet-laid-out surface can report zero, which would produce
     // a zero-size drawing buffer and a NaN aspect ratio. Hold the last good
     // size instead of rendering into nothing.
     const w = Math.max(1, window.innerWidth || this.canvas.clientWidth || 1);
     const h = Math.max(1, window.innerHeight || this.canvas.clientHeight || 1);
-    this.renderer.setPixelRatio(this.effectivePixelRatio);
+    const dpr = this.effectivePixelRatio;
+    if (w === this.lastResizeW && h === this.lastResizeH && Math.abs(dpr - this.lastResizeDpr) < 0.001) {
+      return;
+    }
+    this.lastResizeW = w;
+    this.lastResizeH = h;
+    this.lastResizeDpr = dpr;
+    this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();

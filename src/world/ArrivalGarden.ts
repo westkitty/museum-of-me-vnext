@@ -646,21 +646,42 @@ export class ArrivalGarden {
     wall.receiveShadow = true;
     this.group.add(wall);
 
-    // Keep the named original perimeter bank, but follow the literal outline.
-    const lagoonCurve = new THREE.CurvePath<THREE.Vector3>();
-    for (let i = 0; i < LAGOON_OUTLINE.length; i++) {
-      const [ax, az] = LAGOON_OUTLINE[i];
-      const [bx, bz] = LAGOON_OUTLINE[(i + 1) % LAGOON_OUTLINE.length];
-      lagoonCurve.add(new THREE.LineCurve3(
-        new THREE.Vector3(ax, GROUND_Y - 0.36, az),
-        new THREE.Vector3(bx, GROUND_Y - 0.36, bz),
-      ));
+    // Sparse low-profile grass tufts along the lagoon rim; no solid bank or wall.
+    const tuftCount = 36;
+    const tuftGeo = this.scope.track(new THREE.ConeGeometry(0.11, 0.2, 4));
+    tuftGeo.translate(0, 0.1, 0);
+    const tuftMat = this.scope.track(new THREE.MeshStandardMaterial({
+      color: 0x2f5a3e,
+      roughness: 0.92,
+      flatShading: true,
+    }));
+    const tufts = this.scope.track(new THREE.InstancedMesh(tuftGeo, tuftMat, tuftCount));
+    tufts.name = 'east-lagoon-shore-tufts';
+    tufts.castShadow = false;
+    tufts.receiveShadow = false;
+    tufts.raycast = () => {};
+    const tuftDummy = new THREE.Object3D();
+    for (let t = 0; t < tuftCount; t++) {
+      const edgeIdx = t % LAGOON_OUTLINE.length;
+      const frac = ((t * 0.6180339887) % 1);
+      const [ax, az] = LAGOON_OUTLINE[edgeIdx];
+      const [bx, bz] = LAGOON_OUTLINE[(edgeIdx + 1) % LAGOON_OUTLINE.length];
+      const px = ax + (bx - ax) * frac;
+      const pz = az + (bz - az) * frac;
+      // Nudge slightly onto the shore side away from the lagoon center.
+      const dx = px - centerX;
+      const dz = pz - centerZ;
+      const len = Math.hypot(dx, dz) || 1;
+      tuftDummy.position.set(px + (dx / len) * 0.25, GROUND_Y - 0.48, pz + (dz / len) * 0.25);
+      tuftDummy.rotation.set(0, t * 2.1, 0);
+      const scaleH = 0.7 + ((t * 7) % 5) * 0.125;
+      tuftDummy.scale.set(0.85 + (t % 3) * 0.15, scaleH, 0.85 + ((t + 1) % 3) * 0.15);
+      tuftDummy.updateMatrix();
+      tufts.setMatrixAt(t, tuftDummy.matrix);
     }
-    const lagoonBank = new THREE.Mesh(this.scope.track(new THREE.TubeGeometry(
-      lagoonCurve, 96, 0.58, 6, true,
-    )), this.shoreline);
-    lagoonBank.name = 'east-lagoon-rock-bank';
-    this.group.add(lagoonBank);
+    tufts.instanceMatrix.needsUpdate = true;
+    tufts.computeBoundingSphere();
+    this.group.add(tufts);
   }
 
   /** Called from the existing variable-step loop. Reduced motion keeps the

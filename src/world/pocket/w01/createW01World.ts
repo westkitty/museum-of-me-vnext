@@ -58,13 +58,14 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
 
     ctx.root.add(envRoot, marineLife.group, currents.group, cathedral.group);
     addPocketVistaRing(ctx, { color: 0x16536b, accentColor: 0x4de0d8, kind: 'crystal', minRadius: 52, maxRadius: 82, minY: -8, maxY: 14 });
-    if (ctx.quality.tier !== 'low') {
+    if (ctx.quality.tier === 'high') {
       addVolumetricShaft(ctx.scope, ctx.root, { position: [0, 12, 0], color: 0x7ce8f5, opacity: 0.13, height: 18, bottomRadius: 4.4 });
     }
 
     let currentStation: W01StationId = 'central';
     let lastMusicCue: string | null = null;
     let completionEligible = false;
+    let cathedralNarrationSent = false;
     const envActions: Record<W01ReefId, boolean> = { turtle: false, ray: false, whale: false };
     const awakened: Record<W01ReefId, boolean> = { turtle: false, ray: false, whale: false };
     const activeStems = new Set<W01StemId>(['bass']);
@@ -110,6 +111,12 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
       musicSession.scheduleStemGain(stem, 1, { at: 'next-bar', fadeSeconds: 1.2 });
 
       const count = Object.values(awakened).filter(Boolean).length;
+      if (count === 3) {
+        visuals.setCathedralReady(true);
+        ctx.announce('All three musicians are awake! Return to the Central Station to awaken the Coral Cathedral.', 7);
+      } else {
+        ctx.announce(`${musicianLabel(reef)} awakened (${count}/3). Musical layer added.`, 6);
+      }
       if (count >= 1) {
         ctx.sayNarration?.({
           id: 'w01-02',
@@ -117,12 +124,6 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
           caption: 'Notice the music grows as more join the procession. Each one adds a part. None of them may leave it.',
           sha256: '638b43ec0e478a82b6caf05fbb6736cbe139cf117033e5a6cc73b21921bd0631',
         });
-      }
-      if (count === 3) {
-        visuals.setCathedralReady(true);
-        ctx.announce('All three musicians are awake! Return to the Central Station to awaken the Coral Cathedral.', 7);
-      } else {
-        ctx.announce(`${musicianLabel(reef)} awakened (${count}/3). Musical layer added.`, 6);
       }
       return true;
     };
@@ -280,6 +281,9 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
             'The Coral Cathedral has locked into place. Walk up the ascending nave to the Conductor\'s Platform.',
             7,
           );
+        }
+        if (!cathedralNarrationSent && (justAssembled || cathedral.currentPhase === 'assembled')) {
+          cathedralNarrationSent = true;
           ctx.sayNarration?.({
             id: 'w01-04',
             url: w01Line04Url,

@@ -100,6 +100,8 @@ describe('Bug-sweep critical regressions', () => {
       expect(isLagoon(pos.x, pos.z)).toBe(true);
       exterior.collision.resolveHorizontal(pos, 0.38, 1.7);
       expect(pos.x).toBeGreaterThan(62);
+      expect(exterior.root.getObjectByName('east-lagoon-rock-bank')).toBeUndefined();
+      expect(exterior.root.getObjectByName('east-lagoon-shore-tufts')).toBeTruthy();
     } finally {
       exterior.dispose();
     }

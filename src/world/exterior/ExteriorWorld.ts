@@ -201,9 +201,8 @@ export class ExteriorWorld {
     ring.position.y = 0.07;
     ring.receiveShadow = true;
     group.add(ring);
-    const pearl = new THREE.Mesh(this.scope.track(new THREE.OctahedronGeometry(0.32, 1)), this.scope.track(new THREE.MeshPhysicalMaterial({
-      color: 0x62f2df, emissive: 0x1ea79c, emissiveIntensity: 0.85, roughness: 0.2, metalness: 0.15,
-      clearcoat: 0.9, clearcoatRoughness: 0.1, iridescence: 0.75,
+    const pearl = new THREE.Mesh(this.scope.track(new THREE.OctahedronGeometry(0.32, 1)), this.scope.track(new THREE.MeshStandardMaterial({
+      color: 0x62f2df, emissive: 0x1ea79c, emissiveIntensity: 0.85, roughness: 0.18, metalness: 0.22,
     })));
     pearl.position.y = 1.15;
     group.add(pearl);

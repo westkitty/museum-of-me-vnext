@@ -191,10 +191,6 @@ Land landSurface(vec3 base) {
     float edge = pow(1.0 - abs(dot(n, toEye)), 3.0);
     s.glow = vec3(0.035, 0.085, 0.15) * edge;
   }
-  if (landDetail > 0.5) {
-    float strata = landNoise(vLandPos * 0.45).x;
-    s.rough = clamp(s.rough * (0.92 + 0.16 * strata), 0.1, 1.0);
-  }
   float mist = smoothstep(32.0, 145.0, dist) * (1.0 - smoothstep(1.0, 14.0, vLandPos.y));
   s.tint = mix(s.tint, vec3(0.74, 0.85, 0.96), mist * 0.26);
   s.glow += vec3(0.055, 0.1, 0.17) * mist * 0.55;
