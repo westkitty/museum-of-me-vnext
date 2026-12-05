@@ -408,8 +408,10 @@ export class App implements LoopCallbacks {
       get inputMode() { return app.input.touchActive ? 'touch' as const : 'keyboard' as const; },
     });
     this.ensureNarrationPreload();
-    // Browser audio unlock: a visitor whose saved sound is on starts audio with their first
-    // key, click or touch (browsers refuse audio before a gesture). Silent visitors are untouched.
+    // Browser audio & fullscreen unlock: a visitor whose saved sound/fullscreen is on starts on their
+    // first key, click or touch (browsers refuse audio and fullscreen before a gesture).
+    const onFullscreenChange = () => { if (!this.disposed) this.renderer.resize(); };
+    if (typeof document !== 'undefined') document.addEventListener('fullscreenchange', onFullscreenChange);
     const removeUnlock = () => {
       for (const type of ['keydown', 'pointerdown', 'touchstart'] as const) window.removeEventListener(type, unlock, true);
     };
@@ -418,8 +420,14 @@ export class App implements LoopCallbacks {
       this.removeAudioUnlock = null;
       if (this.disposed) return;
       if (this.preferences.masterVolume > 0) this.audio.start();
+      if (this.preferences.fullscreen && typeof document !== 'undefined' && !document.fullscreenElement) {
+        void this.requestFullscreen();
+      }
     };
-    this.removeAudioUnlock = removeUnlock;
+    this.removeAudioUnlock = () => {
+      removeUnlock();
+      if (typeof document !== 'undefined') document.removeEventListener('fullscreenchange', onFullscreenChange);
+    };
     for (const type of ['keydown', 'pointerdown', 'touchstart'] as const) window.addEventListener(type, unlock, true);
     void localPreviewNarrationCatalog(window.location.search)
       .then((catalog) => { if (catalog && !this.disposed) this.narration.setCatalog(catalog); })
@@ -1240,6 +1248,20 @@ export class App implements LoopCallbacks {
       const next = this.adaptiveResolution.update(wallMs, fixedMs + variableMs + renderCpuMs);
       if (next !== null) this.renderer.setResolutionScale(next);
     }
+  }
+
+  async requestFullscreen(): Promise<void> {
+    if (typeof document === 'undefined' || document.fullscreenElement) return;
+    try {
+      await document.documentElement.requestFullscreen?.();
+    } catch { /* browser denied or unsupported */ }
+  }
+
+  async exitFullscreen(): Promise<void> {
+    if (typeof document === 'undefined' || !document.fullscreenElement) return;
+    try {
+      await document.exitFullscreen?.();
+    } catch { /* browser denied or unsupported */ }
   }
 
   private removeAudioUnlock: (() => void) | null = null;

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AudioManager } from '../src/audio/AudioManager';
-import { sanitizePreferences } from '../src/state/Preferences';
+import { DEFAULT_PREFERENCES, sanitizePreferences } from '../src/state/Preferences';
+import { RESTORABLE_SETTINGS } from '../src/ui/SettingsPanel';
 import { CollisionWorld } from '../src/world/CollisionWorld';
 
 describe('Bug-sweep critical regressions', () => {
@@ -78,5 +79,12 @@ describe('Bug-sweep critical regressions', () => {
     });
     expect(world.supportHeight(0, 0, 1)).toBeNull();
     expect(world.supportHeight(Infinity, 0, 1)).toBeNull();
+  });
+
+  it('fullscreen is enabled by default, restorable, and can be toggled off', () => {
+    expect(DEFAULT_PREFERENCES.fullscreen).toBe(true);
+    expect(sanitizePreferences({}).fullscreen).toBe(true);
+    expect(sanitizePreferences({ fullscreen: false }).fullscreen).toBe(false);
+    expect(RESTORABLE_SETTINGS).toContain('fullscreen');
   });
 });

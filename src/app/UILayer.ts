@@ -648,6 +648,10 @@ export class UILayer {
     document.documentElement.dataset.motion = p.reducedMotion ? 'reduced' : 'full';
     this.app.camera.fov = p.fieldOfView;
     this.app.camera.updateProjectionMatrix();
+    if ('fullscreen' in patch && typeof document !== 'undefined') {
+      if (p.fullscreen && !document.fullscreenElement) void this.app.requestFullscreen();
+      else if (!p.fullscreen && document.fullscreenElement) void this.app.exitFullscreen();
+    }
     this.app.audio.setVolumes(p.masterVolume, p.ambienceVolume, p.musicVolume);
     if (p.masterVolume <= 0) {
       this.app.narration.stop();

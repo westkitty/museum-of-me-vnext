@@ -18,7 +18,7 @@ export interface SettingsHandlers {
 export const RESTORABLE_SETTINGS = [
   'uiScale', 'highContrast', 'reducedMotion', 'motion', 'fieldOfView', 'mouseSensitivity', 'touchSensitivity', 'invertY',
   'masterVolume', 'ambienceVolume', 'musicVolume', 'subtitles', 'hudOpacity', 'autoPauseOnBlur', 'frameCap',
-  'wakeLock', 'showMapVisitors', 'reducedTransparency', 'showTooltips', 'interfaceDensity',
+  'wakeLock', 'showMapVisitors', 'reducedTransparency', 'showTooltips', 'interfaceDensity', 'fullscreen',
 ] as const satisfies readonly (keyof VisitorPreferences)[];
 
 type RestorableSettings = Pick<VisitorPreferences, (typeof RESTORABLE_SETTINGS)[number]>;
@@ -77,6 +77,8 @@ export class SettingsPanel extends Panel {
         (v) => this.handlers.update({ uiScale: v })),
       this.check('High contrast', 'Increases contrast in every reading surface.', p.highContrast,
         (v) => this.handlers.update({ highContrast: v })),
+      this.check('Full screen by default', 'Fills the screen on your first click or key press, and lets you toggle full screen at any time.', p.fullscreen,
+        (v) => this.handlers.update({ fullscreen: v })),
 
       el('h3', { text: 'Motion' }),
       this.check('Reduced motion', 'Stops exhibit animation and camera easing. Every exhibit stays fully usable — its moving parts simply hold still.', p.reducedMotion,

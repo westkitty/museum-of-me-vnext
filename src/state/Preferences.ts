@@ -30,6 +30,7 @@ export interface VisitorPreferences {
   reducedTransparency: boolean;
   showTooltips: boolean;
   interfaceDensity: InterfaceDensity;
+  fullscreen: boolean;
 }
 
 export interface PreferencesLoadResult {
@@ -70,6 +71,7 @@ export const DEFAULT_PREFERENCES: VisitorPreferences = {
   reducedTransparency: false,
   showTooltips: true,
   interfaceDensity: 'comfortable',
+  fullscreen: true,
 };
 
 function systemPrefersReducedMotion(): boolean {
@@ -126,6 +128,7 @@ export function sanitizePreferences(value: unknown): VisitorPreferences {
     reducedTransparency: raw.reducedTransparency === true,
     showTooltips: raw.showTooltips !== false,
     interfaceDensity: density === 'compact' || density === 'comfortable' ? density : 'comfortable',
+    fullscreen: raw.fullscreen !== false,
   };
 }
 
