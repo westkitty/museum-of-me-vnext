@@ -157,6 +157,15 @@ describe('Bug-sweep critical regressions', () => {
       expect(bounds.crabPosition[1]).toBeLessThan(waterY);
       expect(lagoonWaterClearance(bounds.crabPosition[0], bounds.crabPosition[2])).toBeGreaterThan(0);
       expect(bounds.lagoonFishAllInside).toBe(true);
+      expect(bounds.hasTidepoolAndSeal).toBe(true);
+      expect(bounds.flatfishPosition[1]).toBeLessThan(waterY);
+      expect(lagoonWaterClearance(bounds.flatfishPosition[0], bounds.flatfishPosition[2])).toBeGreaterThan(0);
+
+      expect(exterior.root.getObjectByName('coastal-gulls')).toBeTruthy();
+      expect(exterior.root.getObjectByName('ravine-fallen-snag')).toBeTruthy();
+      expect(exterior.root.getObjectByName('ravine-woodland-bird')).toBeTruthy();
+      expect(exterior.root.getObjectByName('ravine-rare-deer')).toBeTruthy();
+      expect(exterior.root.getObjectByName('meadow-bumblebees')).toBeTruthy();
     } finally {
       exterior.dispose();
     }
@@ -168,7 +177,7 @@ describe('Bug-sweep critical regressions', () => {
       assets: Array<{ id: string; status: string; localPath: string | null; bytes: number }>;
     };
     const imported = manifest.assets.filter((a) => a.status === 'imported');
-    expect(imported.length).toBeGreaterThanOrEqual(4);
+    expect(imported.length).toBeGreaterThanOrEqual(9);
     for (const item of imported) {
       expect(item.localPath).toBeTruthy();
       const abs = path.resolve(process.cwd(), item.localPath!);

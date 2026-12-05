@@ -98,6 +98,13 @@ export class ExteriorLagoonEcology {
   private readonly crabGroup = new THREE.Group();
   private readonly musselGroup = new THREE.Group();
   private readonly seastarGroup = new THREE.Group();
+  private readonly tidepoolGroup = new THREE.Group();
+  private readonly anemoneGroup = new THREE.Group();
+  private readonly hermitCrabGroup = new THREE.Group();
+  private readonly flatfishGroup = new THREE.Group();
+  private readonly sealGroup = new THREE.Group();
+  private readonly sealWakeRing: THREE.Mesh;
+  private readonly sealWakeMat: THREE.MeshBasicMaterial;
   private readonly fishStandInMat: THREE.MeshStandardMaterial;
   private readonly crabStandInMat: THREE.MeshStandardMaterial;
   private readonly crabPatrolPoints: readonly (readonly [number, number])[];
@@ -231,6 +238,88 @@ export class ExteriorLagoonEcology {
     this.seastarGroup.name = 'lagoon-sea-stars';
     this.group.add(this.musselGroup, this.seastarGroup);
 
+    // 5. Tidepool rocky pocket (coastal-tidepool-garden at [135, 34, -0.65] & [138, 37, -0.76])
+    this.tidepoolGroup.name = 'tidepool-life';
+    this.anemoneGroup.name = 'tidepool-anemones';
+    const anemoneFallbackMat = this.scope.track(new THREE.MeshStandardMaterial({
+      color: 0x3f7b6e, roughness: 0.72, metalness: 0.04,
+    }));
+    for (const [ax, ay, az] of [[134.4, -0.78, 33.6], [135.2, -0.79, 34.4], [137.8, -0.89, 37.3]] as const) {
+      const a = new THREE.Group();
+      const crown = new THREE.Mesh(this.scope.track(new THREE.CylinderGeometry(0.11, 0.07, 0.14, 7)), anemoneFallbackMat);
+      crown.position.y = 0.07;
+      crown.raycast = () => {};
+      a.add(crown);
+      a.position.set(ax, ay, az);
+      this.anemoneGroup.add(a);
+    }
+    this.tidepoolGroup.add(this.anemoneGroup);
+
+    // 2 original-silhouette purple sea urchins
+    const urchinMat = this.scope.track(new THREE.MeshStandardMaterial({
+      color: 0x4c2e56, roughness: 0.85, flatShading: true,
+    }));
+    const urchinGeo = this.scope.track(new THREE.IcosahedronGeometry(0.11, 0));
+    for (const [ux, uy, uz] of [[135.7, -0.77, 33.9], [138.4, -0.88, 36.6]] as const) {
+      const urchin = new THREE.Mesh(urchinGeo, urchinMat);
+      urchin.position.set(ux, uy, uz);
+      urchin.raycast = () => {};
+      this.tidepoolGroup.add(urchin);
+    }
+
+    // 1 hermit crab emerging briefly from cover in the tidepool pocket
+    this.hermitCrabGroup.name = 'tidepool-hermit-crab';
+    const shellMat = this.scope.track(new THREE.MeshStandardMaterial({ color: 0x8d7b66, roughness: 0.86 }));
+    const hermitShell = new THREE.Mesh(this.scope.track(new THREE.ConeGeometry(0.08, 0.17, 7)), shellMat);
+    hermitShell.rotation.x = -Math.PI * 0.35;
+    hermitShell.position.set(0, 0.06, -0.02);
+    const hermitBody = new THREE.Mesh(this.scope.track(new THREE.SphereGeometry(0.045, 6, 5)), this.crabStandInMat);
+    hermitBody.position.set(0, 0.03, 0.05);
+    hermitShell.raycast = () => {};
+    hermitBody.raycast = () => {};
+    this.hermitCrabGroup.add(hermitShell, hermitBody);
+    this.hermitCrabGroup.position.set(134.1, -0.78, 34.8);
+    this.tidepoolGroup.add(this.hermitCrabGroup);
+    this.group.add(this.tidepoolGroup);
+
+    // 6. Camouflaged sandy-bottom flatfish (resting ~82% of cycle, then short low swim)
+    this.flatfishGroup.name = 'lagoon-flatfish';
+    const flatfishMat = this.scope.track(new THREE.MeshStandardMaterial({
+      color: 0x6b664b, roughness: 0.88, metalness: 0.04,
+    }));
+    const flatBody = new THREE.Mesh(this.scope.track(new THREE.CylinderGeometry(0.16, 0.14, 0.03, 8)), flatfishMat);
+    flatBody.scale.set(0.85, 1, 1.55);
+    const flatTail = new THREE.Mesh(this.scope.track(new THREE.ConeGeometry(0.08, 0.11, 3)), flatfishMat);
+    flatTail.rotation.x = Math.PI / 2;
+    flatTail.scale.set(1, 0.3, 1);
+    flatTail.position.z = -0.24;
+    flatBody.raycast = () => {};
+    flatTail.raycast = () => {};
+    this.flatfishGroup.add(flatBody, flatTail);
+    this.flatfishGroup.position.set(82, GROUND_Y - 1.64, 18);
+    this.group.add(this.flatfishGroup);
+
+    // 7. Occasional harbor seal surfacing beyond the south pier with wake ring
+    this.sealGroup.name = 'outer-water-seal';
+    const sealMat = this.scope.track(new THREE.MeshStandardMaterial({
+      color: 0x4e555c, roughness: 0.52, metalness: 0.08,
+    }));
+    const sealHead = new THREE.Mesh(this.scope.track(new THREE.SphereGeometry(0.26, 10, 8)), sealMat);
+    sealHead.scale.set(0.95, 1.15, 1.35);
+    sealHead.position.y = 0.22;
+    sealHead.raycast = () => {};
+    this.sealGroup.add(sealHead);
+    this.sealGroup.position.set(14, GROUND_Y - 1.4, 236);
+    this.sealWakeMat = this.scope.track(new THREE.MeshBasicMaterial({
+      color: 0x9fd8ec, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide,
+    }));
+    this.sealWakeRing = new THREE.Mesh(this.scope.track(new THREE.RingGeometry(0.55, 0.72, 24)), this.sealWakeMat);
+    this.sealWakeRing.name = 'seal-wake-ring';
+    this.sealWakeRing.rotation.x = -Math.PI / 2;
+    this.sealWakeRing.position.set(14, GROUND_Y - 0.52, 236);
+    this.sealWakeRing.raycast = () => {};
+    this.group.add(this.sealGroup, this.sealWakeRing);
+
     this.applyQualityCounts();
     this.update(0, true);
   }
@@ -293,6 +382,25 @@ export class ExteriorLagoonEcology {
         });
       }
     } catch { /* optional detail */ }
+
+    try {
+      const anemoneGltf = await assets.load('aquatic-anemone', this.scope);
+      if (!this.disposed && anemoneGltf?.object) {
+        const children = [...this.anemoneGroup.children];
+        children.forEach((slot) => {
+          slot.clear();
+          slot.add(cloneNormalizedModel(anemoneGltf.object!, 0.28));
+        });
+      }
+    } catch { /* keep stand-in fallback */ }
+
+    try {
+      const sealGltf = await assets.load('aquatic-seal', this.scope);
+      if (!this.disposed && sealGltf?.object) {
+        this.sealGroup.clear();
+        this.sealGroup.add(cloneNormalizedModel(sealGltf.object, 1.35));
+      }
+    } catch { /* keep stand-in fallback */ }
   }
 
   private applyQualityCounts(): void {
@@ -360,6 +468,52 @@ export class ExteriorLagoonEcology {
     const [bx, bz] = this.crabPatrolPoints[idx + 1];
     this.crabGroup.position.set(ax + (bx - ax) * frac, GROUND_Y - 1.54, az + (bz - az) * frac);
     this.crabGroup.rotation.y = Math.atan2(bx - ax, bz - az) + Math.PI * 0.5;
+
+    // Tidepool hermit crab: emerges briefly from rock cover on a 19 s staggered cycle
+    const hc = (t + 4.3) % 19;
+    const hEmergence = hc < 4 ? Math.sin((hc / 4) * Math.PI) : 0;
+    this.hermitCrabGroup.position.set(134.1 + hEmergence * 0.55, -0.78, 34.8 - hEmergence * 0.45);
+    this.hermitCrabGroup.rotation.y = Math.atan2(0.55, -0.45);
+
+    // Subtle anemone pulse only when visitor is nearby (<= 40 m from tidepool)
+    if (!eye || Math.hypot(eye[0] - 136, eye[2] - 36) < 40) {
+      const pulse = 1 + Math.sin(t * 1.4) * 0.06;
+      this.anemoneGroup.children.forEach((a, i) => {
+        const p = 1 + Math.sin(t * 1.4 + i * 1.3) * 0.06;
+        a.scale.set(p, pulse, p);
+      });
+    }
+
+    // Camouflaged sandy-bottom flatfish: still ~82% of 23 s cycle, then short low swim
+    const fc = (t + 7.1) % 23;
+    const swimU = fc > 18.8 ? (fc - 18.8) / 4.2 : 0;
+    const leg = Math.floor((t + 7.1) / 23) % 2;
+    const fFromX = leg === 0 ? 82 : 84.4;
+    const fToX = leg === 0 ? 84.4 : 82;
+    const fFromZ = leg === 0 ? 18 : 19.2;
+    const fToZ = leg === 0 ? 19.2 : 18;
+    const easeSwim = swimU * swimU * (3 - 2 * swimU);
+    this.flatfishGroup.position.set(
+      fFromX + (fToX - fFromX) * easeSwim,
+      GROUND_Y - 1.64 + Math.sin(swimU * Math.PI) * 0.08,
+      fFromZ + (fToZ - fFromZ) * easeSwim,
+    );
+    this.flatfishGroup.rotation.y = Math.atan2(fToX - fFromX, fToZ - fFromZ);
+
+    // Outer-water harbor seal surfacing beyond the south pier on a 29 s staggered cycle
+    const sc = (t + 11.7) % 29;
+    const surfaced = sc < 6.5 ? Math.sin((sc / 6.5) * Math.PI) : 0;
+    this.sealGroup.position.set(14, GROUND_Y - 1.35 + surfaced * 1.15, 236);
+    this.sealGroup.rotation.y = Math.sin(t * 0.5) * 0.35 - Math.PI * 0.7;
+    if (sc < 8.5) {
+      const wakeU = sc / 8.5;
+      this.sealWakeRing.visible = true;
+      this.sealWakeRing.scale.setScalar(1 + wakeU * 2.6);
+      this.sealWakeMat.opacity = (1 - wakeU) * 0.34;
+    } else {
+      this.sealWakeRing.visible = false;
+      this.sealWakeMat.opacity = 0;
+    }
   }
 
   /** Diagnostic snapshot for unit tests verifying depth and habitat bounds. */
@@ -368,6 +522,8 @@ export class ExteriorLagoonEcology {
     readonly crabPosition: readonly [number, number, number];
     readonly fishMaxY: number;
     readonly lagoonFishAllInside: boolean;
+    readonly flatfishPosition: readonly [number, number, number];
+    readonly hasTidepoolAndSeal: boolean;
   } {
     let maxEelgrassTipY = -Infinity;
     for (let i = 0; i < this.eelgrass.count; i++) {
@@ -385,6 +541,12 @@ export class ExteriorLagoonEcology {
       crabPosition: [this.crabGroup.position.x, this.crabGroup.position.y, this.crabGroup.position.z],
       fishMaxY,
       lagoonFishAllInside,
+      flatfishPosition: [this.flatfishGroup.position.x, this.flatfishGroup.position.y, this.flatfishGroup.position.z],
+      hasTidepoolAndSeal: Boolean(
+        this.group.getObjectByName('tidepool-life')
+        && this.group.getObjectByName('lagoon-flatfish')
+        && this.group.getObjectByName('outer-water-seal'),
+      ),
     };
   }
 

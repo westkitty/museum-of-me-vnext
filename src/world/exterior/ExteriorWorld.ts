@@ -22,6 +22,7 @@ import { ExteriorObservatory } from './ExteriorObservatory';
 import { ExteriorRootboundHollow } from './ExteriorRootboundHollow';
 import { ExteriorDistantIslands } from './ExteriorDistantIslands';
 import { ExteriorLagoonEcology } from './ExteriorLagoonEcology';
+import { ExteriorIslandLife } from './ExteriorIslandLife';
 import { ExteriorFishingSigns } from './ExteriorFishingSigns';
 import { addIslandSupport, LAND_SUPPORT_Y } from './IslandSiteLayout';
 import type { ExhibitControl } from '../../exhibits/contract';
@@ -86,6 +87,7 @@ export class ExteriorWorld {
   readonly rillDroplet: RillDroplet;
   readonly weaselPierGuide: WeaselPierGuide;
   readonly lagoonEcology: ExteriorLagoonEcology;
+  readonly islandLife: ExteriorIslandLife;
   readonly fishingSigns: ExteriorFishingSigns;
 
   readonly spawnPosition: Vec3 = START_POSITION;
@@ -187,6 +189,8 @@ export class ExteriorWorld {
     this.root.add(this.weaselPierGuide.group);
     this.lagoonEcology = new ExteriorLagoonEcology(this.scope, qualityTier, assets);
     this.root.add(this.lagoonEcology.group);
+    this.islandLife = new ExteriorIslandLife(this.scope, qualityTier, assets);
+    this.root.add(this.islandLife.group);
     this.fishingSigns = new ExteriorFishingSigns(this.scope, this.collision);
     this.root.add(this.fishingSigns.group);
     const lamps = this.collectLamps();
@@ -457,6 +461,7 @@ export class ExteriorWorld {
     this.nightSkyLife.setQuality(tier);
     this.islandVisitors.setQuality(tier);
     this.lagoonEcology.setQuality(tier);
+    this.islandLife.setQuality(tier);
   }
 
   authorableSceneRoots(): readonly { readonly id: string; readonly root: THREE.Object3D }[] {
@@ -471,6 +476,7 @@ export class ExteriorWorld {
     if (!reducedMotion) landscapeClock.value = (landscapeClock.value + Math.min(dt, 0.1)) % 4096;
     this.wildlife.update(dt, eye, reducedMotion);
     this.lagoonEcology.update(dt, reducedMotion, eye);
+    this.islandLife.update(dt, eye, reducedMotion);
     this.nightSkyLife.update(dt, eye, reducedMotion);
     this.signatureFeatures.update(dt, reducedMotion);
     this.rillDroplet.update(dt, reducedMotion);
@@ -486,6 +492,7 @@ export class ExteriorWorld {
 
   dispose(): void {
     this.lagoonEcology.dispose();
+    this.islandLife.dispose();
     this.scope.dispose();
   }
 }
