@@ -213,7 +213,17 @@ export function createW06WorldFactory(onReady?: (handle: W06PreviewHandle) => vo
       const island = ISLANDS[i % ISLANDS.length];
       const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * (island.r - 0.5);
       seedStart.set([island.cx + Math.cos(a) * d, island.y + 0.3, island.cz + Math.sin(a) * d], i * 3);
-      return { phase: rand() * Math.PI * 2, radius: 8 + rand() * 46, height: 30 + rand() * 60, delay: rand() * 0.45 };
+      const phase = rand() * Math.PI * 2;
+      const radius = rand(), height = rand(), delay = rand() * 0.45;
+      // Most seeds climb high; a small fixed share stays near the summit so
+      // the migration remains visible at eye level after the finale settles.
+      const trailing = i % 6 === 0;
+      return {
+        phase,
+        radius: trailing ? 10 + radius * 15 : 8 + radius * 46,
+        height: trailing ? 4 + height * 14 : 30 + height * 60,
+        delay,
+      };
     });
     seedPos.set(seedStart);
     const seedGeo = scope.track(new THREE.BufferGeometry());
