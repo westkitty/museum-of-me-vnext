@@ -20,6 +20,7 @@ async function bootMuseum(page: Page, path = '/?qa=1'): Promise<string[]> {
 
 test('music and master preferences use sound-on defaults, respond to keyboard Settings, migrate v3, and persist across reload', async ({ page }) => {
   const errors = await bootMuseum(page);
+  expect(await page.evaluate(() => window.__museum!.audio.isRunning)).toBe(false);
 
   await page.keyboard.press('o');
   const settings = page.getByRole('dialog', { name: 'Settings' });
@@ -32,7 +33,6 @@ test('music and master preferences use sound-on defaults, respond to keyboard Se
   await expect(masterSlider).toHaveValue('0.8');
   await expect(ambienceSlider).toHaveValue('0');
   await expect(musicSlider).toHaveValue('0.6');
-  expect(await page.evaluate(() => window.__museum!.audio.isRunning)).toBe(false);
 
   // Keyboard-operate Music volume slider via ArrowRight (step = 0.05).
   await musicSlider.focus();
