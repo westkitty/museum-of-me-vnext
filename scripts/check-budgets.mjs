@@ -6,7 +6,8 @@
 // check against a ceiling, so this validates tier categorization only, not
 // that any given exhibit's actual assets fit inside its tier's MB budget.
 import { statSync, existsSync, readFileSync } from 'node:fs';
-import { basename } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
 import { readJson, walk, report } from './_lib.mjs';
 
 const TIER_MB = { A: 15, B: 8, C: 4 };
@@ -86,10 +87,29 @@ if (existsSync('dist')) {
 // built both `declared` and `shipped` but never actually compared them --
 // an undeclared multi-megabyte binary in public/assets would pass silently.
 const declared = new Set();
+// A Vite GLB import may use a semantic registration ID unrelated to the
+// source basename. Bind that declaration to the imported file and its bytes,
+// rather than exempting a directory or loosening the transfer limits.
+const importedGlbs = new Map();
+const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 for (const f of walk('src', ['.ts'])) {
-  const text = (await import('node:fs')).readFileSync(f, 'utf8');
+  const text = readFileSync(f, 'utf8');
   for (const m of text.matchAll(/register(?:Procedural|Asset)\(\s*\{?\s*(?:id:\s*)?'([^']+)'/g)) {
     declared.add(m[1]);
+  }
+  const urls = new Map([...text.matchAll(/^import\s+(\w+)\s+from\s+'(\.\.?\/[^']+\.glb)';/gm)]
+    .map(([, binding, file]) => [binding, resolve(dirname(f), file)]));
+  if (!urls.size) continue;
+  for (const [, body] of text.matchAll(/registerAsset\(\s*\{([\s\S]*?)\}\s*\)/g)) {
+    const binding = /\burl:\s*(\w+)\s*,/.exec(body)?.[1];
+    const hash = /\bprocessedHash:\s*'([a-f0-9]{64})'/.exec(body)?.[1];
+    const id = /\bid:\s*'([^']+)'/.exec(body)?.[1];
+    const source = urls.get(binding);
+    if (!source || !id || !hash || !existsSync(source)) continue;
+    const key = basename(source, '.glb');
+    const hashes = importedGlbs.get(key) ?? new Set();
+    if (sha256(source) === hash) hashes.add(hash);
+    importedGlbs.set(key, hashes);
   }
 }
 // Vite copies imports to hashed `dist/assets` names rather than `public/assets`.
@@ -117,7 +137,11 @@ for (const f of shipped) {
   // Declared ids are semantic (e.g. "kit.plinth"), not filenames, so this
   // accepts any declared id whose final segment matches the file's stem.
   const stem = basename(f).replace(/\.[^.]+$/, '');
-  const isDeclared = [...declared].some((id) => (
+  const glbImportHashes = f.startsWith('dist/assets/') && f.endsWith('.glb')
+    ? importedGlbs.get(stem.replace(/-[A-Za-z0-9_-]{8}$/, '')) : undefined;
+  const isDeclared = glbImportHashes
+    ? glbImportHashes.has(sha256(f))
+    : [...declared].some((id) => (
     id === stem || id.endsWith(`.${stem}`) || id.endsWith(`/${stem}`)
       || stem.startsWith(`${id}-`)
   ));

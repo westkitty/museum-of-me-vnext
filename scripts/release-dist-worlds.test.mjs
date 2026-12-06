@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -70,4 +71,33 @@ test('narration audio that was not published, or private preview code, fails the
   const code = verify(fixture({ 'assets/main-AbCd8888.js': 'fetch("src/assets/audio/narration-local/narration-clips.json")' }));
   assert.equal(code.code, 1);
   assert.match(code.out, /private narration preview code leaked into assets\/main-AbCd8888\.js/);
+});
+
+test('asset budget verifies Vite GLBs declared by a semantic runtime ID and exact hash', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'museum-glb-budget-'));
+  const checker = fileURLToPath(new URL('./check-budgets.mjs', import.meta.url));
+  const expected = 'fixture binary';
+  const digest = createHash('sha256').update(expected).digest('hex');
+  const shipped = join(dir, 'dist/assets/shore-crab-AbCd1234.glb');
+  try {
+    for (const sub of ['src/assets', 'data', 'dist/assets', 'public/assets']) {
+      mkdirSync(join(dir, sub), { recursive: true });
+    }
+    writeFileSync(join(dir, 'data/exhibit-mapping.json'), '{"exhibits":[]}');
+    writeFileSync(join(dir, 'src/assets/shore-crab.glb'), expected);
+    writeFileSync(join(dir, 'src/assets/kit.ts'),
+      "import crab from './shore-crab.glb';\n"
+      + "registerAsset({ id: 'aquatic-crab', url: crab, "
+      + "processedHash: '" + digest + "', });");
+    const run = () => spawnSync(process.execPath, [checker], { cwd: dir, encoding: 'utf8' });
+    writeFileSync(shipped, expected);
+    const match = run();
+    assert.equal(match.status, 0, match.stdout + match.stderr);
+    writeFileSync(shipped, 'different binary');
+    const mismatch = run();
+    assert.equal(mismatch.status, 1, mismatch.stdout + mismatch.stderr);
+    assert.match(mismatch.stdout + mismatch.stderr, /shore-crab-AbCd1234[.]glb: shipped binary has no matching/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
