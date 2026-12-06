@@ -84,8 +84,9 @@ export function buildW01Environment(
     root.add(shaft);
   }
 
+  const causticTime = { value: 0 };
   // ── Central Current Station ([0, 0, 0], radius 13 m) ─────────────────────
-  buildTerrace(root, scope, collision, 'central-station', [0, 0, 0], 13, 0x1d4d63, 0x2fd1c2);
+  buildTerrace(root, scope, collision, 'central-station', [0, 0, 0], 13, 0x1d4d63, 0x2fd1c2, causticTime);
 
   const pylonTurtle = buildControlPillar(root, scope, 'w01-pylon-turtle', [-7.5, 0, -2.5], 0x38e4ae, 2.2);
   const pylonRay = buildControlPillar(root, scope, 'w01-pylon-ray', [7.5, 0, -2.5], 0x67d4ff, 2.2);
@@ -120,7 +121,7 @@ export function buildW01Environment(
 
   // ── Turtle Reef ([-68, 4, -54], radius 14 m) ─────────────────────────────
   const tCenter = REEF_TERRACES.turtle.center;
-  buildTerrace(root, scope, collision, 'turtle-reef', tCenter, REEF_TERRACES.turtle.radius, 0x255956, 0x38e4ae);
+  buildTerrace(root, scope, collision, 'turtle-reef', tCenter, REEF_TERRACES.turtle.radius, 0x255956, 0x38e4ae, causticTime);
   buildCoralGarden(root, scope, tCenter, 14, 0x38e4ae, 0x9dffd6, 0);
   // Rounded coral-stone terraces & resonance ring
   const turtleArchMat = scope.track(new THREE.MeshStandardMaterial({
@@ -139,7 +140,7 @@ export function buildW01Environment(
 
   // ── Ray Reef ([68, 12, -52], radius 14 m) ────────────────────────────────
   const rCenter = REEF_TERRACES.ray.center;
-  buildTerrace(root, scope, collision, 'ray-reef', rCenter, REEF_TERRACES.ray.radius, 0x204d73, 0x67d4ff);
+  buildTerrace(root, scope, collision, 'ray-reef', rCenter, REEF_TERRACES.ray.radius, 0x204d73, 0x67d4ff, causticTime);
   buildCoralGarden(root, scope, rCenter, 14, 0x438ed8, 0x9ce9ff, 1);
   // Towering coral sails & translucent luminous arches
   const raySailMat = scope.track(new THREE.MeshStandardMaterial({
@@ -164,7 +165,7 @@ export function buildW01Environment(
 
   // ── Whale Reef ([0, -10, -112], radius 16 m) ─────────────────────────────
   const wCenter = REEF_TERRACES.whale.center;
-  buildTerrace(root, scope, collision, 'whale-reef', wCenter, REEF_TERRACES.whale.radius, 0x1e3559, 0xffca6b);
+  buildTerrace(root, scope, collision, 'whale-reef', wCenter, REEF_TERRACES.whale.radius, 0x1e3559, 0xffca6b, causticTime);
   buildCoralGarden(root, scope, wCenter, 16, 0x9671b8, 0xffd994, 2);
   // Heavy fluted stone columns framing the deep illuminated chamber
   const colMat = scope.track(new THREE.MeshStandardMaterial({
@@ -222,6 +223,7 @@ export function buildW01Environment(
       update(dt, reducedMotion) {
         if (reducedMotion) return;
         pulseTime += Math.max(0, dt);
+        causticTime.value = pulseTime;
         altarOrb.rotation.y = pulseTime * 0.75;
         altarOrb.position.y = 1.65 + Math.sin(pulseTime * 1.8) * (cathedralReady ? 0.16 : 0.06);
       },
@@ -292,6 +294,7 @@ function buildTerrace(
   radius: number,
   stoneColor: number,
   trimColor: number,
+  causticTime: { value: number },
 ): void {
   const [cx, cy, cz] = center;
   const stoneMat = scope.track(new THREE.MeshStandardMaterial({
@@ -299,6 +302,29 @@ function buildTerrace(
     roughness: 0.82,
     metalness: 0.08,
   }));
+  stoneMat.onBeforeCompile = (shader) => {
+    shader.uniforms.uCausticTime = causticTime;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCausticWorldPos;\nvarying vec3 vCausticLocalN;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvCausticWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvCausticLocalN = normal;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uCausticTime;\nvarying vec3 vCausticWorldPos;\nvarying vec3 vCausticLocalN;')
+      .replace(
+        '#include <dithering_fragment>',
+        `
+          float upMask = smoothstep(0.4, 0.9, vCausticLocalN.y);
+          float depthFade = smoothstep(-12.0, 6.0, vCausticWorldPos.y);
+          float c1 = sin(vCausticWorldPos.x * 0.95 + uCausticTime * 1.15 + sin(vCausticWorldPos.z * 0.7 - uCausticTime * 0.65));
+          float c2 = cos(vCausticWorldPos.z * 1.05 - uCausticTime * 0.9 + cos(vCausticWorldPos.x * 0.6 + uCausticTime * 0.55));
+          float caustic = pow(max(0.0, c1 * c2), 4.0) * 0.16 * upMask * depthFade;
+          gl_FragColor.rgb += vec3(0.45, 0.92, 1.0) * caustic;
+          #include <dithering_fragment>
+        `,
+      );
+  };
   const trimMat = scope.track(new THREE.MeshStandardMaterial({
     color: trimColor,
     emissive: trimColor,

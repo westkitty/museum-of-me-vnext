@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addPlatform, addPocketVistaRing, addRail, addRamp, inRect, paintVertices, type PocketPreviewHandle } from '../kit/worldKit';
+import { buildSettingProps } from '../../props/SettingPropKit';
 import { buildW03Crown } from './w03Crown';
 import { buildW03Machine, type Ride } from './w03Machine';
 import { buildW03Scenery } from './w03Scenery';
@@ -59,6 +60,7 @@ export function createW03WorldFactory(onReady?: (handle: W03PreviewHandle) => vo
     const { scope, root } = ctx;
     const fog = new THREE.Fog(0x3a2f40, 40, 260);
     const scenery = buildW03Scenery(ctx, fog);
+    root.add(buildSettingProps(scope, 'W03'));
     addPocketVistaRing(ctx, { color: 0x6b5848, accentColor: 0xd9a85c, kind: 'arch', minRadius: 56, maxRadius: 86, minY: 2, maxY: 24 });
 
     const brass = scope.track(new THREE.MeshStandardMaterial({ color: 0xb48a4e, metalness: 0.85, roughness: 0.34 }));

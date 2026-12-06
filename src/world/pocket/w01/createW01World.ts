@@ -7,6 +7,7 @@ import w01Line04Url from '../../../assets/audio/pocket-narration/w01-04.m4a';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addPocketVistaRing } from '../kit/worldKit';
 import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
+import { buildSettingProps } from '../../props/SettingPropKit';
 import { addVolumetricShaft } from '../../../render/SoftLight';
 import { CoralCathedralSystem } from './cathedral';
 import { W01MarineLife } from './creatures';
@@ -60,6 +61,7 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
     const cathedral = new CoralCathedralSystem(ctx.scope, ctx.collision);
 
     ctx.root.add(envRoot, marineLife.group, natureWildlife.group, currents.group, cathedral.group);
+    ctx.root.add(buildSettingProps(ctx.scope, 'W01'));
     addPocketVistaRing(ctx, { color: 0x16536b, accentColor: 0x4de0d8, kind: 'crystal', minRadius: 52, maxRadius: 82, minY: -8, maxY: 14 });
     if (ctx.quality.tier === 'high') {
       addVolumetricShaft(ctx.scope, ctx.root, { position: [0, 12, 0], color: 0x7ce8f5, opacity: 0.13, height: 18, bottomRadius: 4.4 });

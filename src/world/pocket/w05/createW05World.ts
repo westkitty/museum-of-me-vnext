@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addPlatform, addPocketVistaRing, addRail, addRamp, inRect, orientedWall, paintVertices, type PocketPreviewHandle, type Rect } from '../kit/worldKit';
 import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
+import { buildSettingProps } from '../../props/SettingPropKit';
 import { addVolumetricShaft } from '../../../render/SoftLight';
 import { BANK_GAP, buildCistern, buildLilyPond } from './w05Mechanisms';
 import { buildW05Scenery } from './w05Scenery';
@@ -81,6 +82,7 @@ export function createW05WorldFactory(onReady?: (handle: W05PreviewHandle) => vo
     const scenery = buildW05Scenery(ctx, fog);
     const natureWildlife = new NaturePocketWildlife(scope, 'greenhouse', SPAWN);
     root.add(natureWildlife.group);
+    root.add(buildSettingProps(scope, 'W05'));
     addPocketVistaRing(ctx, { color: 0x1c4a3e, accentColor: 0x62d99b, kind: 'arch', minRadius: 54, maxRadius: 82, minY: -2, maxY: 18 });
     if (ctx.quality.tier === 'high') {
       addVolumetricShaft(ctx.scope, root, { position: [0, 14, -10], color: 0xe8fff0, opacity: 0.12, height: 18, bottomRadius: 4.0 });

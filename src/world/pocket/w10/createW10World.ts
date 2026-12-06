@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addLightRig, addPlatform, addPocketVistaRing, gradientSkyDome, seededRandom, type PocketPreviewHandle } from '../kit/worldKit';
 import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
+import { buildSettingProps } from '../../props/SettingPropKit';
 import { chooseDexterPose, selectDexterCharacter, type DexterRigStatus } from './dexterCharacter';
 
 export interface W10Snapshot {
@@ -47,6 +48,7 @@ export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => vo
     valley.rotation.x = -Math.PI / 2; valley.position.set(0, -0.03, -15); valley.raycast = () => {}; root.add(valley);
     const natureWildlife = new NaturePocketWildlife(scope, 'wild-island', SPAWN);
     root.add(natureWildlife.group);
+    root.add(buildSettingProps(scope, 'W10'));
     collision.addFloor(-45, 45, -56, 26, 0);
     addPlatform(ctx, rock, { minX: -13, maxX: 13, minZ: 23, maxZ: 46, y: 12, depth: 12 });
     addPlatform(ctx, rock, { minX: 8, maxX: 22, minZ: -56, maxZ: -31, y: 8, depth: 8 });

@@ -5,6 +5,7 @@ import w09Line02Url from '../../../assets/audio/pocket-narration/w09-02.m4a';
 import w09Line03Url from '../../../assets/audio/pocket-narration/w09-03.m4a';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addLightRig, addPlatform, addPocketVistaRing, addRamp, addRail, gradientSkyDome, seededRandom, type PocketPreviewHandle } from '../kit/worldKit';
+import { buildSettingProps } from '../../props/SettingPropKit';
 import { addVolumetricShaft } from '../../../render/SoftLight';
 
 export interface W09Snapshot {
@@ -38,6 +39,7 @@ export function createW09WorldFactory(onReady?: (handle: W09PreviewHandle) => vo
     const bridgeMat = scope.track(new THREE.MeshStandardMaterial({ color: 0x5b728e, metalness: 0.65, roughness: 0.25, emissive: 0x1a4972, emissiveIntensity: 0.35 }));
     gradientSkyDome(ctx, { zenith: 0x03091d, horizon: 0x1c2747, nadir: 0x111326 }, 360);
     addLightRig(ctx, { sky: 0x8fa7d7, ground: 0x252035, hemiIntensity: 1.5, sun: 0xb7caff, sunIntensity: 1.2, sunPosition: [-20, 65, 30] });
+    root.add(buildSettingProps(scope, 'W09'));
     addPocketVistaRing(ctx, { color: 0x283254, accentColor: 0xb9dcff, kind: 'orb', minRadius: 64, maxRadius: 98, minY: -6, maxY: 24, center: [0, 2, -25] });
     if (ctx.quality.tier === 'high') {
       addVolumetricShaft(ctx.scope, root, { position: [0, 12, -4], color: 0xb9dcff, opacity: 0.12, height: 18, bottomRadius: 3.8 });

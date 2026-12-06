@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addLightRig, addPlatform, addPocketVistaRing, addRail, addWall, inRect, orientedWall, slabGeometry, type PocketPreviewHandle } from '../kit/worldKit';
 import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
+import { buildSettingProps } from '../../props/SettingPropKit';
 import { buildW08Scenery } from './w08Drop';
 import {
   BUBBLE_CRADLE, BUBBLE_RADIUS, BUBBLE_RIDE_RADIUS, BUBBLE_SPEED, BUBBLE_TOP_Y, CROWN, type Crystal, DROP_CENTRE, DROP_RADIUS,
@@ -71,6 +72,7 @@ export function createW08WorldFactory(onReady?: (handle: W08PreviewHandle) => vo
     const scenery = buildW08Scenery(ctx);
     const natureWildlife = new NaturePocketWildlife(scope, 'raindrop', SPAWN);
     root.add(natureWildlife.group);
+    root.add(buildSettingProps(scope, 'W08'));
     addPocketVistaRing(ctx, { color: 0x6eb6cc, accentColor: 0xe8fcff, kind: 'crystal', minRadius: 52, maxRadius: 82, minY: 2, maxY: 24 });
     addLightRig(ctx, { sky: 0xeaf8ff, ground: 0x2e6070, hemiIntensity: 1.15, sun: 0xfff0d4, sunIntensity: 1.5, sunPosition: poreOf(LENSES[0].poreDir) });
 

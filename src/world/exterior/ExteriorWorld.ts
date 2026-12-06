@@ -24,6 +24,7 @@ import { ExteriorDistantIslands } from './ExteriorDistantIslands';
 import { ExteriorLagoonEcology } from './ExteriorLagoonEcology';
 import { ExteriorIslandLife } from './ExteriorIslandLife';
 import { ExteriorFishingSigns } from './ExteriorFishingSigns';
+import { buildSettingProps } from '../props/SettingPropKit';
 import { addIslandSupport, LAND_SUPPORT_Y } from './IslandSiteLayout';
 import type { ExhibitControl } from '../../exhibits/contract';
 import { landscapeClock } from '../../render/LandscapeShading';
@@ -193,6 +194,7 @@ export class ExteriorWorld {
     this.root.add(this.islandLife.group);
     this.fishingSigns = new ExteriorFishingSigns(this.scope, this.collision);
     this.root.add(this.fishingSigns.group);
+    this.root.add(buildSettingProps(this.scope, 'exterior'));
     const lamps = this.collectLamps();
     this.root.add(buildLampGlow(this.scope, lamps, 'exterior-lamp-glow'));
     const pathLamps = lamps.filter((lamp) => lamp.y < 0);

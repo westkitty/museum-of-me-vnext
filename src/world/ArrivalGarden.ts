@@ -168,10 +168,11 @@ export class ArrivalGarden {
           colour = mix(colour, foamColour, crest * 0.065);
 
           // Fade into atmospheric distance instead of exposing a hard disk edge.
-          // Near-shore/pier water is clearer so under-pier fish and pilings read cleanly.
+          // Beer-Lambert linear depth proxy keeps pier/coastal shallows clear while deep water attenuates.
           float outerFade = 1.0 - smoothstep(236.0, 329.0, radius);
-          float shoreClear = 1.0 - smoothstep(168.0, 228.0, radius);
-          float baseAlpha = mix(0.90 + fresnel * 0.075, 0.50 + fresnel * 0.14, shoreClear);
+          float depthProxy = smoothstep(166.0, 232.0, radius) * 3.8;
+          float transmittance = exp(-0.62 * depthProxy);
+          float baseAlpha = mix(0.90 + fresnel * 0.075, 0.46 + fresnel * 0.16, transmittance);
           gl_FragColor = vec4(colour, baseAlpha * outerFade);
           #include <fog_fragment>
         }
@@ -568,7 +569,7 @@ export class ArrivalGarden {
             ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
           distance = Math.min(distance, Math.hypot(x - (ax + t * dx), z - (az + t * dz)));
         }
-        const shallow = Math.exp(-distance / 7);
+        const shallow = Math.exp(-0.18 * distance);
         const foam = Math.exp(-distance / 1.15) * (0.45 + 0.55 * smoothNoise(x * 0.45, z * 0.45));
         const slow = smoothNoise(x * 0.075, z * 0.094);
         const fine = smoothNoise(x * 0.23 + 3.7, z * 0.29 - 9.2);
@@ -610,6 +611,30 @@ export class ArrivalGarden {
       emissive: 0x0c2838, emissiveIntensity: 0.08,
       transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide,
     }));
+    lagoonMaterial.onBeforeCompile = (shader) => {
+      shader.uniforms.uLagoonTime = this.waterTime;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vLagoonWorldPos;')
+        .replace(
+          '#include <worldpos_vertex>',
+          '#include <worldpos_vertex>\nvec4 lagoonWp = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nlagoonWp = instanceMatrix * lagoonWp;\n#endif\nvLagoonWorldPos = (modelMatrix * lagoonWp).xyz;',
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uLagoonTime;\nvarying vec3 vLagoonWorldPos;')
+        .replace(
+          '#include <dithering_fragment>',
+          `
+            vec3 lView = normalize(cameraPosition - vLagoonWorldPos);
+            float lRipple = sin(vLagoonWorldPos.x * 1.45 + uLagoonTime * 1.1) * cos(vLagoonWorldPos.z * 1.65 - uLagoonTime * 0.85) * 0.045;
+            vec3 lNorm = normalize(vec3(lRipple, 1.0, -lRipple * 0.8));
+            float lFresnel = 0.02 + 0.98 * pow(1.0 - max(dot(lNorm, lView), 0.0), 5.0);
+            vec3 lSky = vec3(0.085, 0.21, 0.34);
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, lSky, clamp(lFresnel * 0.65, 0.0, 0.55));
+            gl_FragColor.a = clamp(gl_FragColor.a + lFresnel * 0.28, 0.34, 0.78);
+            #include <dithering_fragment>
+          `,
+        );
+    };
     const lagoon = new THREE.Mesh(lagoonSurfaceGeometry, lagoonMaterial);
     lagoon.name = 'east-sheltered-lagoon';
     lagoon.rotation.x = -Math.PI / 2;
