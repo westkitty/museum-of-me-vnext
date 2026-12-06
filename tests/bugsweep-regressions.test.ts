@@ -96,13 +96,20 @@ describe('Bug-sweep critical regressions', () => {
     expect(RESTORABLE_SETTINGS).toContain('fullscreen');
   });
 
-  it('ExteriorWorld collision allows walking from the east shore into the lagoon', () => {
+  it('opens lagoon collision only when a dive can be offered and can close it again', () => {
     const exterior = new ExteriorWorld('low');
     try {
       const pos = { x: 64, y: -0.48, z: 4 };
       expect(isLagoon(pos.x, pos.z)).toBe(true);
+      exterior.setLagoonDiveAvailable(true);
       exterior.collision.resolveHorizontal(pos, 0.38, 1.7);
       expect(pos.x).toBeGreaterThan(62);
+      const openCount = exterior.collision.size;
+      exterior.setLagoonDiveAvailable(false);
+      expect(exterior.collision.snapshot().some(w => w.id.startsWith('wall:lagoon-edge:'))).toBe(true);
+      expect(exterior.collision.size).toBeGreaterThan(openCount);
+      exterior.setLagoonDiveAvailable(true);
+      expect(exterior.collision.size).toBe(openCount);
       expect(exterior.root.getObjectByName('east-lagoon-rock-bank')).toBeUndefined();
       expect(exterior.root.getObjectByName('east-lagoon-shore-tufts')).toBeTruthy();
     } finally {

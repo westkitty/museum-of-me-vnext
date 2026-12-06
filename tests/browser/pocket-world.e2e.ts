@@ -21,6 +21,25 @@ function fixture(page: Page) {
 
 test('pocket host enters, updates, checkpoints, completes and releases ten visits', async ({ page }) => {
   await boot(page);
+  const cache = await page.evaluate(() => {
+    // Control run: no pocket visit. Attribute the one first-use allocation
+    // to the renderer-owned PMREM, then verify reuse and return to Night.
+    const app = window.__museum!;
+    const renderer = app.renderer;
+    const night = app.scene.environment;
+    const before = renderer.renderer.info.memory.textures;
+    renderer.setEnvironmentKind('conservatory');
+    const first = app.scene.environment;
+    const warmed = renderer.renderer.info.memory.textures;
+    renderer.setEnvironmentKind('night');
+    const restored = app.scene.environment === night;
+    renderer.setEnvironmentKind('conservatory');
+    const reused = app.scene.environment === first;
+    const again = renderer.renderer.info.memory.textures;
+    renderer.setEnvironmentKind('night');
+    return { distinct: Boolean(first && night && first !== night), restored, reused, allocation: warmed - before, repeat: again - warmed };
+  });
+  expect(cache).toEqual({ distinct: true, restored: true, reused: true, allocation: 1, repeat: 0 });
   const observed = await fixture(page);
   const before = await page.evaluate(() => {
     const app = window.__museum!;

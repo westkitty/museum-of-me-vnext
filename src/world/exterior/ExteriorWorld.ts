@@ -25,7 +25,7 @@ import { ExteriorLagoonEcology } from './ExteriorLagoonEcology';
 import { ExteriorIslandLife } from './ExteriorIslandLife';
 import { ExteriorFishingSigns } from './ExteriorFishingSigns';
 import { buildSettingProps } from '../props/SettingPropKit';
-import { addIslandSupport, LAND_SUPPORT_Y } from './IslandSiteLayout';
+import { addIslandSupport, LAND_SUPPORT_Y, setLagoonEdge } from './IslandSiteLayout';
 import type { ExhibitControl } from '../../exhibits/contract';
 import { landscapeClock } from '../../render/LandscapeShading';
 import { buildFireflies, scatterAround } from '../../render/AirMotes';
@@ -91,16 +91,26 @@ export class ExteriorWorld {
   readonly islandLife: ExteriorIslandLife;
   readonly fishingSigns: ExteriorFishingSigns;
 
+  private lagoonBankClosed = false;
+
   readonly spawnPosition: Vec3 = START_POSITION;
   readonly spawnYaw = START_YAW;
+
+  setLagoonDiveAvailable(available: boolean): void {
+    const closed = !available;
+    if (closed === this.lagoonBankClosed) return;
+    setLagoonEdge(this.collision, closed);
+    this.lagoonBankClosed = closed;
+  }
 
   constructor(qualityTier: QualityTier, assets?: Pick<AssetManager, 'load'>) {
     this.root.name = 'exterior-world';
 
     // Bounded support is derived from the closed site outline and leaves the
-    // lagoon, ocean and offshore space unsupported so falling into the lagoon
-    // can offer entry to Lagoon Depths (W01).
+    // lagoon, ocean and offshore space unsupported. The bank protects normal
+    // walking until Lagoon Depths is actually available to receive a dive.
     addIslandSupport(this.collision);
+    this.setLagoonDiveAvailable(false);
 
     // Raised arrival plaza terrace: floor at GROUND_Y (0) from z = 128 to 158
     this.collision.addFloor(

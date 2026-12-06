@@ -219,6 +219,12 @@ test('ISLAND-02B: southern ruined observatory approach, climb, celestial rotunda
   expect(qualityCheck.rotatedUnderReducedMotion).toBe(false);
 
   // 6. Mobile portrait framing
+  // Capture responsive portrait framing in windowed mode, not browser fullscreen.
+  await page.evaluate(async () => {
+    window.__museum!.ui.applyPreferences({ fullscreen: false });
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined);
+  });
+  await page.waitForFunction(() => !document.fullscreenElement);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForFunction(() => window.innerWidth === 390 && window.innerHeight === 844);
   await page.waitForTimeout(100);

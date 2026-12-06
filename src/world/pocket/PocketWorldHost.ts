@@ -54,7 +54,11 @@ export interface PocketHostAdapter {
   readonly sky: { readonly mesh: THREE.Object3D; follow(camera: THREE.Camera): void };
   readonly lighting: { readonly group: THREE.Object3D };
   getMuseumPlacementsRoot(): THREE.Object3D | null;
-  readonly exteriorWorld: { readonly root: THREE.Object3D; readonly collision: CollisionWorld };
+  readonly exteriorWorld: {
+    readonly root: THREE.Object3D;
+    readonly collision: CollisionWorld;
+    setLagoonDiveAvailable?(available: boolean): void;
+  };
   getInteriorWorld(): {
     readonly root: THREE.Object3D;
     readonly collision: CollisionWorld;
@@ -143,7 +147,16 @@ export class PocketWorldHost {
   private queuedEntryGeneration = 0;
   private disposed = false;
 
-  constructor(private readonly host: PocketHostAdapter) {}
+  constructor(private readonly host: PocketHostAdapter) {
+    if (host.exteriorWorld.setLagoonDiveAvailable) {
+      host.player.setExteriorLagoonGate(host.exteriorWorld.collision, () => {
+        const playable = !this.disposed && !host.isContextLost()
+          && host.canEnter?.() !== false && host.registry.isPlayable('W01', host.passport);
+        host.exteriorWorld.setLagoonDiveAvailable?.(playable);
+        return playable;
+      });
+    }
+  }
 
   get isActive(): boolean {
     return this.activeSession !== null;

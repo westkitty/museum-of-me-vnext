@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { CollisionWorld } from '../world/CollisionWorld';
 import type { InputManager } from './Input';
 import type { Vec3 } from '../world/layout';
+import { isLagoon, LAND_SUPPORT_Y } from '../world/exterior/IslandSiteLayout';
 
 export const PLAYER_RADIUS = 0.35;
 export const PLAYER_HEIGHT = 1.78;
@@ -173,6 +174,15 @@ export class PlayerController {
     this.developerFlight = false;
     this.eyeLag = 0;
     this.prevEyeLag = 0;
+  }
+
+  /** Return to real support without guessing from the current fall position. */
+  recoverLastSupportedPose(): boolean {
+    const p = this.lastSafe;
+    const support = this.world.supportHeight(p.x, p.z, p.y, 0.05);
+    if (support === null || Math.abs(support - p.y) > 0.05) return false;
+    this.restorePose([p.x, support, p.z], this.yaw, this.pitch);
+    return true;
   }
 
   /** Restore an exact captured pose (position, yaw, pitch) after a world transition. */
@@ -354,7 +364,15 @@ export class PlayerController {
     if (this.yaw < -Math.PI) this.yaw += Math.PI * 2;
   }
 
+  private exteriorLagoonGate: { world: CollisionWorld; sync: () => boolean } | null = null;
+
+  setExteriorLagoonGate(world: CollisionWorld, sync: () => boolean): void {
+    this.exteriorLagoonGate = { world, sync };
+  }
+
   fixedUpdate(dt: number): void {
+    const lagoonGate = this.exteriorLagoonGate?.world === this.world ? this.exteriorLagoonGate : null;
+    const lagoonDiveAvailable = lagoonGate?.sync() ?? false;
     this.prevPosition.copy(this.position);
     this.prevYaw.v = this.yaw;
     this.prevPitch.v = this.pitch;
@@ -470,6 +488,17 @@ export class PlayerController {
       this.grounded = true;
     } else {
       this.grounded = false;
+    }
+
+    if (lagoonGate && !lagoonDiveAvailable && this.position.y < LAND_SUPPORT_Y - 0.35
+        && isLagoon(this.position.x, this.position.z)) {
+      if (!this.recoverLastSupportedPose()) {
+        const shore = this.world.supportHeight(53.5, 4, 5, 1);
+        if (shore !== null) this.restorePose([53.5, shore, 4], this.yaw, this.pitch);
+      }
+      // The App can still offer a W01 dive when the host admits it, but a
+      // dormant world must never receive accidental falls or portal requests.
+      if (this.grounded) return;
     }
 
     if (this.grounded && support !== null) this.lastSafe.copy(this.position);
