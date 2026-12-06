@@ -240,6 +240,12 @@ test('pocket-world music sessions clean up across enter/exit cycles, abort durin
     // Raise master + music via Settings applyPreferences path so audio buses & loader engage if running.
     app.ui.applyPreferences({ masterVolume: 0.7, musicVolume: 0.8, ambienceVolume: 0.4 });
     app.audio.start();
+    // The independently owned museum score stays allocated across pocket
+    // visits. Measure only resources added by the pocket-world fixture.
+    if (!await app.museumScore.prepare()) throw new Error('Museum score did not preload for the baseline');
+    const baselineSessions = app.audio.activeMusicSessionCount;
+    const baselineBuffers = app.audio.assetLoader.cachedBufferCount;
+    const baselineLeases = app.audio.assetLoader.activeLeaseCount;
 
     let scopeRef: import('../../src/assets/ResourceScope').ResourceScope | null = null;
     const readScope = () => scopeRef;
@@ -265,15 +271,15 @@ test('pocket-world music sessions clean up across enter/exit cycles, abort durin
     for (let i = 0; i < 4; i++) {
       const entered = await app.pocketHost.enter('W05');
       app.variableUpdate(0.5);
-      const activeDuring = app.audio.activeMusicSessionCount;
+      const activeDuring = app.audio.activeMusicSessionCount - baselineSessions;
       app.pocketHost.exit({ viaVhsRewind: false, reason: 'back' });
       const scope = readScope();
       cycleStats.push({
         entered,
         activeDuring,
-        activeAfter: app.audio.activeMusicSessionCount,
-        cachedAfter: app.audio.assetLoader.cachedBufferCount,
-        leasesAfter: app.audio.assetLoader.activeLeaseCount,
+        activeAfter: app.audio.activeMusicSessionCount - baselineSessions,
+        cachedAfter: app.audio.assetLoader.cachedBufferCount - baselineBuffers,
+        leasesAfter: app.audio.assetLoader.activeLeaseCount - baselineLeases,
         scopeDisposed: scope?.isDisposed ?? false,
         scopeSize: scope?.size ?? -1,
       });
@@ -293,9 +299,9 @@ test('pocket-world music sessions clean up across enter/exit cycles, abort durin
     const abortedResult = await pendingEnter;
     const afterAbort = {
       abortedResult,
-      activeSessions: app.audio.activeMusicSessionCount,
-      cachedBuffers: app.audio.assetLoader.cachedBufferCount,
-      leases: app.audio.assetLoader.activeLeaseCount,
+      activeSessions: app.audio.activeMusicSessionCount - baselineSessions,
+      cachedBuffers: app.audio.assetLoader.cachedBufferCount - baselineBuffers,
+      leases: app.audio.assetLoader.activeLeaseCount - baselineLeases,
     };
 
     // Context loss while pocket world + music session active.
@@ -318,9 +324,9 @@ test('pocket-world music sessions clean up across enter/exit cycles, abort durin
     const lostScope = readScope();
     const afterContextLoss = {
       world: app.activeWorld,
-      activeSessions: app.audio.activeMusicSessionCount,
-      cachedBuffers: app.audio.assetLoader.cachedBufferCount,
-      leases: app.audio.assetLoader.activeLeaseCount,
+      activeSessions: app.audio.activeMusicSessionCount - baselineSessions,
+      cachedBuffers: app.audio.assetLoader.cachedBufferCount - baselineBuffers,
+      leases: app.audio.assetLoader.activeLeaseCount - baselineLeases,
       scopeDisposed: lostScope?.isDisposed ?? false,
       scopeSize: lostScope?.size ?? -1,
       illegal: app.worldDirector.illegalTransitions,
