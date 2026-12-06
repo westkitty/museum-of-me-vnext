@@ -101,5 +101,72 @@ test('keyboard visitor can dismiss the welcome with Escape even with the score u
     captured: window.__museum?.input.uiCaptured,
     visitVolume: window.__museum?.preferences.masterVolume,
     savedVolume: JSON.parse(localStorage.getItem('museum-of-me:preferences:v2')!).masterVolume,
-  }))).toEqual({ entered: true, captured: false, visitVolume: 0, savedVolume: 0.72 });
+  }))).toEqual({ entered: true, captured: false, visitVolume: 0.72, savedVolume: 0.72 });
+});
+
+
+test('a clean visitor’s first click requests fullscreen and plays the score without changing admission', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'commit' });
+  const intro = page.getByRole('region', { name: 'Welcome to the Museum of Me' });
+  await expect(intro).toBeVisible({ timeout: 30_000 });
+  await page.evaluate(() => window.__museum!.stop());
+  await expect(intro.getByRole('button', { name: 'Start visit' })).toBeVisible();
+  expect(await page.evaluate(() => ({
+    fullscreen: Boolean(document.fullscreenElement),
+    sound: window.__museum!.audio.getVolumes().master,
+  }))).toEqual({ fullscreen: false, sound: 0.8 });
+  await intro.getByRole('button', { name: 'Start visit' }).click();
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement?.tagName)).toBe('HTML');
+  await expect.poll(() => page.evaluate(() => {
+    const app = window.__museum!;
+    app.variableUpdate(1 / 60); // run the real update without a continuous CI renderer
+    return app.museumScore.isPlaying;
+  }), { timeout: 30_000 }).toBe(true);
+  // A "playing" flag alone can pass while no samples reach the music bus.
+  const audible = await page.evaluate(async () => {
+    const audio = window.__museum!.audio;
+    const bus = audio.buses.music;
+    const context = audio.context;
+    if (!bus || !context || context.state !== 'running') return false;
+    const meter = context.createAnalyser();
+    bus.connect(meter);
+    try {
+      const samples = new Float32Array(meter.fftSize);
+      for (let i = 0; i < 40; i++) {
+        meter.getFloatTimeDomainData(samples);
+        if (samples.some((sample) => Math.abs(sample) > 0.0001)) return true;
+        await new Promise((resolve) => setTimeout(resolve, 125));
+      }
+      return false;
+    } finally {
+      bus.disconnect(meter);
+    }
+  });
+  expect(audible).toBe(true);
+  await expect.poll(() => page.evaluate(() => {
+    const app = window.__museum!;
+    app.variableUpdate(1 / 60);
+    return app.arrivalEntered;
+  }), { timeout: 30_000 }).toBe(true);
+  await expect(intro).toHaveCount(0);
+  expect(await page.evaluate(() => ({
+    ticket: window.__museum!.ticket,
+    lock: Boolean(document.pointerLockElement),
+  }))).toEqual({ ticket: null, lock: false });
+});
+
+test('first click preserves an explicit silent, windowed preference', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('museum-of-me:preferences:v2',
+    JSON.stringify({ version: 4, masterVolume: 0, musicVolume: 0.6, fullscreen: false })));
+  await page.goto('/', { waitUntil: 'commit' });
+  const start = page.getByRole('button', { name: 'Start visit' });
+  await expect(start).toBeVisible({ timeout: 30_000 });
+  await page.evaluate(() => window.__museum!.stop());
+  await start.click();
+  await expect(page.locator('.cinematic-arrival')).toHaveCount(0);
+  expect(await page.evaluate(() => ({
+    fullscreen: Boolean(document.fullscreenElement),
+    volume: window.__museum!.audio.getVolumes().master,
+    running: window.__museum!.audio.isRunning,
+  }))).toEqual({ fullscreen: false, volume: 0, running: false });
 });

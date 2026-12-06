@@ -16,7 +16,8 @@
   transition: opacity .7s ease;
 }
 .cinematic-arrival--leaving { opacity: 0; }
-.cinematic-arrival a { pointer-events: auto; }
+.cinematic-arrival a, .cinematic-arrival button { pointer-events: auto; }
+.cinematic-arrival--leaving :is(a, button) { pointer-events: none; }
 .cinematic-arrival__invitation {
   margin: 0 auto 1rem;
   color: #f4d1a4;

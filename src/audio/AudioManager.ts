@@ -125,7 +125,13 @@ export class AudioManager {
 
   /** Deferred until a real gesture; browsers refuse audio before one. */
   start(): void {
-    if (this.started || typeof window === 'undefined') return;
+    if (typeof window === 'undefined') return;
+    if (this.started) {
+      if (this.ctx?.state === 'suspended' && this.masterVolume > 0 && !this.lifecycleSuspended) {
+        this.syncPlaybackState();
+      }
+      return;
+    }
     try {
       const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctor) return;
