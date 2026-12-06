@@ -86,12 +86,14 @@ test('keyboard visitor can dismiss the welcome with Escape even with the score u
   await page.addInitScript((storageKey) => {
     localStorage.setItem(storageKey, JSON.stringify({ version: 4, masterVolume: 0.72, musicVolume: 0.6, fullscreen: false }));
   }, key);
-  await page.route(/museum-score[\w.-]*[.]m4a(?:[?].*)?$/, (route) => route.abort());
   await page.goto('/', { waitUntil: 'commit' });
   const intro = page.getByRole('region', { name: 'Welcome to the Museum of Me' });
   await expect(intro).toBeVisible({ timeout: 30_000 });
   await page.evaluate(() => window.__museum?.stop());
   await expect(intro.getByRole('link', { name: 'Browse the collection' })).toBeVisible();
+  // Intercept after boot so Vite can load the score's URL module.
+  await page.route(/museum-score[\w.-]*[.]m4a(?:[?].*)?$/, (route) => route.abort());
+  expect(await page.evaluate(() => window.__museum?.soundEntryState)).toBe('waiting');
   await page.keyboard.press('Escape');
   await expect(intro).toHaveCount(0);
   expect(await page.evaluate(() => ({
