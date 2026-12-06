@@ -194,13 +194,20 @@ test('ISLAND-03: west flank ascent, Glass Greenhouse, Rooftop Cafe, Hot Dog Stan
       const focusAfter = app.interaction.currentFocus;
       const journalAfter = app.journal.visitedCount;
       const subtitle = document.querySelector('.hud__subtitle')?.textContent ?? '';
-      return { focusBefore, activated, focusAfter, journalBefore, journalAfter, subtitle, activeWorld: app.activeWorld };
+      const prompt = document.querySelector('.pocket-prompt:not([hidden])');
+      const portalTitle = prompt?.querySelector('#pocket-prompt-title')?.textContent ?? '';
+      const result = { focusBefore, activated, focusAfter, journalBefore, journalAfter, subtitle, portalTitle, activeWorld: app.activeWorld };
+      // Inspect the real prompt before backing out so the next rooftop control is reachable.
+      prompt?.querySelector<HTMLButtonElement>('.pocket-prompt__back')?.click();
+      return result;
     };
 
     const flower = probe([-26.0, roofDeckY, 13.5], [flowerPos[0], roofDeckY + 1.8, flowerPos[2]]);
     const hotDog = probe([5.0, roofDeckY, 29.0], [hotDogPos[0], roofDeckY + 1.5, hotDogPos[2]]);
     const pedestal = probe([-3.0, roofDeckY, 51.5], [pedestalPos[0], roofDeckY + 1.1, pedestalPos[2]]);
-    return { flower, hotDog, pedestal };
+    return { flower, hotDog, pedestal,
+      w05: app.pocketRegistry.isPlayable('W05', app.passport),
+      w06: app.pocketRegistry.isPlayable('W06', app.passport) };
   }, {
     flowerPos: GREENHOUSE_FLOWER_CENTER,
     hotDogPos: HOT_DOG_STAND_CENTER,
@@ -211,7 +218,8 @@ test('ISLAND-03: west flank ascent, Glass Greenhouse, Rooftop Cafe, Hot Dog Stan
   expect(interactTest.flower.focusBefore?.exhibitId).toBe(GREENHOUSE_FLOWER_ID);
   expect(interactTest.flower.activated).toBe(true);
   expect(interactTest.flower.journalAfter).toBe(interactTest.flower.journalBefore);
-  expect(interactTest.flower.subtitle).toContain('W05');
+  if (interactTest.w05) expect(interactTest.flower.portalTitle).toBe('Impossible Greenhouse');
+  else expect(interactTest.flower.subtitle).toContain('W05');
   expect(interactTest.flower.activeWorld).toBe('exterior');
 
   expect(interactTest.hotDog.focusBefore?.exhibitId).toBe(HOT_DOG_STAND_ID);
@@ -222,8 +230,12 @@ test('ISLAND-03: west flank ascent, Glass Greenhouse, Rooftop Cafe, Hot Dog Stan
   expect(interactTest.pedestal.focusBefore?.exhibitId).toBe(ROOF_FLIGHT_PAD_II_TELEPORT_ID);
   expect(interactTest.pedestal.activated).toBe(true);
   expect(interactTest.pedestal.journalAfter).toBe(interactTest.pedestal.journalBefore);
-  expect(interactTest.pedestal.subtitle).toContain('W06');
-  expect(interactTest.pedestal.subtitle).toContain('W10');
+  if (interactTest.w06) expect(interactTest.pedestal.portalTitle).toBe('Skyborne Gardens');
+  else {
+    expect(interactTest.pedestal.subtitle).toContain('W06');
+    expect(interactTest.pedestal.subtitle).toContain('W10');
+  }
+  expect(interactTest.pedestal.activeWorld).toBe('exterior');
 
   // 5. Flight Pad II respects reducedMotion and launches strongly otherwise
   const flightTest = await page.evaluate(([padX, padY, padZ]) => {
