@@ -81,7 +81,12 @@ test('QA route bypasses the visitor title', async ({ page }) => {
   await expect(page.locator('.cinematic-arrival')).toHaveCount(0);
 });
 
-test('keyboard visitor can dismiss the welcome with Escape', async ({ page }) => {
+test('keyboard visitor can dismiss the welcome with Escape even with the score unavailable', async ({ page }) => {
+  const key = 'museum-of-me:preferences:v2';
+  await page.addInitScript((storageKey) => {
+    localStorage.setItem(storageKey, JSON.stringify({ version: 4, masterVolume: 0.72, musicVolume: 0.6, fullscreen: false }));
+  }, key);
+  await page.route(/museum-score[\w.-]*[.]m4a(?:[?].*)?$/, (route) => route.abort());
   await page.goto('/', { waitUntil: 'commit' });
   const intro = page.getByRole('region', { name: 'Welcome to the Museum of Me' });
   await expect(intro).toBeVisible({ timeout: 30_000 });
@@ -92,5 +97,7 @@ test('keyboard visitor can dismiss the welcome with Escape', async ({ page }) =>
   expect(await page.evaluate(() => ({
     entered: window.__museum?.arrivalEntered,
     captured: window.__museum?.input.uiCaptured,
-  }))).toEqual({ entered: true, captured: false });
+    visitVolume: window.__museum?.preferences.masterVolume,
+    savedVolume: JSON.parse(localStorage.getItem('museum-of-me:preferences:v2')!).masterVolume,
+  }))).toEqual({ entered: true, captured: false, visitVolume: 0, savedVolume: 0.72 });
 });

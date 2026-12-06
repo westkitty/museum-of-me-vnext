@@ -18,7 +18,7 @@ async function bootMuseum(page: Page, path = '/?qa=1'): Promise<string[]> {
   return errors;
 }
 
-test('music and master preferences start muted, respond to keyboard Settings, migrate v3, and persist across reload', async ({ page }) => {
+test('music and master preferences use sound-on defaults, respond to keyboard Settings, migrate v3, and persist across reload', async ({ page }) => {
   const errors = await bootMuseum(page);
 
   await page.keyboard.press('o');
@@ -29,9 +29,9 @@ test('music and master preferences start muted, respond to keyboard Settings, mi
   const ambienceSlider = settings.getByRole('slider', { name: 'Ambience' });
   const musicSlider = settings.getByRole('slider', { name: 'Music' });
 
-  await expect(masterSlider).toHaveValue('0');
+  await expect(masterSlider).toHaveValue('0.8');
   await expect(ambienceSlider).toHaveValue('0');
-  await expect(musicSlider).toHaveValue('0');
+  await expect(musicSlider).toHaveValue('0.6');
   expect(await page.evaluate(() => window.__museum!.audio.isRunning)).toBe(false);
 
   // Keyboard-operate Music volume slider via ArrowRight (step = 0.05).
@@ -39,14 +39,14 @@ test('music and master preferences start muted, respond to keyboard Settings, mi
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
-  await expect(musicSlider).toHaveValue('0.15');
-  await expect(musicSlider).toHaveAttribute('aria-valuetext', '15%');
+  await expect(musicSlider).toHaveValue('0.75');
+  await expect(musicSlider).toHaveAttribute('aria-valuetext', '75%');
 
   // Raise Overall volume via keyboard -> updates AudioManager buses & unlocks Web Audio cleanly.
   await masterSlider.focus();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
-  await expect(masterSlider).toHaveValue('0.1');
+  await expect(masterSlider).toHaveValue('0.9');
 
   const volumesBeforeReload = await page.evaluate(() => ({
     prefs: window.__museum!.preferences,
@@ -58,10 +58,10 @@ test('music and master preferences start muted, respond to keyboard Settings, mi
       && window.__museum!.audio.buses.music,
     ),
   }));
-  expect(volumesBeforeReload.prefs.masterVolume).toBeCloseTo(0.1, 5);
-  expect(volumesBeforeReload.prefs.musicVolume).toBeCloseTo(0.15, 5);
-  expect(volumesBeforeReload.volumes.master).toBeCloseTo(0.1, 5);
-  expect(volumesBeforeReload.volumes.music).toBeCloseTo(0.15, 5);
+  expect(volumesBeforeReload.prefs.masterVolume).toBeCloseTo(0.9, 5);
+  expect(volumesBeforeReload.prefs.musicVolume).toBeCloseTo(0.75, 5);
+  expect(volumesBeforeReload.volumes.master).toBeCloseTo(0.9, 5);
+  expect(volumesBeforeReload.volumes.music).toBeCloseTo(0.75, 5);
   expect(volumesBeforeReload.volumes.sfx).toBe(1);
   expect(volumesBeforeReload.hasBuses).toBe(true);
 
@@ -78,9 +78,9 @@ test('music and master preferences start muted, respond to keyboard Settings, mi
     isRunning: window.__museum!.audio.isRunning,
   }));
   expect(afterReload).toEqual({
-    master: 0.1,
+    master: 0.9,
     ambience: 0,
-    music: 0.15,
+    music: 0.75,
     version: 4,
     isRunning: false,
   });
@@ -89,9 +89,9 @@ test('music and master preferences start muted, respond to keyboard Settings, mi
   await page.keyboard.press('o');
   await settings.getByRole('button', { name: 'Restore default settings' }).click();
   await expect(settings.locator('p[role="status"]')).toContainText('Settings restored to their defaults.');
-  expect(await page.evaluate(() => window.__museum!.preferences.musicVolume)).toBe(0);
+  expect(await page.evaluate(() => window.__museum!.preferences.musicVolume)).toBeCloseTo(0.6);
   await settings.getByRole('button', { name: 'Undo restore' }).click();
-  await expect(settings.getByRole('slider', { name: 'Music' })).toHaveValue('0.15');
+  await expect(settings.getByRole('slider', { name: 'Music' })).toHaveValue('0.75');
 
   // Verify v3 -> v4 migration preserves v3 master/ambience opt-ins and keeps musicVolume muted at 0.
   await page.evaluate(() => {

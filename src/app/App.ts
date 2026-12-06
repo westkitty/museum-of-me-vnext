@@ -197,8 +197,8 @@ export class App implements LoopCallbacks {
   }
 
   /** "Enter without sound": this visit continues silently; sound can be raised later in Settings. */
-  enterSilently(): void {
-    this.ui.applyPreferences({ masterVolume: 0 });
+  enterSilently(persist = true): void {
+    this.ui.applyPreferences({ masterVolume: 0 }, persist);
   }
 
   static readonly ENTRY_WAIT_MS = 30_000;

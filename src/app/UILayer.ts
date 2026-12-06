@@ -620,8 +620,8 @@ export class UILayer {
     this.app.player.setFrozen(false);
   }
 
-  /** Apply a preference patch immediately, then persist it. */
-  applyPreferences(patch: Partial<VisitorPreferences>): void {
+  /** Apply a preference patch immediately; optionally keep it for this visit only. */
+  applyPreferences(patch: Partial<VisitorPreferences>, persist = true): void {
     const before = { ...this.app.preferences };
     Object.assign(this.app.preferences, patch);
     const p = this.app.preferences;
@@ -660,7 +660,7 @@ export class UILayer {
       this.app.audio.start();
       this.app.audio.setZone(this.app.currentZone);
     }
-    savePreferences(p);
+    if (persist) savePreferences(p);
   }
 
   /** Once per frame from the single loop. */

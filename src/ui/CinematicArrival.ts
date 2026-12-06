@@ -25,7 +25,7 @@ export function mountCinematicArrival(app: App): void {
   description.id = 'cinematic-arrival-description';
   const orientation = document.createElement('p');
   orientation.className = 'cinematic-arrival__orientation';
-  orientation.textContent = 'Walk with WASD or arrow keys. Select Resume mouse look to turn with the mouse; press F to interact. Keyboard-only visitors can turn with Q/E and look up or down with Page Up/Page Down. Press L to hear the narrator again.';
+  orientation.textContent = 'Walk with WASD or arrow keys. Select Resume mouse look to turn with the mouse; press F to interact. Keyboard-only visitors can turn with Q/E and look up or down with Page Up/Page Down. Press L to replay narration. Esc closes this welcome (muted if sound is still loading).';
   const touchOrientation = document.createElement('p');
   touchOrientation.className = 'cinematic-arrival__orientation cinematic-arrival__orientation--touch';
   touchOrientation.textContent = 'Touch: move on the left, look on the right, and tap the centre reticle to interact.';
@@ -105,7 +105,12 @@ export function mountCinematicArrival(app: App): void {
     renderPreparing();
   };
   const onKey = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && !dismissed) tryEnter();
+    if (event.key !== 'Escape' || dismissed || event.defaultPrevented) return;
+    event.preventDefault();
+    // Escape always closes the welcome. If the sound is not ready, opt out for
+    // this visit only rather than playing late cues or changing saved settings.
+    if (!app.narrationReadyForEntry) app.enterSilently(false);
+    dismiss();
   };
   window.addEventListener('keydown', onKey, true);
   const start = { x: app.player.position.x, z: app.player.position.z, yaw: app.player.yaw };

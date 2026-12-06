@@ -4,7 +4,6 @@ import type { ResourceScope } from '../../assets/ResourceScope';
 import type { QualityTier } from '../../render/QualityTiers';
 import { GROUND_Y } from '../layout';
 import { LAGOON_OUTLINE, lagoonWaterClearance } from './IslandSiteLayout';
-import type { SquirtleReview } from './SquirtleReview';
 
 const WATER_SURFACE_Y = GROUND_Y - 0.95;
 const LAGOON_BED_Y = GROUND_Y - 1.68;
@@ -124,7 +123,6 @@ export class ExteriorLagoonEcology {
   private readonly minnowDummy = new THREE.Object3D();
   private readonly pierPilingGroup = new THREE.Group();
   private readonly tidepoolSculpinGroup = new THREE.Group();
-  private reviewSlot: SquirtleReview | null = null;
   private readonly fishStandInMat: THREE.MeshStandardMaterial;
   private readonly crabStandInMat: THREE.MeshStandardMaterial;
   private readonly crabPatrolPoints: readonly (readonly [number, number])[];
@@ -455,14 +453,6 @@ export class ExteriorLagoonEcology {
     this.group.add(this.tidepoolSculpinGroup);
 
     this.applyQualityCounts();
-    if (import.meta.env.VITE_LOCAL_REVIEW_SQUIRTLE === '1') {
-      void import('./SquirtleReview').then(({ isLoopbackReviewHost, SquirtleReview: ReviewClass }) => {
-        if (this.disposed || !isLoopbackReviewHost()) return;
-        const review = new ReviewClass(this.scope);
-        this.reviewSlot = review;
-        this.group.add(review.group);
-      });
-    }
     this.update(0, true);
   }
 
@@ -600,7 +590,6 @@ export class ExteriorLagoonEcology {
     if (!reducedMotion) {
       this.elapsed = (this.elapsed + Math.min(dt, 0.1)) % 4096;
       this.applyEelgrassTransforms(this.elapsed);
-      this.reviewSlot?.update(dt, eye);
     }
     const t = this.elapsed;
     const moveFish = (agent: FishAgent) => {
@@ -788,6 +777,5 @@ export class ExteriorLagoonEcology {
 
   dispose(): void {
     this.disposed = true;
-    this.reviewSlot?.dispose();
   }
 }
