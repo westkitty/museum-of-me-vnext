@@ -315,12 +315,13 @@ function buildTerrace(
       .replace(
         '#include <dithering_fragment>',
         `
-          float upMask = smoothstep(0.4, 0.9, vCausticLocalN.y);
-          float depthFade = smoothstep(-12.0, 6.0, vCausticWorldPos.y);
-          float c1 = sin(vCausticWorldPos.x * 0.95 + uCausticTime * 1.15 + sin(vCausticWorldPos.z * 0.7 - uCausticTime * 0.65));
-          float c2 = cos(vCausticWorldPos.z * 1.05 - uCausticTime * 0.9 + cos(vCausticWorldPos.x * 0.6 + uCausticTime * 0.55));
-          float caustic = pow(max(0.0, c1 * c2), 4.0) * 0.16 * upMask * depthFade;
-          gl_FragColor.rgb += vec3(0.45, 0.92, 1.0) * caustic;
+          float upMask = smoothstep(0.45, 0.9, vCausticLocalN.y);
+          float depthFade = smoothstep(-14.0, 2.0, vCausticWorldPos.y);
+          float w1 = sin(vCausticWorldPos.x * 1.15 + uCausticTime * 1.35 + cos(vCausticWorldPos.z * 0.85 - uCausticTime * 0.75) * 1.6);
+          float w2 = cos(vCausticWorldPos.z * 1.25 - uCausticTime * 1.10 + sin(vCausticWorldPos.x * 0.95 + uCausticTime * 0.65) * 1.6);
+          float web = pow(clamp(1.0 - abs(w1 + w2) * 0.52, 0.0, 1.0), 4.0);
+          float caustic = web * 0.42 * upMask * depthFade;
+          gl_FragColor.rgb += vec3(0.55, 0.95, 1.0) * caustic;
           #include <dithering_fragment>
         `,
       );
