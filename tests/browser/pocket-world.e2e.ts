@@ -131,9 +131,10 @@ test('dormant, empty, offline and interrupted worlds leave the museum usable', a
   await boot(page);
   expect(await page.evaluate(async () => {
     const app = window.__museum!;
+    app.pocketRegistry.registerWorld('W05', { readiness: 'dormant', load: undefined });
     return { result: await app.pocketHost.enter('W05'), world: app.activeWorld,
-      passport: app.passport.unlockedUi, ready: app.pocketRegistry.list().filter(w => w.load).length };
-  })).toEqual({ result: false, world: 'exterior', passport: false, ready: 0 });
+      passport: app.passport.unlockedUi, ready: Boolean(app.pocketRegistry.get('W05')?.load) };
+  })).toEqual({ result: false, world: 'exterior', passport: false, ready: false });
   await expect(page.getByRole('status').filter({ hasText: /dormant|unavailable|not open/i }).first()).toBeVisible();
   await context.setOffline(true);
   const failures = await page.evaluate(async () => {

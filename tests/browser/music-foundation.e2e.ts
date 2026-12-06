@@ -231,8 +231,8 @@ test('pocket-world music sessions clean up across enter/exit cycles, abort durin
     const mod = await import(/* @vite-ignore */ fixtureUrl) as typeof import('../fixtures/music-w01-example');
     const cleanup = mod.installTestW01AudioFixture(app.audio);
 
-    // Ensure all 11 canonical pocket worlds start dormant before test fixture binds W05.
-    const dormantBefore = app.pocketRegistry.list().every((w) => w.readiness === 'dormant' && !w.load);
+    // Registering a world must not enter it or construct a music session.
+    const exteriorBefore = app.activeWorld === 'exterior' && !app.pocketHost.isActive;
 
     const gallery = mod.buildTestMuseumCrossfadeCueSheets();
     const compact = mod.buildTestW01CompactCueSheet();
@@ -334,10 +334,10 @@ test('pocket-world music sessions clean up across enter/exit cycles, abort durin
 
     app.pocketRegistry.resetWorld('W05');
     cleanup();
-    return { dormantBefore, cycleStats, afterAbort, afterContextLoss };
+    return { exteriorBefore, cycleStats, afterAbort, afterContextLoss };
   });
 
-  expect(report.dormantBefore).toBe(true);
+  expect(report.exteriorBefore).toBe(true);
   for (const cycle of report.cycleStats) {
     expect(cycle).toEqual({
       entered: true,

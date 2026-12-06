@@ -6,6 +6,7 @@
 // check against a ceiling, so this validates tier categorization only, not
 // that any given exhibit's actual assets fit inside its tier's MB budget.
 import { statSync, existsSync, readFileSync } from 'node:fs';
+import { isDeferredPocketAudio } from './pocket-release-assets.mjs';
 import { basename, dirname, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { readJson, walk, report } from './_lib.mjs';
@@ -50,6 +51,7 @@ if (existsSync('dist')) {
   let bytes = 0;
   let deferredBytes = 0;
   let preEntryBytes = 0;
+  let deferredPocketAudioBytes = 0;
   let packageBytes = 0;
   for (const f of walk('dist', [
     '.js', '.css', '.html', '.wasm', '.glb', '.ktx2', '.png', '.jpg',
@@ -61,6 +63,8 @@ if (existsSync('dist')) {
     packageBytes += size;
     if (DEFERRED_EMBEDDED_ARTIFACTS.some((dir) => normalized.startsWith(`dist/${dir}/`))) {
       deferredBytes += size;
+    } else if (isDeferredPocketAudio(normalized)) {
+      deferredPocketAudioBytes += size;
     } else if (isPreEntryAudio(normalized)) {
       preEntryBytes += size;
     } else {
@@ -73,6 +77,7 @@ if (existsSync('dist')) {
     errors.push(`initial visit bundle is ${mb.toFixed(2)} MB, over the ${INITIAL_VISIT_MB} MB budget`);
   }
   notes.push(`pre-entry audio (narration and score, fetched after the opening): ${(preEntryBytes / (1024 * 1024)).toFixed(2)} MB`);
+  if (deferredPocketAudioBytes) notes.push(`pocket audio (fetched on entry, still in total): ${(deferredPocketAudioBytes / 1048576).toFixed(2)} MB`);
   const packageMb = packageBytes / (1024 * 1024);
   notes.push(`complete visitor package: ${packageMb.toFixed(2)} MB of ${PACKAGE_MB} MB`);
   if (packageMb > PACKAGE_MB) errors.push(`complete visitor package is ${packageMb.toFixed(2)} MB, over the ${PACKAGE_MB} MB ceiling`);
@@ -133,7 +138,7 @@ const isPublishedNarration = (file) => {
 let undeclared = 0;
 let narrationShipped = 0;
 for (const f of shipped) {
-  if (f.startsWith('dist/') && isPublishedNarration(f)) { narrationShipped++; continue; }
+  if (f.startsWith('dist/') && (isPublishedNarration(f) || isDeferredPocketAudio(f))) { narrationShipped++; continue; }
   // Declared ids are semantic (e.g. "kit.plinth"), not filenames, so this
   // accepts any declared id whose final segment matches the file's stem.
   const stem = basename(f).replace(/\.[^.]+$/, '');

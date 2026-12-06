@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { activePocketVoices } from './pocket-release-assets.mjs';
 import { DEFAULT_SCRIPT, parseScript, sha256 } from './narration-import-lib.mjs';
 
 // The release dist by default; a directory argument checks another build (used by its regression test).
@@ -34,10 +35,13 @@ const privateImports = rel.filter((name) => /^(?:workshop-models|workshop-media)
 if (privateImports.length) errors.push('private Workshop imports must not be included in public distribution');
 
 const index = existsSync(join(root, 'index.html')) ? readFileSync(join(root, 'index.html'), 'utf8') : '';
-if (!/\.\/assets\/[^"']+-[A-Za-z0-9_-]+\.js/.test(index)) {
+const shellBase = process.env.VITE_PUBLIC_BASE === '/museum-of-me-vnext/' ? '/museum-of-me-vnext/' : './';
+const hasHashedShellAsset = (extension) => [...index.matchAll(/(?:src|href)=["']([^"']+)["']/g)]
+  .some(([, url]) => url.startsWith(shellBase + 'assets/') && new RegExp('-[A-Za-z0-9_-]+[.]' + extension + '$').test(url));
+if (!hasHashedShellAsset('js')) {
   errors.push('index.html does not reference a hashed JavaScript asset');
 }
-if (!/\.\/assets\/[^"']+-[A-Za-z0-9_-]+\.css/.test(index)) {
+if (!hasHashedShellAsset('css')) {
   errors.push('index.html does not reference a hashed CSS asset');
 }
 
@@ -78,12 +82,22 @@ const publishedNarration = 'src/assets/audio/narration/narration-clips.json';
 const publishedClips = existsSync(publishedNarration) ? (JSON.parse(readFileSync(publishedNarration, 'utf8')).clips ?? []) : [];
 const publishedIds = new Set(publishedClips.map((clip) => clip.id));
 const publishedFiles = new Map(publishedClips.map((clip) => [clip.file, clip.sha256]));
+const checkedPocketVoices = new Set();
 for (const name of rel) {
   const match = /(?:^|\/)([a-z0-9]+-\d\d)-[^/]+\.(wav|ogg|m4a)$/i.exec(name);
   if (!match || !narratorIds.has(match[1])) continue;
-  const expected = publishedFiles.get(`${match[1]}.${match[2].toLowerCase()}`);
+  const key = `${match[1]}.${match[2].toLowerCase()}`;
+  const pocket = activePocketVoices.get(key);
+  if (pocket) {
+    if (checkedPocketVoices.has(key)) errors.push(`duplicate pocket-world narration: ${key}`);
+    checkedPocketVoices.add(key);
+  }
+  const expected = pocket ?? publishedFiles.get(key);
   if (!expected) errors.push(`narration audio not in the published narration manifest leaked into the build: ${name}`);
   else if (sha256(readFileSync(join(root, name))) !== expected) errors.push(`narration audio differs from its published take: ${name}`);
+}
+for (const key of activePocketVoices.keys()) {
+  if (!checkedPocketVoices.has(key)) errors.push(`missing active pocket-world narration: ${key}`);
 }
 const jsChunks = rel.filter((name) => /^assets\/.+\.js$/.test(name));
 for (const chunk of jsChunks) {

@@ -9,7 +9,7 @@ import { LIGHTHOUSE_LENS_ID } from '../../src/world/exterior/ExteriorLighthouse'
 const evidenceFolder = historicalEvidenceFolder('docs/evidence/island-02a-lighthouse-20261122');
 const [TX, , TZ] = LIGHTHOUSE_PENINSULA_CENTER;
 
-test('ISLAND-02A: lighthouse peninsula approach, climb, gallery, and dormant L01 Fresnel lens', async ({ page }) => {
+test('ISLAND-02A: lighthouse peninsula approach, climb, gallery, and L01 Fresnel lens', async ({ page }) => {
   test.setTimeout(240_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -184,6 +184,7 @@ test('ISLAND-02A: lighthouse peninsula approach, climb, gallery, and dormant L01
       journalBefore,
       journalAfter,
       subtitle,
+      readiness: app.pocketRegistry.get('L01')?.readiness,
       activeWorld: app.activeWorld,
     };
   }, [TX, TZ]);
@@ -191,9 +192,15 @@ test('ISLAND-02A: lighthouse peninsula approach, climb, gallery, and dormant L01
   expect(lensResult.playerY).toBeCloseTo(11.5, 2);
   expect(lensResult.focusBefore?.exhibitId).toBe(LIGHTHOUSE_LENS_ID);
   expect(lensResult.activated).toBe(true);
-  expect(lensResult.focusAfter?.label).toContain('dormant');
   expect(lensResult.journalAfter).toBe(lensResult.journalBefore);
-  expect(lensResult.subtitle).toContain('L01');
+  if (lensResult.readiness === 'verified') {
+    const portal = page.getByRole('dialog', { name: /Lighthouse at World.s End/i });
+    await expect(portal).toBeVisible();
+    await portal.getByRole('button', { name: 'Back (Esc)' }).click();
+  } else {
+    expect(lensResult.focusAfter?.label).toContain('dormant');
+    expect(lensResult.subtitle).toContain('L01');
+  }
   expect(lensResult.activeWorld).toBe('exterior');
 
   const lensPng = await page.locator('#museum-canvas').screenshot({

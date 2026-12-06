@@ -9,7 +9,7 @@ import { OBSERVATORY_FLOOR_Y, OBSERVATORY_ORRERY_ID } from '../../src/world/exte
 const evidenceFolder = historicalEvidenceFolder('docs/evidence/island-02b-observatory-20261122');
 const [OX, , OZ] = OBSERVATORY_CENTER;
 
-test('ISLAND-02B: southern ruined observatory approach, climb, celestial rotunda, and dormant W09 orrery', async ({ page }) => {
+test('ISLAND-02B: southern ruined observatory approach, climb, celestial rotunda, and W09 orrery', async ({ page }) => {
   test.setTimeout(240_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -133,7 +133,7 @@ test('ISLAND-02B: southern ruined observatory approach, climb, celestial rotunda
   // 3. Rotunda view showing broken orrery, telescope, zodiac floor, and open starry sky above broken dome
   await captureView('rotunda-orrery-telescope.png', [OX - 4.2, OBSERVATORY_FLOOR_Y + 2.3, OZ + 5.6], [OX + 1.8, OBSERVATORY_FLOOR_Y + 2.0, OZ - 1.5]);
 
-  // 4. Interact with broken orrery (dormant W09 anchor)
+  // 4. Interact with broken orrery (W09 anchor)
   const orreryResult = await page.evaluate(([ox, oz, fy]) => {
     const app = window.__museum!;
     const ui = document.getElementById('ui-root');
@@ -177,6 +177,7 @@ test('ISLAND-02B: southern ruined observatory approach, climb, celestial rotunda
       journalBefore,
       journalAfter,
       subtitle,
+      readiness: app.pocketRegistry.get('W09')?.readiness,
       activeWorld: app.activeWorld,
     };
   }, [OX, OZ, OBSERVATORY_FLOOR_Y]);
@@ -184,9 +185,15 @@ test('ISLAND-02B: southern ruined observatory approach, climb, celestial rotunda
   expect(orreryResult.playerY).toBeCloseTo(OBSERVATORY_FLOOR_Y, 2);
   expect(orreryResult.focusBefore?.exhibitId).toBe(OBSERVATORY_ORRERY_ID);
   expect(orreryResult.activated).toBe(true);
-  expect(orreryResult.focusAfter?.label).toContain('dormant');
   expect(orreryResult.journalAfter).toBe(orreryResult.journalBefore);
-  expect(orreryResult.subtitle).toContain('W09');
+  if (orreryResult.readiness === 'verified') {
+    const portal = page.getByRole('dialog', { name: /Museum Between Seconds/i });
+    await expect(portal).toBeVisible();
+    await portal.getByRole('button', { name: 'Back (Esc)' }).click();
+  } else {
+    expect(orreryResult.focusAfter?.label).toContain('dormant');
+    expect(orreryResult.subtitle).toContain('W09');
+  }
   expect(orreryResult.activeWorld).toBe('exterior');
 
   const orreryPng = await page.locator('#museum-canvas').screenshot({
