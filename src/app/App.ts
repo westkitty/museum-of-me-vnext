@@ -253,6 +253,7 @@ export class App implements LoopCallbacks {
   private readonly roomCullingEnabled: boolean;
   private arrivalUpdate: (() => void) | null = null;
   private ambientLoadTimer: number | null = null;
+  private gamepadAudioNoticeShown = false;
   private diagnosticSampleElapsed = 0.1;
   private readonly eyePositionScratch: [number, number, number] = [0, 0, 0];
   private readonly cinematicArrivalEnabled: boolean;
@@ -1129,18 +1130,30 @@ export class App implements LoopCallbacks {
   }
 
   variableUpdate(dt: number): void {
+    this.input.pollGamepad();
+    if (
+      this.input.gamepadActive
+      && !this.gamepadAudioNoticeShown
+      && this.removeAudioUnlock !== null
+      && this.preferences.masterVolume > 0
+    ) {
+      this.gamepadAudioNoticeShown = true;
+      this.ui?.hud.announce('Controller active — click anywhere or press a key to unlock Museum sound.', 8);
+    }
     this.arrivalUpdate?.();
     if (this.activeWorld === 'exterior' && this.worldDirector.firstExteriorInteractiveMs === 0
       && (this.input.isDown('forward') || this.input.isDown('back')
-        || this.input.isDown('left') || this.input.isDown('right'))) {
+        || this.input.isDown('left') || this.input.isDown('right')
+        || Math.abs(this.input.gamepadMoveX) + Math.abs(this.input.gamepadMoveY) > 0)) {
       this.worldDirector.firstExteriorInteractiveMs = performance.now();
     }
     const keyboardLook = this.input.keyboardLookReusable(dt, this.preferences.mouseSensitivity);
+    const gamepadLook = this.input.gamepadLookReusable(dt, this.preferences.mouseSensitivity);
     // uplift2(D): touch look follows its own sensitivity setting.
     const touchGain = touchLookGain(this.preferences.touchSensitivity, this.preferences.mouseSensitivity);
     this.player.applyLook(
-      this.input.mouseDeltaX + this.input.touchDeltaX * touchGain + keyboardLook.dx,
-      this.input.mouseDeltaY + this.input.touchDeltaY * touchGain + keyboardLook.dy,
+      this.input.mouseDeltaX + this.input.touchDeltaX * touchGain + keyboardLook.dx + gamepadLook.dx,
+      this.input.mouseDeltaY + this.input.touchDeltaY * touchGain + keyboardLook.dy + gamepadLook.dy,
       this.preferences.mouseSensitivity,
       this.preferences.invertY,
     );
@@ -1174,7 +1187,7 @@ export class App implements LoopCallbacks {
     if (this.cinematicArrivalEnabled && !this.cinematicCameraCancelled) {
       const moved = Math.abs(this.player.position.x - START_POSITION[0]) > 0.05
         || Math.abs(this.player.position.z - START_POSITION[2]) > 0.05;
-      if (moved || this.input.pointerLocked || this.input.touchActive
+      if (moved || this.input.pointerLocked || this.input.touchActive || this.input.gamepadActive
         || this.currentZone !== 'plaza') {
         this.cinematicCameraCancelled = true;
       }

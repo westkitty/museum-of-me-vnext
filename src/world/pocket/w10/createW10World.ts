@@ -227,8 +227,8 @@ export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => vo
         if (climbing && Math.hypot(p.x - 15, p.z + 28) > 6) climbing = false;
         if (climbing) {
           player.velocity.y = 0;
-          // Forward is the key or a firm push of the touch stick (up is negative).
-          const climbHeld = input.isDown('forward') || (!input.uiCaptured && input.touchMoveY < -0.35);
+          // Forward is the key or a firm push of the touch/gamepad stick (up is negative).
+          const climbHeld = input.isDown('forward') || (!input.uiCaptured && (input.touchMoveY < -0.35 || input.gamepadMoveY < -0.35));
           if (climbHeld && stamina > 0) {
             player.shift(0, dt * 3.2, 0); stamina = Math.max(0, stamina - dt * 13);
           } else stamina = Math.min(100, stamina + dt * 24);
