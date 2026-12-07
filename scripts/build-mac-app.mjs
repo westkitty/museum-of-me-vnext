@@ -261,7 +261,7 @@ const server = createServer((req, res) => {
     'Content-Type': contentType,
     'Accept-Ranges': 'bytes',
     'Content-Length': String(stat.size),
-    'Cache-Control': 'no-cache',
+    'Cache-Control': rel.startsWith('assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
   });
   if (req.method === 'HEAD') res.end();
   else createReadStream(filePath).pipe(res);
@@ -337,20 +337,36 @@ fi
 
 PROFILE_DIR="$HOME/Library/Application Support/Museum of Me/profile"
 mkdir -p "$PROFILE_DIR"
+rm -rf \
+  "$PROFILE_DIR/Default/Local Storage" \
+  "$PROFILE_DIR/Default/Session Storage" \
+  "$PROFILE_DIR/Default/IndexedDB" \
+  "$PROFILE_DIR/Default/Cookies" \
+  "$PROFILE_DIR/Default/Cookies-journal"
 
 "$BROWSER_BIN" \
   --app="$URL" \
   --user-data-dir="$PROFILE_DIR" \
   --no-first-run \
   --no-default-browser-check \
+  --enable-gpu-rasterization \
+  --enable-zero-copy \
+  --ignore-gpu-blocklist \
+  --use-angle=metal \
+  --disable-background-timer-throttling \
+  --disable-renderer-backgrounding \
   --new-window
 `;
 
 if (!skipBuild || !existsSync(join(DIST_DIR, 'index.html'))) {
-  console.log('Building Museum of Me with VITE_POCKET_REHEARSAL=1...');
+  console.log('Building Museum of Me with VITE_POCKET_REHEARSAL=1 VITE_ZERO_SAVED_DATA=1...');
   run('npm', ['run', 'build'], {
     cwd: ROOT,
-    env: { ...process.env, VITE_POCKET_REHEARSAL: '1' },
+    env: {
+      ...process.env,
+      VITE_POCKET_REHEARSAL: '1',
+      VITE_ZERO_SAVED_DATA: '1',
+    },
   });
 }
 
@@ -399,9 +415,10 @@ if (pinDock) {
       '-array-add',
       `<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>file:///Applications/Museum%20of%20Me.app/</string><key>_CFURLStringType</key><integer>15</integer></dict></dict></dict>`,
     ]);
-    execFileSync('killall', ['Dock']);
     console.log('Pinned Museum of Me.app to Dock');
   } else {
-    console.log('Museum of Me.app already pinned to Dock');
+    console.log('Museum of Me.app already pinned to Dock; refreshing icon');
   }
+  execFileSync('touch', [DEST_APP]);
+  execFileSync('killall', ['Dock']);
 }

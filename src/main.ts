@@ -9,7 +9,30 @@ import { AuthorableSceneRegistry } from './workshop/AuthorableSceneRegistry';
 import { startPocketRehearsal } from './world/pocket/pocketRehearsal';
 import { startPocketProduction } from './world/pocket/pocketProduction';
 
+function clearMuseumStorage(): void {
+  const purge = (storage: Storage | undefined) => {
+    if (!storage) return;
+    try {
+      const keys: string[] = [];
+      for (let i = 0; i < storage.length; i++) {
+        const key = storage.key(i);
+        if (key?.startsWith('museum-of-me:')) keys.push(key);
+      }
+      for (const key of keys) storage.removeItem(key);
+    } catch {
+      // Storage may be disabled in private contexts.
+    }
+  };
+  if (typeof window !== 'undefined') {
+    purge(window.localStorage);
+    purge(window.sessionStorage);
+  }
+}
+
 export function startMuseum(): void {
+  if (import.meta.env.VITE_ZERO_SAVED_DATA === '1') {
+    clearMuseumStorage();
+  }
   const canvas = document.getElementById('museum-canvas') as HTMLCanvasElement | null;
   const uiRoot = document.getElementById('ui-root');
   const a11yRoot = document.getElementById('a11y-root');

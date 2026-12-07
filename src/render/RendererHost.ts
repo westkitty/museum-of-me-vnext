@@ -137,9 +137,9 @@ export class RendererHost {
   /** Device pixel ratio after the quality cap, before adaptive scaling. */
   get basePixelRatio(): number {
     const raw = Math.min(window.devicePixelRatio || 1, this.settings.maxPixelRatio);
-    if (this.settings.tier === 'medium' && typeof window !== 'undefined') {
+    if ((this.settings.tier === 'medium' || this.settings.tier === 'high') && typeof window !== 'undefined') {
       const area = (window.innerWidth || 1) * (window.innerHeight || 1);
-      if (area > 1280 * 800) return Math.min(raw, 1.25);
+      if (area > 1280 * 800) return Math.min(raw, this.settings.tier === 'high' ? 1.5 : 1.25);
     }
     return raw;
   }
