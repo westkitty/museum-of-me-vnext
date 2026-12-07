@@ -211,7 +211,7 @@ export function createW09WorldFactory(onReady?: (handle: W09PreviewHandle) => vo
         }
         const p = player.position;
         const moved = Math.hypot(p.x - lastX, p.z - lastZ);
-        const intentional = ctx.input.isDown('forward') || ctx.input.isDown('back') || ctx.input.isDown('left') || ctx.input.isDown('right') || Math.abs(ctx.input.touchMoveX) + Math.abs(ctx.input.touchMoveY) > 0.12;
+        const intentional = ctx.input.isDown('forward') || ctx.input.isDown('back') || ctx.input.isDown('left') || ctx.input.isDown('right') || Math.abs(ctx.input.touchMoveX) + Math.abs(ctx.input.touchMoveY) > 0.12 || Math.abs(ctx.input.gamepadMoveX) + Math.abs(ctx.input.gamepadMoveY) > 0.12;
         // Intent drives the sky. A visitor pushing against something (a meteor
         // stone pinning them to the rail) still means to move, so the clock
         // runs at walking pace; otherwise the stone, which only moves with the

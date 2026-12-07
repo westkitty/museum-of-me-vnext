@@ -311,7 +311,8 @@ export class UILayer {
 
     // A panel takes over input while it is open; movement stops and the mouse
     // is released so the visitor can actually use it.
-    for (const panel of [this.map, this.journal, this.deep, this.settings, this.curator, this.study, this.command, this.fullWeasel, this.cinemaProgramme, this.cinemaCurator, this.dexgptGuide, this.visitThread, this.visitorMenu, this.passport]) {
+    const modalPanels = [this.map, this.journal, this.deep, this.settings, this.curator, this.study, this.command, this.fullWeasel, this.cinemaProgramme, this.cinemaCurator, this.dexgptGuide, this.visitThread, this.visitorMenu, this.passport];
+    for (const panel of modalPanels) {
       const originalOpen = panel.open.bind(panel);
       panel.open = () => {
         if (app.pocketHost.isActive && panel !== this.passport) return;
@@ -375,6 +376,38 @@ export class UILayer {
       input.on('interact', () => {
         const focus = interaction.currentFocus;
         if (focus) this.mirror.setCurrentExhibit(focus.exhibitId);
+      }),
+      input.on('menu', () => {
+        if (!this.pocketTransition.isPromptOpen) this.visitorMenu.toggle();
+      }),
+      input.on('confirm', () => {
+        if (this.pocketTransition.isPromptOpen) {
+          void this.pocketTransition.confirmEntry();
+          return;
+        }
+        const active = document.activeElement as HTMLElement | null;
+        if (active && (active.tagName === 'BUTTON' || active.tagName === 'A') && modalPanels.some((p) => p.isOpen && p.root.contains(active))) {
+          active.click();
+        }
+      }),
+      input.on('back', () => {
+        if (this.pocketTransition.isPromptOpen) {
+          this.pocketTransition.cancelEntry();
+          return;
+        }
+        for (const panel of modalPanels) {
+          if (panel.isOpen) {
+            panel.close();
+            return;
+          }
+        }
+        if (this.app.pocketHost.isActive) {
+          this.app.pocketHost.exit({ reason: 'back' });
+          return;
+        }
+        if (this.app.player.isSeated) {
+          this.app.interiorWorld?.cinema?.stand();
+        }
       }),
     );
 

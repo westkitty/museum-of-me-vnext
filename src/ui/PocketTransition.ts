@@ -229,7 +229,7 @@ export class PocketTransition implements PocketTransitionController {
     this.root.remove();
   }
 
-  private async confirmEntry(): Promise<void> {
+  async confirmEntry(): Promise<void> {
     if (!this.promptOpen || this.promptLoading) return;
     const onEnter = this.onEnterCallback;
     if (!onEnter) return;
@@ -270,7 +270,7 @@ export class PocketTransition implements PocketTransitionController {
     }
   }
 
-  private cancelEntry(): void {
+  cancelEntry(): void {
     if (!this.promptOpen) return;
     const onCancel = this.onCancelCallback;
     this.closePrompt();

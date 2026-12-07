@@ -22,7 +22,11 @@ export interface CinemaHost {
     sit(feet: Vec3, yaw: number, eyeHeight: number): boolean;
     stand(): boolean;
   };
-  readonly input: { isDown(action: 'forward' | 'back' | 'left' | 'right'): boolean };
+  readonly input: {
+    isDown(action: 'forward' | 'back' | 'left' | 'right'): boolean;
+    readonly gamepadMoveX?: number;
+    readonly gamepadMoveY?: number;
+  };
   reducedMotion(): boolean;
   announce(message: string): void;
   openProgramme(): void;
@@ -221,7 +225,7 @@ export class CinemaVenue {
     if (this.seatLabel) {
       const input = this.host.input;
       // Walking away is how a visitor leaves a seat: never a trap.
-      if (input.isDown('forward') || input.isDown('back') || input.isDown('left') || input.isDown('right')) this.stand();
+      if (input.isDown('forward') || input.isDown('back') || input.isDown('left') || input.isDown('right') || Math.abs(input.gamepadMoveX ?? 0) + Math.abs(input.gamepadMoveY ?? 0) > 0.25) this.stand();
     }
 
     this.playback.tick(dt);

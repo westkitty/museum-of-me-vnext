@@ -93,6 +93,7 @@ export function mountCinematicArrival(app: App): void {
     app.dismissArrival();
     app.ui.hud.setCinematicArrivalActive(false);
     window.removeEventListener('keydown', onKey, true);
+    offBack();
     root.classList.add('cinematic-arrival--leaving');
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     window.setTimeout(() => root.remove(), reduce ? 0 : 700);
@@ -137,10 +138,12 @@ export function mountCinematicArrival(app: App): void {
     dismiss();
   };
   window.addEventListener('keydown', onKey, true);
+  const offBack = app.input.on('back', () => { if (!dismissed) tryEnter(); });
   const start = { x: app.player.position.x, z: app.player.position.z, yaw: app.player.yaw };
   app.setArrivalUpdate(() => {
     if (!root.isConnected) {
       window.removeEventListener('keydown', onKey, true);
+      offBack();
       app.setArrivalUpdate(null);
       return;
     }
