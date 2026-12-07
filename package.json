@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "npm run build:collection && vite",
     "build": "npm run build:collection && tsc --noEmit && vite build",
+    "build:mac-app": "node scripts/build-mac-app.mjs",
     "build:pages": "npm run build && node scripts/prepare-pages-dist.mjs",
     "preview": "vite preview --port 4173",
     "typecheck": "tsc --noEmit",
