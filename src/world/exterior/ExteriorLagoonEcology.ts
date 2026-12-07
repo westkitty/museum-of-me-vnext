@@ -130,6 +130,8 @@ export class ExteriorLagoonEcology {
   private readonly crabPatrolPoints: readonly (readonly [number, number])[];
   private quality: QualityTier;
   private elapsed = 0;
+  private eelgrassAccum = 0;
+  private eelgrassInitialApplied = false;
   private disposed = false;
   private modelsRequested = false;
   private readonly assets?: Pick<AssetManager, 'load'>;
@@ -561,6 +563,7 @@ export class ExteriorLagoonEcology {
   private applyQualityCounts(): void {
     this.eelgrass.count = this.quality === 'low' ? 48 : this.quality === 'medium' ? 84 : 120;
     this.eelgrass.instanceMatrix.needsUpdate = true;
+    this.eelgrass.computeBoundingSphere();
     const activePier = this.quality === 'low' ? 5 : this.quality === 'medium' ? 8 : 10;
     const activeLagoon = this.quality === 'low' ? 4 : this.quality === 'medium' ? 6 : 8;
     this.pierFish.forEach((f, i) => { f.group.visible = i < activePier; });
@@ -580,7 +583,17 @@ export class ExteriorLagoonEcology {
       this.eelgrass.setMatrixAt(i, this.eelgrassDummy.matrix);
     }
     this.eelgrass.instanceMatrix.needsUpdate = true;
-    this.eelgrass.computeBoundingSphere();
+  }
+
+  private moveFish(agent: FishAgent, t: number): void {
+    if (!agent.group.visible) return;
+    const a = t * agent.speed + agent.phase;
+    const x = agent.cx + Math.cos(a) * agent.rx;
+    const z = agent.cz + Math.sin(a) * agent.rz;
+    const dx = -Math.sin(a) * agent.rx;
+    const dz = Math.cos(a) * agent.rz;
+    agent.group.position.set(x, agent.y + Math.sin(a * 2.1) * 0.04, z);
+    agent.group.rotation.y = Math.atan2(dx, dz) + agent.yawOffset;
   }
 
   setQuality(tier: QualityTier): void {
@@ -589,47 +602,48 @@ export class ExteriorLagoonEcology {
   }
 
   update(dt: number, reducedMotion: boolean, eye?: readonly [number, number, number]): void {
-    if (!this.modelsRequested && this.assets && eye && dt > 0) {
-      const nearPier = eye[2] > 165 && Math.abs(eye[0]) < 45;
-      const nearLagoon = Math.hypot(eye[0] - 88, eye[2] - 4) < 85;
-      if (nearPier || nearLagoon) {
+    const nearPier = !eye || (eye[2] > 140 && Math.abs(eye[0]) < 70);
+    const nearLagoon = !eye || Math.hypot(eye[0] - 88, eye[2] - 4) < 105;
+    if (!this.modelsRequested && this.assets && eye && dt > 0 && (nearPier || nearLagoon)) {
+      if ((eye[2] > 165 && Math.abs(eye[0]) < 45) || Math.hypot(eye[0] - 88, eye[2] - 4) < 85) {
         this.modelsRequested = true;
         void this.loadModels(this.assets);
       }
     }
     if (!reducedMotion) {
       this.elapsed = (this.elapsed + Math.min(dt, 0.1)) % 4096;
-      this.applyEelgrassTransforms(this.elapsed);
+      if (nearLagoon) {
+        this.eelgrassAccum += dt;
+        if (!this.eelgrassInitialApplied || dt === 0 || this.eelgrassAccum >= 1 / 30) {
+          this.eelgrassInitialApplied = true;
+          this.eelgrassAccum = 0;
+          this.applyEelgrassTransforms(this.elapsed);
+        }
+      }
       this.reviewSlot?.update(dt, eye);
     }
     const t = this.elapsed;
-    const moveFish = (agent: FishAgent) => {
-      if (!agent.group.visible) return;
-      const a = t * agent.speed + agent.phase;
-      const x = agent.cx + Math.cos(a) * agent.rx;
-      const z = agent.cz + Math.sin(a) * agent.rz;
-      const dx = -Math.sin(a) * agent.rx;
-      const dz = Math.cos(a) * agent.rz;
-      agent.group.position.set(x, agent.y + Math.sin(a * 2.1) * 0.04, z);
-      agent.group.rotation.y = Math.atan2(dx, dz) + agent.yawOffset;
-    };
-    this.pierFish.forEach(moveFish);
-    this.lagoonFish.forEach(moveFish);
+    if (nearPier) {
+      for (let i = 0; i < this.pierFish.length; i++) this.moveFish(this.pierFish[i], t);
+    }
+    if (nearLagoon) {
+      for (let i = 0; i < this.lagoonFish.length; i++) this.moveFish(this.lagoonFish[i], t);
 
-    // Slow sideways crab patrol back and forth along the sand-rock edge
-    const u = (Math.sin(t * 0.18) + 1) * 0.5 * (this.crabPatrolPoints.length - 1);
-    const idx = Math.min(this.crabPatrolPoints.length - 2, Math.floor(u));
-    const frac = u - idx;
-    const [ax, az] = this.crabPatrolPoints[idx];
-    const [bx, bz] = this.crabPatrolPoints[idx + 1];
-    this.crabGroup.position.set(ax + (bx - ax) * frac, GROUND_Y - 1.54, az + (bz - az) * frac);
-    this.crabGroup.rotation.y = Math.atan2(bx - ax, bz - az) + Math.PI * 0.5;
+      // Slow sideways crab patrol back and forth along the sand-rock edge
+      const u = (Math.sin(t * 0.18) + 1) * 0.5 * (this.crabPatrolPoints.length - 1);
+      const idx = Math.min(this.crabPatrolPoints.length - 2, Math.floor(u));
+      const frac = u - idx;
+      const [ax, az] = this.crabPatrolPoints[idx];
+      const [bx, bz] = this.crabPatrolPoints[idx + 1];
+      this.crabGroup.position.set(ax + (bx - ax) * frac, GROUND_Y - 1.54, az + (bz - az) * frac);
+      this.crabGroup.rotation.y = Math.atan2(bx - ax, bz - az) + Math.PI * 0.5;
 
-    // Tidepool hermit crab: emerges briefly from rock cover on a 19 s staggered cycle
-    const hc = (t + 4.3) % 19;
-    const hEmergence = hc < 4 ? Math.sin((hc / 4) * Math.PI) : 0;
-    this.hermitCrabGroup.position.set(134.1 + hEmergence * 0.55, -0.78, 34.8 - hEmergence * 0.45);
-    this.hermitCrabGroup.rotation.y = Math.atan2(0.55, -0.45);
+      // Tidepool hermit crab: emerges briefly from rock cover on a 19 s staggered cycle
+      const hc = (t + 4.3) % 19;
+      const hEmergence = hc < 4 ? Math.sin((hc / 4) * Math.PI) : 0;
+      this.hermitCrabGroup.position.set(134.1 + hEmergence * 0.55, -0.78, 34.8 - hEmergence * 0.45);
+      this.hermitCrabGroup.rotation.y = Math.atan2(0.55, -0.45);
+    }
 
     // Subtle anemone pulse only when visitor is nearby (<= 40 m from tidepool)
     if (!eye || Math.hypot(eye[0] - 136, eye[2] - 36) < 40) {
@@ -640,35 +654,39 @@ export class ExteriorLagoonEcology {
       });
     }
 
-    // Camouflaged sandy-bottom flatfish: still ~82% of 23 s cycle, then short low swim
-    const fc = (t + 7.1) % 23;
-    const swimU = fc > 18.8 ? (fc - 18.8) / 4.2 : 0;
-    const leg = Math.floor((t + 7.1) / 23) % 2;
-    const fFromX = leg === 0 ? 82 : 84.4;
-    const fToX = leg === 0 ? 84.4 : 82;
-    const fFromZ = leg === 0 ? 18 : 19.2;
-    const fToZ = leg === 0 ? 19.2 : 18;
-    const easeSwim = swimU * swimU * (3 - 2 * swimU);
-    this.flatfishGroup.position.set(
-      fFromX + (fToX - fFromX) * easeSwim,
-      GROUND_Y - 1.64 + Math.sin(swimU * Math.PI) * 0.08,
-      fFromZ + (fToZ - fFromZ) * easeSwim,
-    );
-    this.flatfishGroup.rotation.y = Math.atan2(fToX - fFromX, fToZ - fFromZ);
+    if (nearLagoon) {
+      // Camouflaged sandy-bottom flatfish: still ~82% of 23 s cycle, then short low swim
+      const fc = (t + 7.1) % 23;
+      const swimU = fc > 18.8 ? (fc - 18.8) / 4.2 : 0;
+      const leg = Math.floor((t + 7.1) / 23) % 2;
+      const fFromX = leg === 0 ? 82 : 84.4;
+      const fToX = leg === 0 ? 84.4 : 82;
+      const fFromZ = leg === 0 ? 18 : 19.2;
+      const fToZ = leg === 0 ? 19.2 : 18;
+      const easeSwim = swimU * swimU * (3 - 2 * swimU);
+      this.flatfishGroup.position.set(
+        fFromX + (fToX - fFromX) * easeSwim,
+        GROUND_Y - 1.64 + Math.sin(swimU * Math.PI) * 0.08,
+        fFromZ + (fToZ - fFromZ) * easeSwim,
+      );
+      this.flatfishGroup.rotation.y = Math.atan2(fToX - fFromX, fToZ - fFromZ);
+    }
 
-    // Outer-water harbor seal surfacing beyond the south pier on a rare 47 s staggered cycle
-    const sc = (t + 11.7) % 47;
-    const surfaced = sc < 6.5 ? Math.sin((sc / 6.5) * Math.PI) : 0;
-    this.sealGroup.position.set(14, GROUND_Y - 1.35 + surfaced * 1.15, 236);
-    this.sealGroup.rotation.y = Math.sin(t * 0.5) * 0.35 - Math.PI * 0.7;
-    if (sc < 8.5) {
-      const wakeU = sc / 8.5;
-      this.sealWakeRing.visible = true;
-      this.sealWakeRing.scale.setScalar(1 + wakeU * 2.6);
-      this.sealWakeMat.opacity = (1 - wakeU) * 0.34;
-    } else {
-      this.sealWakeRing.visible = false;
-      this.sealWakeMat.opacity = 0;
+    if (nearPier) {
+      // Outer-water harbor seal surfacing beyond the south pier on a rare 47 s staggered cycle
+      const sc = (t + 11.7) % 47;
+      const surfaced = sc < 6.5 ? Math.sin((sc / 6.5) * Math.PI) : 0;
+      this.sealGroup.position.set(14, GROUND_Y - 1.35 + surfaced * 1.15, 236);
+      this.sealGroup.rotation.y = Math.sin(t * 0.5) * 0.35 - Math.PI * 0.7;
+      if (sc < 8.5) {
+        const wakeU = sc / 8.5;
+        this.sealWakeRing.visible = true;
+        this.sealWakeRing.scale.setScalar(1 + wakeU * 2.6);
+        this.sealWakeMat.opacity = (1 - wakeU) * 0.34;
+      } else {
+        this.sealWakeRing.visible = false;
+        this.sealWakeMat.opacity = 0;
+      }
     }
 
     // 8. Northern eelgrass-edge shoal (sleeps > 55 m away)
@@ -721,7 +739,7 @@ export class ExteriorLagoonEcology {
 
     // 13. Juvenile Chinook pair cruising north lagoon pocket
     if (!eye || Math.hypot(eye[0] - 94, eye[2] + 36) < 55) {
-      this.chinookPair.forEach(moveFish);
+      for (let i = 0; i < this.chinookPair.length; i++) this.moveFish(this.chinookPair[i], t);
     }
 
     // 14. Tidepool lower-basin sculpin

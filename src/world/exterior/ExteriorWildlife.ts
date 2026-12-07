@@ -241,8 +241,9 @@ export class ExteriorWildlife {
       let tx = 0, ty = 0, tz = 0;
       if (eye) {
         const dx = p.x - eye[0], dy = p.y - eye[1], dz = p.z - eye[2];
-        const d = Math.hypot(dx, dy, dz);
-        if (d < BUTTERFLY_STARTLE_RADIUS) {
+        const dSq = dx * dx + dy * dy + dz * dz;
+        if (dSq < BUTTERFLY_STARTLE_RADIUS * BUTTERFLY_STARTLE_RADIUS) {
+          const d = Math.sqrt(dSq);
           const push = (BUTTERFLY_STARTLE_RADIUS - d) * 0.6;
           const h = Math.hypot(dx, dz) || 1;
           tx = (dx / h) * push; tz = (dz / h) * push; ty = push * 0.5;
@@ -280,8 +281,11 @@ export class ExteriorWildlife {
       const s = this.fishSites[i];
       if (eye && dt > 0 && eye[1] < 4) {
         // Fish scatter (speed up along their own orbit) from a visitor at the water's edge.
-        const d = Math.hypot(s.x - eye[0], s.z - eye[2]);
-        if (d < FISH_FLEE_RADIUS) this.fishFlee[i] += dt * 1.6 * (1 - d / FISH_FLEE_RADIUS);
+        const dx = s.x - eye[0], dz = s.z - eye[2];
+        const dSq = dx * dx + dz * dz;
+        if (dSq < FISH_FLEE_RADIUS * FISH_FLEE_RADIUS) {
+          this.fishFlee[i] += dt * 1.6 * (1 - Math.sqrt(dSq) / FISH_FLEE_RADIUS);
+        }
       }
       this.fishAt(s, i, t, p);
       this.fishAt(s, i, t + HEADING_DT, q);
@@ -292,9 +296,9 @@ export class ExteriorWildlife {
       this.temp.updateMatrix();
       this.fish.setMatrixAt(i, this.temp.matrix);
     }
-    for (const mesh of [this.butterflies, this.birds, this.fish]) {
-      mesh.instanceMatrix.needsUpdate = true;
-    }
+    this.butterflies.instanceMatrix.needsUpdate = true;
+    this.birds.instanceMatrix.needsUpdate = true;
+    this.fish.instanceMatrix.needsUpdate = true;
   }
 
   /**
