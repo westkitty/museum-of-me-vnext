@@ -1,0 +1,5 @@
+# Antigravity — Phase 1 launch prompt
+
+Open westkitty/museum-of-me-vnext on the pushed handoff branch docs/drakken-menagerie-handoff-20261213 (or an isolated development branch based on it). Read docs/plans/drakken-menagerie/README.md and references/manifest.json in that directory. Verify the four WebP files against references/SHA256SUMS and inspect all four images directly. They are mandatory Skymourn visual authority. Follow the contract, not a new conceptual plan. Use the lowest included capable model at moderate reasoning and existing tools only.
+
+Execute Phase 1 only: create the working development-only qualification chamber and build Lyriboris and Skymourn prototypes from verified existing models/references. Preserve dirty worktrees and all original assets; no unrelated changes, paid tools, merge, push, deployment or production activation. Run the relevant checks and provide the actual working preview, exact launch command, comparable before/after views, motion/enrichment proof, measured diagnostics, changed files, and unresolved issues. One cohesive pass plus one bounded repair; report missing input honestly. Stop for owner approval before Phase 2.
