@@ -1,0 +1,59 @@
+{
+  "startedAt": "2026-12-13T22:04:23.649Z",
+  "uncapped": false,
+  "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+    "dpr": 1,
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "canvas": [
+      1440,
+      900
+    ],
+    "fov": 65
+  },
+  "tiers": {
+    "medium": {
+      "sequence:04a-final-bend": {
+        "times": [
+          14.457,
+          14.798,
+          15.051,
+          15.306,
+          15.571,
+          15.829,
+          16.081,
+          16.333
+        ],
+        "vaultTime": {
+          "tier": "medium",
+          "heroOptics": 1,
+          "fieldOptics": 0,
+          "candidate": "profile",
+          "crystals": 5849,
+          "motion": 0
+        }
+      },
+      "sequence:06-causeway-approach": {
+        "times": [
+          21.413,
+          21.69,
+          21.95,
+          22.216,
+          22.468,
+          22.719,
+          22.985,
+          23.237
+        ],
+        "vaultTime": {
+          "tier": "medium",
+          "heroOptics": 1,
+          "fieldOptics": 0,
+          "candidate": "profile",
+          "crystals": 5849,
+          "motion": 0
+        }
+      }
+    }
+  },
+  "pageErrors": []
+}

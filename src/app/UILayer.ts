@@ -114,6 +114,7 @@ export class UILayer {
       ],
       () => app.isOutside,
       () => app.isOutside ? app.exteriorWorld.collision : app.interiorWorld?.collision,
+      () => app.worldsVaultEnabled && !app.isOutside,
     );
     this.deep = new DeepPanel(app.journal, (id) => this.guideToExhibit(id), (id) => exhibitLocation(app, id));
     this.journal = new JournalPanel(app.journal, (id) => this.deep.openFor(id), () => this.visitThread.open(), {

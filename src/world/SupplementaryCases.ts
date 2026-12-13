@@ -34,6 +34,12 @@ export class SupplementaryCases {
     onOpen: (id: string, title: string, summary: string) => void,
     /** False when the caller drives `populateSteps` itself (the cooperative build). */
     populate = true,
+    /**
+     * Rotunda faces opened as a threshold (empty in every ordinary build; the
+     * opt-in WorldsVault graybox opens 'ne'). An open face's five cases move
+     * into two flank columns clear of the doorway; nothing else changes.
+     */
+    private readonly openFaces: ReadonlySet<string> = new Set(),
   ) {
     this.group.name = 'source-supplementary-cases';
     if (populate) runStepsSync(this.populateSteps(scope, interaction, journal, onOpen));
@@ -59,8 +65,10 @@ export class SupplementaryCases {
         const face = faces[index % faces.length];
         const dir = faceDirection(face);
         const slot = Math.floor(index / faces.length);
-        const lateral = (slot - 2) * 2.6;
-        const pos = place(dir, ROTUNDA_APOTHEM - 0.42, lateral, GROUND_Y + 1.7);
+        const [lateral, height] = this.openFaces.has(face)
+          ? supplementaryFlankSlot(slot)
+          : [(slot - 2) * 2.6, 1.7];
+        const pos = place(dir, ROTUNDA_APOTHEM - 0.42, lateral, GROUND_Y + height);
         const caseGroup = this.buildCase(scope, spec.title, spec.stage, spec.summary, spec.accent, pos, dir);
         caseGroup.name = `supplementary:${spec.id}`;
         caseGroup.userData = { sourceId: spec.id, vNext: SUPPLEMENTARY_TO_VNEXT[spec.id] };
@@ -188,3 +196,15 @@ export class SupplementaryCases {
     this.group.removeFromParent();
   }
 }
+
+/**
+ * Slot layout on a Rotunda face whose centre is an open doorway (5 m wide):
+ * two columns flanking it, three cases high on the left and two on the right,
+ * each 1.62 m case clear of the opening and of the corner pilasters.
+ */
+export function supplementaryFlankSlot(slot: number): [lateral: number, height: number] {
+  const left = slot < 3;
+  const row = left ? slot : slot - 3;
+  return [left ? -4.15 : 4.15, 1.25 + row * 1.3];
+}
+

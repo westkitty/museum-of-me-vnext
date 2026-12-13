@@ -3,7 +3,7 @@ import { PLAYER_HEIGHT } from '../src/player/PlayerController';
 import { buildMuseum, walkRoute, walkSegment } from './helpers/walk';
 import { canonicalRoute } from '../src/world/route';
 import {
-  PLACEMENTS, WINGS, zoneAt, zoneAtXYZ, ZONES,
+  PLACEMENTS, WINGS, zoneAt, zoneAtXYZ, ZONES, setWorldsVaultZoneActive,
   SANCTUARY_DIR, SANCTUARY_RAMP_FROM, SANCTUARY_RAMP_TO, SANCTUARY_FLOOR_Y,
   SANCTUARY_CENTER, GROUND_Y, place, PLINTH_RADIUS, PLINTH_TOP_Y,
   STAIRS, stairApproach, stairArcPoint, faceDirection, LEVEL_1_Y, stairLanding, stairArrivalFace,
@@ -156,8 +156,19 @@ describe('zones', () => {
   });
 
   it('resolves every zone centre to itself', () => {
+    // WorldsVault is a dormant development zone: its centre resolves to itself
+    // only while its gate is active, and nothing resolves to it otherwise.
+    setWorldsVaultZoneActive(true);
+    try {
+      for (const z of ZONES) {
+        expect(zoneAt(z.center), `${z.id}`).toBe(z.id);
+      }
+    } finally {
+      setWorldsVaultZoneActive(false);
+    }
     for (const z of ZONES) {
-      expect(zoneAt(z.center), `${z.id}`).toBe(z.id);
+      if (z.id === 'worldsvault') expect(zoneAt(z.center)).not.toBe('worldsvault');
+      else expect(zoneAt(z.center), `${z.id}`).toBe(z.id);
     }
   });
 

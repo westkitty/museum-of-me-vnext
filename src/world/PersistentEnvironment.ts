@@ -30,9 +30,9 @@ export class PersistentEnvironment {
   private readonly colorFields: ExhibitColorFields;
   private visibilityKey = '';
 
-  constructor(private readonly scope: ResourceScope) {
+  constructor(private readonly scope: ResourceScope, options: { readonly worldsVaultEntry?: boolean } = {}) {
     this.group.name = 'persistent-environment';
-    this.dressing = new EnvironmentDressing(scope);
+    this.dressing = new EnvironmentDressing(scope, options.worldsVaultEntry === true);
     this.colorFields = new ExhibitColorFields(scope);
   }
 

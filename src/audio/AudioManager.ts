@@ -34,6 +34,9 @@ const BEDS: Record<ZoneId, ZoneBed> = {
   sanctuary: { base: 58,  cutoff: 260, level: 0.20, noise: 0.04, label: 'Very quiet' },
   // Room tone only (no music): a hushed, carpeted auditorium.
   cinema:    { base: 52,  cutoff: 240, level: 0.14, noise: 0.03, label: 'A hushed, carpeted auditorium' },
+  // WorldsVault graybox (development opt-in): silent by design. Its acoustic
+  // discovery is a separate, unstarted piece of work, not part of this bed.
+  worldsvault: { base: 40, cutoff: 200, level: 0, noise: 0, label: 'Silence below the museum' },
 };
 
 const CROSSFADE_SECONDS = 2.2;

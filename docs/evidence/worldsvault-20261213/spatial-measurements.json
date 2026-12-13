@@ -1,0 +1,884 @@
+{
+  "generated": "2026-12-13T18:19:55.424Z",
+  "spec": {
+    "version": "0.1.0-graybox",
+    "status": "PROTOTYPE CANDIDATE. Adjustable graybox dimensions for owner review of scale and reveal. Not approved, not final art, not production.",
+    "sha256": "7ed7f508f5d43a7fab55544443f0d2cfb8e4dedf3224760fafdd95b400a68b29"
+  },
+  "coordinateSystem": {
+    "units": "metres",
+    "up": "+Y",
+    "north": "-Z",
+    "east": "+X",
+    "frameA": "Physical interior museum world. The spiral lies beneath the existing museum, inside the interior world's coordinates.",
+    "frameB": "Vault frame. Everything after the concealed seam is drawn and collided at frameA + frameB.offset. The seam carries the visitor by exactly that offset at an occluded point where both frames hold identical tunnel geometry.",
+    "logicalProjection": "Maps and elevations draw the route in frame A and the Geode in its logical place beneath the museum, with apparent elevations taken from vault.apparent. Physical depth and apparent depth are reported separately."
+  },
+  "entry": {
+    "face": "ne",
+    "doorWidth": 5,
+    "doorHeight": 4.6,
+    "faceCentre": [
+      11.31,
+      0,
+      -11.31
+    ],
+    "rotundaAcrossFlats": 32,
+    "entryCut": {
+      "sFrom": 2.4,
+      "sTo": 21.5
+    }
+  },
+  "route": {
+    "physicalLengthM": 467.2,
+    "rampLengthM": 455.2,
+    "entryStepsLengthM": 12,
+    "descentM": 42.5,
+    "lowestWalkwayY": -42.46,
+    "maxRampGrade": 0.1,
+    "minClearHeightM": 4.4,
+    "minWalkableWidthM": 4.8,
+    "headroomOverPlayerM": 2.62,
+    "segments": [
+      {
+        "id": "threshold",
+        "kind": "straight",
+        "s0": 0,
+        "s1": 2.5,
+        "length": 2.5,
+        "grade": 0,
+        "gradePercent": 0,
+        "steps": false,
+        "radius": null,
+        "turnDeg": null,
+        "halfWidth": 2.4,
+        "walkableWidth": 4.8,
+        "clearHeight": 4.4,
+        "mineral": 0,
+        "endsAt": {
+          "x": 11.31,
+          "y": 0,
+          "z": -11.31,
+          "radiusFromRotundaCentre": 16,
+          "bearingDeg": 45
+        }
+      },
+      {
+        "id": "entry-steps",
+        "kind": "straight",
+        "s0": 2.5,
+        "s1": 14.5,
+        "length": 12,
+        "grade": -0.45,
+        "gradePercent": 45,
+        "steps": true,
+        "radius": null,
+        "turnDeg": null,
+        "halfWidth": 2.4,
+        "walkableWidth": 4.8,
+        "clearHeight": 4.4,
+        "mineral": 0,
+        "endsAt": {
+          "x": 19.8,
+          "y": -5.4,
+          "z": -19.8,
+          "radiusFromRotundaCentre": 28,
+          "bearingDeg": 45
+        }
+      },
+      {
+        "id": "excavation",
+        "kind": "straight",
+        "s0": 14.5,
+        "s1": 36.5,
+        "length": 22,
+        "grade": -0.1,
+        "gradePercent": 10,
+        "steps": false,
+        "radius": null,
+        "turnDeg": null,
+        "halfWidth": 2.6,
+        "walkableWidth": 5.2,
+        "clearHeight": 4.4,
+        "mineral": 0,
+        "endsAt": {
+          "x": 35.36,
+          "y": -7.6,
+          "z": -35.36,
+          "radiusFromRotundaCentre": 50,
+          "bearingDeg": 45
+        }
+      },
+      {
+        "id": "turn-east",
+        "kind": "arc",
+        "s0": 36.5,
+        "s1": 64.77,
+        "length": 28.27,
+        "grade": -0.1,
+        "gradePercent": 10,
+        "steps": false,
+        "radius": 18,
+        "turnDeg": 90,
+        "halfWidth": 2.7,
+        "walkableWidth": 5.4,
+        "clearHeight": 4.6,
+        "mineral": 0.04,
+        "endsAt": {
+          "x": 60.81,
+          "y": -10.43,
+          "z": -35.36,
+          "radiusFromRotundaCentre": 70.3,
+          "bearingDeg": 59.8
+        }
+      },
+      {
+        "id": "spiral-east",
+        "kind": "arc",
+        "s0": 64.77,
+        "s1": 140.17,
+        "length": 75.4,
+        "grade": -0.1,
+        "gradePercent": 10,
+        "steps": false,
+        "radius": 72,
+        "turnDeg": 60,
+        "halfWidth": 2.8,
+        "walkableWidth": 5.6,
+        "clearHeight": 4.8,
+        "mineral": 0.12,
+        "endsAt": {
+          "x": 79.45,
+          "y": -17.97,
+          "z": 34.19,
+          "radiusFromRotundaCentre": 86.5,
+          "bearingDeg": 113.3
+        }
+      },
+      {
+        "id": "spiral-south",
+        "kind": "arc",
+        "s0": 140.17,
+        "s1": 236.51,
+        "length": 96.34,
+        "grade": -0.1,
+        "gradePercent": 10,
+        "steps": false,
+        "radius": 92,
+        "turnDeg": 60,
+        "halfWidth": 2.9,
+        "walkableWidth": 5.8,
+        "clearHeight": 5.2,
+        "mineral": 0.32,
+        "endsAt": {
+          "x": 14.39,
+          "y": -27.6,
+          "z": 99.25,
+          "radiusFromRotundaCentre": 100.3,
+          "bearingDeg": 171.7
+        }
+      },
+      {
+        "id": "spiral-southwest",
+        "kind": "arc",
+        "s0": 236.51,
+        "s1": 353.8,
+        "length": 117.29,
+        "grade": -0.1,
+        "gradePercent": 10,
+        "steps": false,
+        "radius": 112,
+        "turnDeg": 60,
+        "halfWidth": 3,
+        "walkableWidth": 6,
+        "clearHeight": 5.8,
+        "mineral": 0.55,
+        "endsAt": {
+          "x": -93.79,
+          "y": -39.33,
+          "z": 70.26,
+          "radiusFromRotundaCentre": 117.2,
+          "bearingDeg": 233.2
+        }
+      },
+      {
+        "id": "inward-turn",
+        "kind": "arc",
+        "s0": 353.8,
+        "s1": 382.08,
+        "length": 28.27,
+        "grade": -0.1,
+        "gradePercent": 10,
+        "steps": false,
+        "radius": 18,
+        "turnDeg": 90,
+        "halfWidth": 3,
+        "walkableWidth": 6,
+        "clearHeight": 6.2,
+        "mineral": 0.7,
+        "endsAt": {
+          "x": -93.79,
+          "y": -42.16,
+          "z": 44.8,
+          "radiusFromRotundaCentre": 103.9,
+          "bearingDeg": 244.5
+        }
+      },
+      {
+        "id": "inward-approach",
+        "kind": "straight",
+        "s0": 382.08,
+        "s1": 388.08,
+        "length": 6,
+        "grade": -0.05,
+        "gradePercent": 5,
+        "steps": false,
+        "radius": null,
+        "turnDeg": null,
+        "halfWidth": 3,
+        "walkableWidth": 6,
+        "clearHeight": 6.4,
+        "mineral": 0.78,
+        "endsAt": {
+          "x": -89.55,
+          "y": -42.46,
+          "z": 40.56,
+          "radiusFromRotundaCentre": 98.3,
+          "bearingDeg": 245.6
+        }
+      },
+      {
+        "id": "final-bend-a",
+        "kind": "arc",
+        "s0": 388.08,
+        "s1": 422.63,
+        "length": 34.56,
+        "grade": 0,
+        "gradePercent": 0,
+        "steps": false,
+        "radius": 22,
+        "turnDeg": 90,
+        "halfWidth": 3,
+        "walkableWidth": 6,
+        "clearHeight": 6.6,
+        "mineral": 0.86,
+        "endsAt": {
+          "x": -58.44,
+          "y": -42.46,
+          "z": 40.56,
+          "radiusFromRotundaCentre": 71.1,
+          "bearingDeg": 235.2
+        }
+      },
+      {
+        "id": "final-bend-b",
+        "kind": "arc",
+        "s0": 422.63,
+        "s1": 457.19,
+        "length": 34.56,
+        "grade": 0,
+        "gradePercent": 0,
+        "steps": false,
+        "radius": 22,
+        "turnDeg": -90,
+        "halfWidth": 3,
+        "walkableWidth": 6,
+        "clearHeight": 6.8,
+        "mineral": 0.94,
+        "endsAt": {
+          "x": -27.32,
+          "y": -42.46,
+          "z": 40.56,
+          "radiusFromRotundaCentre": 48.9,
+          "bearingDeg": 214
+        }
+      },
+      {
+        "id": "threshold-straight",
+        "kind": "straight",
+        "s0": 457.19,
+        "s1": 467.19,
+        "length": 10,
+        "grade": 0,
+        "gradePercent": 0,
+        "steps": false,
+        "radius": null,
+        "turnDeg": null,
+        "halfWidth": 3.2,
+        "walkableWidth": 6.4,
+        "clearHeight": 7.2,
+        "mineral": 1,
+        "endsAt": {
+          "x": -20.25,
+          "y": -42.46,
+          "z": 33.49,
+          "radiusFromRotundaCentre": 39.1,
+          "bearingDeg": 211.2
+        }
+      }
+    ]
+  },
+  "seam": {
+    "s": 422.63,
+    "overlapM": 40,
+    "frameATunnelEndS": 462.63,
+    "frameBTunnelStartS": 382.63,
+    "frameBOffset": [
+      2600,
+      0,
+      0
+    ],
+    "seamPointFrameA": [
+      -58.44,
+      -42.46,
+      40.56
+    ],
+    "concealment": "Two opposed 90 degree bends of radius 22 m. With tunnel visual half-width 3.4 m the widest sightline around one bend covers 2*acos(18.6/25.4) = 85.9 degrees < 90, so no point before the seam sees the final straight or the portal, and no point after it sees the spiral beyond the overlap."
+  },
+  "vault": {
+    "shellRadiusM": 120,
+    "shellVerticalRadiusM": 124,
+    "acrossM": 240,
+    "tallM": 248,
+    "causewayWidthM": 8,
+    "causewayFreeSpanM": 102,
+    "platformDiameterM": 36,
+    "geodeCentreVirtual": [
+      64.6,
+      -42.46,
+      -51.36
+    ],
+    "geodeCentreWorld": [
+      2664.6,
+      -42.46,
+      -51.36
+    ],
+    "physical": {
+      "platformY": -42.46,
+      "roofY": 81.54,
+      "abyssY": -166.46,
+      "platformDepthBelowRotundaFloorM": 42.5
+    },
+    "apparent": {
+      "roofY": -40,
+      "platformY": -160,
+      "abyssY": -280,
+      "note": "Logical projection only: after the seam the Geode platform reads at apparentY; physical frame-B heights are listed under physical."
+    },
+    "apparentOfPortal": -160,
+    "facets": {
+      "count": 16,
+      "spanRangeM": [
+        40.8,
+        79
+      ],
+      "totalAreaM2": 31509,
+      "shellCoverageFraction": 0.174,
+      "aboveHorizon": 9,
+      "belowHorizon": 7,
+      "elevationRangeDeg": [
+        -55.4,
+        65
+      ],
+      "rows": [
+        {
+          "id": 0,
+          "spanM": 60.7,
+          "vertices": 8,
+          "areaM2": 1876,
+          "centreFromPlatform": [
+            36.5,
+            40.4,
+            89.5
+          ],
+          "distanceM": 104.8,
+          "elevationDeg": 22.7,
+          "angularSpanDeg": 32.3
+        },
+        {
+          "id": 1,
+          "spanM": 68.7,
+          "vertices": 9,
+          "areaM2": 2125,
+          "centreFromPlatform": [
+            4.7,
+            -59.3,
+            -84.7
+          ],
+          "distanceM": 103.6,
+          "elevationDeg": -35,
+          "angularSpanDeg": 36.7
+        },
+        {
+          "id": 2,
+          "spanM": 72,
+          "vertices": 6,
+          "areaM2": 2113,
+          "centreFromPlatform": [
+            -9.7,
+            -22.5,
+            100
+          ],
+          "distanceM": 103,
+          "elevationDeg": -12.6,
+          "angularSpanDeg": 38.5
+        },
+        {
+          "id": 3,
+          "spanM": 41,
+          "vertices": 9,
+          "areaM2": 910,
+          "centreFromPlatform": [
+            -44.5,
+            3.3,
+            -97.4
+          ],
+          "distanceM": 107.1,
+          "elevationDeg": 1.8,
+          "angularSpanDeg": 21.6
+        },
+        {
+          "id": 4,
+          "spanM": 52.8,
+          "vertices": 8,
+          "areaM2": 1604,
+          "centreFromPlatform": [
+            -69,
+            -54,
+            -59.3
+          ],
+          "distanceM": 105.8,
+          "elevationDeg": -30.7,
+          "angularSpanDeg": 28
+        },
+        {
+          "id": 5,
+          "spanM": 51.6,
+          "vertices": 7,
+          "areaM2": 1331,
+          "centreFromPlatform": [
+            -33,
+            -87.2,
+            50.3
+          ],
+          "distanceM": 106,
+          "elevationDeg": -55.4,
+          "angularSpanDeg": 27.3
+        },
+        {
+          "id": 6,
+          "spanM": 79,
+          "vertices": 6,
+          "areaM2": 3225,
+          "centreFromPlatform": [
+            64.9,
+            -64.6,
+            -44.3
+          ],
+          "distanceM": 101.7,
+          "elevationDeg": -39.5,
+          "angularSpanDeg": 42.5
+        },
+        {
+          "id": 7,
+          "spanM": 63.6,
+          "vertices": 7,
+          "areaM2": 1886,
+          "centreFromPlatform": [
+            59.1,
+            81.5,
+            -27.3
+          ],
+          "distanceM": 104.3,
+          "elevationDeg": 51.4,
+          "angularSpanDeg": 33.9
+        },
+        {
+          "id": 8,
+          "spanM": 67.1,
+          "vertices": 9,
+          "areaM2": 2303,
+          "centreFromPlatform": [
+            -90.8,
+            -46.5,
+            19.1
+          ],
+          "distanceM": 103.8,
+          "elevationDeg": -26.6,
+          "angularSpanDeg": 35.8
+        },
+        {
+          "id": 9,
+          "spanM": 76.3,
+          "vertices": 8,
+          "areaM2": 3385,
+          "centreFromPlatform": [
+            88.2,
+            45.8,
+            24.1
+          ],
+          "distanceM": 102.2,
+          "elevationDeg": 26.6,
+          "angularSpanDeg": 41
+        },
+        {
+          "id": 10,
+          "spanM": 40.8,
+          "vertices": 9,
+          "areaM2": 918,
+          "centreFromPlatform": [
+            -44.2,
+            92.6,
+            30.8
+          ],
+          "distanceM": 107.1,
+          "elevationDeg": 59.8,
+          "angularSpanDeg": 21.5
+        },
+        {
+          "id": 11,
+          "spanM": 75,
+          "vertices": 8,
+          "areaM2": 2827,
+          "centreFromPlatform": [
+            74,
+            -16,
+            69.1
+          ],
+          "distanceM": 102.5,
+          "elevationDeg": -9,
+          "angularSpanDeg": 40.2
+        },
+        {
+          "id": 12,
+          "spanM": 52.4,
+          "vertices": 6,
+          "areaM2": 1344,
+          "centreFromPlatform": [
+            66.6,
+            25.4,
+            -78.3
+          ],
+          "distanceM": 105.9,
+          "elevationDeg": 13.9,
+          "angularSpanDeg": 27.8
+        },
+        {
+          "id": 13,
+          "spanM": 68.2,
+          "vertices": 9,
+          "areaM2": 2782,
+          "centreFromPlatform": [
+            -28.1,
+            93.9,
+            -33.6
+          ],
+          "distanceM": 103.6,
+          "elevationDeg": 65,
+          "angularSpanDeg": 36.4
+        },
+        {
+          "id": 14,
+          "spanM": 63.2,
+          "vertices": 7,
+          "areaM2": 1752,
+          "centreFromPlatform": [
+            -87.9,
+            38.1,
+            -41.6
+          ],
+          "distanceM": 104.4,
+          "elevationDeg": 21.4,
+          "angularSpanDeg": 33.7
+        },
+        {
+          "id": 15,
+          "spanM": 52.3,
+          "vertices": 8,
+          "areaM2": 1128,
+          "centreFromPlatform": [
+            0.4,
+            60.7,
+            -86.8
+          ],
+          "distanceM": 105.9,
+          "elevationDeg": 35,
+          "angularSpanDeg": 27.7
+        }
+      ]
+    }
+  },
+  "protectedVolumes": {
+    "minDistanceToSanctuaryM": 43.2,
+    "flightPadClearanceM": 10.3
+  },
+  "collision": {
+    "ramps": 281,
+    "walls": 899,
+    "floors": 2,
+    "total": 1182,
+    "recoveryAnchors": 25
+  },
+  "timing": {
+    "nominal": {
+      "routeToPlinthM": 584.8,
+      "walkSeconds": 172,
+      "sprintSeconds": 37.7,
+      "walkSpeed": 3.4,
+      "runSpeed": 15.5
+    },
+    "headlessController": {
+      "method": "PlayerController fixed steps at 60 Hz, steering at a 2.5 m lookahead, real museum + WorldsVault collision (no rendering)",
+      "walkIn": {
+        "seconds": 172.2,
+        "reached": true,
+        "maxDropBelowRouteM": 0,
+        "seamCrossings": 1
+      },
+      "walkOut": {
+        "seconds": 171.9,
+        "reached": true,
+        "maxDropBelowRouteM": 0,
+        "seamCrossings": 1
+      },
+      "sprintIn": {
+        "seconds": 38.1,
+        "reached": true,
+        "maxDropBelowRouteM": 0
+      },
+      "sprintOut": {
+        "seconds": 37.9,
+        "reached": true,
+        "maxDropBelowRouteM": 0
+      },
+      "recoveries": 0
+    }
+  },
+  "recoveryAnchors": [
+    {
+      "id": "route:3",
+      "frame": "A",
+      "position": [
+        11.67,
+        -0.22,
+        -11.67
+      ]
+    },
+    {
+      "id": "route:27",
+      "frame": "A",
+      "position": [
+        28.64,
+        -6.65,
+        -28.64
+      ]
+    },
+    {
+      "id": "route:51",
+      "frame": "A",
+      "position": [
+        48.45,
+        -9.05,
+        -40.62
+      ]
+    },
+    {
+      "id": "route:75",
+      "frame": "A",
+      "position": [
+        67.5,
+        -11.45,
+        -27.64
+      ]
+    },
+    {
+      "id": "route:99",
+      "frame": "A",
+      "position": [
+        78.46,
+        -13.85,
+        -6.41
+      ]
+    },
+    {
+      "id": "route:123",
+      "frame": "A",
+      "position": [
+        81.88,
+        -16.25,
+        17.23
+      ]
+    },
+    {
+      "id": "route:147",
+      "frame": "A",
+      "position": [
+        77.44,
+        -18.65,
+        40.71
+      ]
+    },
+    {
+      "id": "route:171",
+      "frame": "A",
+      "position": [
+        66.67,
+        -21.05,
+        62.09
+      ]
+    },
+    {
+      "id": "route:195",
+      "frame": "A",
+      "position": [
+        50.76,
+        -23.45,
+        79.97
+      ]
+    },
+    {
+      "id": "route:219",
+      "frame": "A",
+      "position": [
+        30.78,
+        -25.85,
+        93.13
+      ]
+    },
+    {
+      "id": "route:243",
+      "frame": "A",
+      "position": [
+        8.08,
+        -28.25,
+        100.74
+      ]
+    },
+    {
+      "id": "route:267",
+      "frame": "A",
+      "position": [
+        -15.76,
+        -30.65,
+        103.05
+      ]
+    },
+    {
+      "id": "route:291",
+      "frame": "A",
+      "position": [
+        -39.55,
+        -33.05,
+        100.25
+      ]
+    },
+    {
+      "id": "route:315",
+      "frame": "A",
+      "position": [
+        -62.2,
+        -35.45,
+        92.44
+      ]
+    },
+    {
+      "id": "route:339",
+      "frame": "A",
+      "position": [
+        -82.67,
+        -37.85,
+        80
+      ]
+    },
+    {
+      "id": "route:363",
+      "frame": "A",
+      "position": [
+        -98.38,
+        -40.25,
+        62.4
+      ]
+    },
+    {
+      "id": "route:387",
+      "frame": "A",
+      "position": [
+        -90.31,
+        -42.4,
+        41.32
+      ]
+    },
+    {
+      "id": "route:411",
+      "frame": "A",
+      "position": [
+        -68.41,
+        -42.46,
+        34.84
+      ]
+    },
+    {
+      "id": "route:435",
+      "frame": "B",
+      "position": [
+        2552.25,
+        -42.46,
+        46.45
+      ]
+    },
+    {
+      "id": "route:459",
+      "frame": "B",
+      "position": [
+        2573.96,
+        -42.46,
+        39.28
+      ]
+    },
+    {
+      "id": "causeway:24",
+      "frame": "B",
+      "position": [
+        2596.72,
+        -42.46,
+        16.52
+      ]
+    },
+    {
+      "id": "causeway:48",
+      "frame": "B",
+      "position": [
+        2613.69,
+        -42.46,
+        -0.45
+      ]
+    },
+    {
+      "id": "causeway:72",
+      "frame": "B",
+      "position": [
+        2630.66,
+        -42.46,
+        -17.42
+      ]
+    },
+    {
+      "id": "causeway:96",
+      "frame": "B",
+      "position": [
+        2647.63,
+        -42.46,
+        -34.39
+      ]
+    },
+    {
+      "id": "platform",
+      "frame": "B",
+      "position": [
+        2662.2,
+        -42.46,
+        -48.96
+      ]
+    }
+  ]
+}

@@ -12,6 +12,7 @@ import type { Journal } from '../state/Journal';
 import type { ActiveVisitThread } from '../state/VisitThread';
 import type { VisitorPreferences } from '../state/Preferences';
 import { ISLAND_OUTLINE, LAGOON_SURFACE_OUTLINE, PATH_CENTERLINES, PIER_CENTERLINE } from '../world/exterior/IslandSiteLayout';
+import { WORLDSVAULT_ROUTE, WORLDSVAULT_SPEC, toLogical } from '../world/worldsvault/routeSpec';
 import { ISLAND_LANDMARKS, MUSEUM_ENTRANCE_TARGET, planVisitorRoute, visitorRouteDistance } from '../world/visitorRoute';
 import './uplift2-C.css';
 
@@ -160,6 +161,8 @@ export class MapPanel extends Panel {
     /** Outside, the plan of the interior must not show the visitor's position. */
     private readonly isOutside: () => boolean = () => false,
     private readonly getCollision: () => CollisionWorld | undefined = () => undefined,
+    /** WorldsVault development graybox opted in (default false: nothing is drawn). */
+    private readonly worldsVaultShown: () => boolean = () => false,
   ) {
     super('map', 'Museum map', 'Where you are');
   }
@@ -204,6 +207,32 @@ export class MapPanel extends Panel {
     if (!this.isOpen) return;
     this.render();
     this.body.focus();
+  }
+
+  /**
+   * WorldsVault (development graybox only): the descent from the Rotunda's NE
+   * doorway and, at its logical place, the causeway and platform. Drawn from
+   * the same spatial specification the vault is built from.
+   */
+  private renderWorldsVault(plan: SVGSVGElement): void {
+    const g = svg('g', { class: 'map__worldsvault' });
+    const title = svg('title');
+    title.textContent = 'WorldsVault (development graybox): the descent from the Rotunda\'s north-east doorway';
+    g.append(title);
+    const pts = WORLDSVAULT_ROUTE.samples.filter((_, i) => i % 3 === 0).map((p) => toSvg([p.x, p.y, p.z]).join(','));
+    g.append(svg('polyline', { points: pts.join(' '), fill: 'none', stroke: '#3fb4ff', 'stroke-width': 1.4, 'stroke-opacity': '0.55', 'stroke-dasharray': '2 1.5' }));
+    const portal = WORLDSVAULT_ROUTE.portal;
+    const [px, py] = toSvg([portal.x, portal.y, portal.z]);
+    const gv = WORLDSVAULT_ROUTE.geodeCenterVirtual;
+    const [gx, gy] = toSvg(gv);
+    g.append(svg('line', { x1: px, y1: py, x2: gx, y2: gy, stroke: '#3fb4ff', 'stroke-width': WORLDSVAULT_SPEC.vault.causewayWidth, 'stroke-opacity': '0.18' }));
+    g.append(svg('circle', { cx: gx, cy: gy, r: WORLDSVAULT_SPEC.vault.platformRadius, fill: 'rgba(63,180,255,0.12)', stroke: '#3fb4ff', 'stroke-width': 0.6 }));
+    const door = WORLDSVAULT_SPEC.entry.expectedFaceCenter;
+    const [dx, dy] = toSvg([door[0], 0, door[2]]);
+    g.append(svg('circle', { cx: dx, cy: dy, r: 2.2, fill: '#3fb4ff' }));
+    g.append(textAt(dx + 14, dy - 4, 'WorldsVault ↓'));
+    g.append(textAt(gx, gy - WORLDSVAULT_SPEC.vault.platformRadius - 3, 'WorldsVault (below)'));
+    plan.append(g);
   }
 
   private viewSwitch(): HTMLElement {
@@ -329,7 +358,7 @@ export class MapPanel extends Panel {
   }
 
   protected render(): void {
-    const position = this.getPosition();
+    let position: Vec3 = this.getPosition();
     const prefs = this.getPreferences();
     const yaw = this.getYaw();
     const heading = compassHeading(yaw);
@@ -442,6 +471,8 @@ export class MapPanel extends Panel {
       plan.append(textAt(sx, sy - SANCTUARY_RADIUS - 3, SANCTUARY_TITLE));
     }
 
+    if (this.level === 0 && this.worldsVaultShown()) this.renderWorldsVault(plan);
+
     const route = this.plannedInteriorRoute();
     this.renderRoute(plan, route);
 
@@ -468,6 +499,12 @@ export class MapPanel extends Panel {
     // The exterior shares X/Z with this interior plan; a marker drawn from
     // outside would claim the visitor is in a wing they are walking behind.
     const outside = this.isOutside();
+    // Beyond the WorldsVault seam the visitor is drawn at their logical place
+    // (an identity everywhere else, and always when the graybox is off).
+    if (!outside && this.worldsVaultShown()) {
+      const logical = toLogical(position[0], position[1], position[2]);
+      position = [logical[0], logical[1], logical[2]];
+    }
     if (!outside && mapLevelForY(position[1]) !== this.level) {
       // On the other floor's plan the visitor is not here: a hollow marker
       // says where they are, above or below, without claiming this floor.
