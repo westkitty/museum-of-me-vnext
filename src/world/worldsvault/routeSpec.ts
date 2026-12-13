@@ -1,4 +1,4 @@
-import spec from './worldsvault.spatial.json';
+import spec from './worldsvault.spatial.json' with { type: 'json' };
 
 /**
  * WORLDSVAULT ROUTE DERIVATION — pure maths, no Three.js, no museum imports.
