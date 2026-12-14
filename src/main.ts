@@ -7,6 +7,7 @@ import { exhibitFromParameter } from './content/collectionLinks';
 import { MuseumPlacements } from './workshop/MuseumPlacements';
 import { AuthorableSceneRegistry } from './workshop/AuthorableSceneRegistry';
 import { startPocketRehearsal } from './world/pocket/pocketRehearsal';
+import { menagerieOptIn } from './world/menagerie/optIn';
 import { startPocketProduction } from './world/pocket/pocketProduction';
 
 function clearMuseumStorage(): void {
@@ -166,6 +167,23 @@ export function startMuseum(): void {
         app.ui.hud.announce('Visitor Choreographer failed to start. See the developer console.');
       });
   }
+
+  const menagerieMode = menagerieOptIn(window.location.search);
+  if (menagerieMode === 'chamber') {
+    void import('./world/menagerie/MenagerieChamber')
+      .then(({ MenagerieChamber }) => app.setDevelopmentTool(new MenagerieChamber(app)))
+      .catch((error) => {
+        console.error('[Menagerie Chamber] failed to start', error);
+        app.ui.hud.announce('Drakken Menagerie Qualification Chamber failed to start.');
+      });
+  } else if (menagerieMode === 'terrace') {
+    void import('./world/menagerie/MenagerieTerrace')
+      .then(({ MenagerieTerrace }) => app.setDevelopmentTool(new MenagerieTerrace(app)))
+      .catch((error) => {
+        console.error('[Menagerie Terrace] failed to start', error);
+        app.ui.hud.announce('Drakken Menagerie Rooftop Terrace failed to start.');
+      });
+  }
 }
 
 // Expose for Playwright smoke tests and diagnostics. Workshop itself exists only
@@ -174,6 +192,8 @@ declare global {
   interface Window {
     __museum?: App;
     __museumWorkshop?: { dispose(): void };
+    __museumMenagerie?: import('./world/menagerie/MenagerieChamber').MenagerieChamberHandle;
+    __museumMenagerieTerrace?: import('./world/menagerie/MenagerieTerrace').MenagerieTerraceHandle;
     museumDevtools?: App;
   }
 }

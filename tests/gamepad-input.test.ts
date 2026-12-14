@@ -123,7 +123,7 @@ describe('gamepad input layer', () => {
     let jumps = 0;
     input.on('interact', () => { interacts++; });
     input.on('confirm', () => { confirms++; });
-    input.on('back', () => { backs++; });
+    input.on('uiBack', () => { backs++; });
     input.on('menu', () => { menus++; });
     input.on('jump', () => { jumps++; });
 

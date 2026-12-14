@@ -1,0 +1,9 @@
+03-deep-crystalline-descent 36 mean interval 0.290 fps 3.44
+04a-final-bend 36 mean interval 0.295 fps 3.39
+05-first-geode-reveal 36 mean interval 0.219 fps 4.56
+06-causeway-approach 36 mean interval 0.267 fps 3.75
+10c-abyss-from-rim 36 mean interval 0.253 fps 3.95
+20-closeup-tunnel-crystals 36 mean interval 0.294 fps 3.40
+21-closeup-cavern-colony 36 mean interval 0.212 fps 4.72
+23-closeup-plinth-crystal 36 mean interval 0.177 fps 5.63
+24-closeup-keel 36 mean interval 0.226 fps 4.43

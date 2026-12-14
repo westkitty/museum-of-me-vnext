@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "subject": "Skymourn",
+  "authority": "Owner-supplied screenshots for the Museum of Me exhibit; not blanket canon approval.",
+  "original_format": "image/webp",
+  "source_video": "https://youtube.com/shorts/R6v7ja8a3x8",
+  "scope": "All four original screenshots supplied by owner in the visual correction. Other archive plates are linked in the production contract, not included.",
+  "files": [
+    {
+      "file": "skymourn-owner-01.webp",
+      "original": "image(1).webp",
+      "width": 475,
+      "height": 737,
+      "bytes": 70048,
+      "sha256": "3c172436d3c5396d93b88638c1baf1bfb62af9d18dde1236f68d3ee569690f0a",
+      "drive_id": "1XuYPYImM5RffCosTlJhX9vBquuMTjWGd"
+    },
+    {
+      "file": "skymourn-owner-02.webp",
+      "original": "image(2).webp",
+      "width": 357,
+      "height": 537,
+      "bytes": 44244,
+      "sha256": "3f9d259bbb4e233f71f1452949e97fb5f8b65732c724858aa003072e56d6e5d6",
+      "drive_id": "1fUvuabrFPW6RGx1KUvQdGr4Lxggb667v"
+    },
+    {
+      "file": "skymourn-owner-03.webp",
+      "original": "image(3).webp",
+      "width": 351,
+      "height": 542,
+      "bytes": 48184,
+      "sha256": "bf3df4aad5a9546884976848e6c7f0f406a1589e0e462b34a6bf6a15d2bc1435",
+      "drive_id": "1fAHT_6iE0L97UVpTFAIw98DQxUpjqgSb"
+    },
+    {
+      "file": "skymourn-owner-04.webp",
+      "original": "image(4).webp",
+      "width": 351,
+      "height": 530,
+      "bytes": 37870,
+      "sha256": "d6c7c35de108b3e706289c830edf8f574c4ede25655a18ea0ea00a5bb4a158d7",
+      "drive_id": "1WyUPn56BYVsbC9ErEnQWtg5_R6zn-Puo"
+    }
+  ]
+}

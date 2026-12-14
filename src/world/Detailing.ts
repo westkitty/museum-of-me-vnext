@@ -101,6 +101,9 @@ export class Detailing {
   constructor(
     private readonly scope: ResourceScope,
     private readonly pal: PaletteSet,
+    /** Faces whose ground-floor dressing must leave a threshold clear. Empty
+     * in every ordinary build; the opt-in WorldsVault graybox opens 'ne'. */
+    private readonly openThresholdFaces: ReadonlySet<string> = new Set(),
   ) {}
 
   applyAll(parents: ReadonlyMap<string, THREE.Group>): void {
@@ -164,14 +167,17 @@ export class Detailing {
       cove.renderOrder = 2;
       parent.add(cove);
 
-      // Base moulding.
-      const base = new THREE.Mesh(
+      // Base moulding. An opted-in threshold (WorldsVault, NE) stays clear.
+      const openThreshold = this.openThresholdFaces.has(face);
+      const base = openThreshold ? null : new THREE.Mesh(
         this.scope.track(new THREE.BoxGeometry(halfSide * 2, 0.42, 0.42)),
         p.trim,
       );
-      base.position.set(mid[0], GROUND_Y + 0.21, mid[2]);
-      base.rotation.y = cornice.rotation.y;
-      parent.add(base);
+      if (base) {
+        base.position.set(mid[0], GROUND_Y + 0.21, mid[2]);
+        base.rotation.y = cornice.rotation.y;
+        parent.add(base);
+      }
 
       // Paired pilasters framing each face.
       for (const s of [-1, 1]) {
@@ -206,7 +212,7 @@ export class Detailing {
       }
 
       // A bench against each blind face, so the Rotunda is somewhere to stop.
-      if (!wing && face !== 'nw') {
+      if (!wing && face !== 'nw' && !openThreshold) {
         const bench = buildBench(this.scope, 2.2);
         bench.position.set(
           dir[0] * (ROTUNDA_APOTHEM - 2.2),

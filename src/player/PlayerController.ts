@@ -137,11 +137,20 @@ export class PlayerController {
   /**
    * Carry the visitor across a non-Euclidean seam: position and the
    * interpolation origin move together, so the frame shows no streak, and
-   * velocity, facing and flight are kept (unlike teleport).
+   * velocity, facing and flight are kept (unlike teleport). The fall safety
+   * net's last supported spot is carried by the same offset: it names the
+   * same physical place on the far side of the seam, so a later recovery
+   * returns the visitor where they actually were, not to the pre-seam frame.
    */
   shift(dx: number, dy: number, dz: number): void {
     this.position.x += dx; this.position.y += dy; this.position.z += dz;
     this.prevPosition.x += dx; this.prevPosition.y += dy; this.prevPosition.z += dz;
+    this.lastSafe.x += dx; this.lastSafe.y += dy; this.lastSafe.z += dz;
+  }
+
+  /** Copy of the fall safety net's last supported spot, for diagnostics and tests. */
+  get lastSafePosition(): Vec3 {
+    return [this.lastSafe.x, this.lastSafe.y, this.lastSafe.z];
   }
 
   /** 0 on dry ground, 1 fully in the sphere's water; eased toward the target. */
@@ -396,8 +405,8 @@ export class PlayerController {
     // The touch and gamepad sticks add to the same intent, so nothing
     // downstream needs to know which input the visitor is using.
     if (!this.input.uiCaptured) {
-      ix += this.input.touchMoveX + this.input.gamepadMoveX;
-      iz += this.input.touchMoveY + this.input.gamepadMoveY;
+      ix += (this.input.touchMoveX ?? 0) + (this.input.gamepadMoveX ?? 0);
+      iz += (this.input.touchMoveY ?? 0) + (this.input.gamepadMoveY ?? 0);
     }
 
     const len = Math.hypot(ix, iz);
@@ -545,8 +554,8 @@ export class PlayerController {
     if (this.input.isDown('left')) ix -= 1;
     if (this.input.isDown('right')) ix += 1;
     if (!this.input.uiCaptured) {
-      ix += this.input.touchMoveX + this.input.gamepadMoveX;
-      iz += this.input.touchMoveY + this.input.gamepadMoveY;
+      ix += (this.input.touchMoveX ?? 0) + (this.input.gamepadMoveX ?? 0);
+      iz += (this.input.touchMoveY ?? 0) + (this.input.gamepadMoveY ?? 0);
     }
 
     const len = Math.hypot(ix, iz);

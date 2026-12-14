@@ -445,5 +445,7 @@ export function floorLabelForZone(zone: ZoneId): string | null {
   // 'plaza' inside is the entrance atrium, on the ground floor; outside, the
   // HUD passes an exterior label and asks for no floor.
   if (zone === 'sanctuary') return 'Lower level';
+  // Development opt-in graybox only (dormant zone otherwise).
+  if (zone === 'worldsvault') return 'Below the museum';
   return ZONE_BY_ID.get(zone)?.level === 1 ? 'Upper floor' : 'Ground floor';
 }

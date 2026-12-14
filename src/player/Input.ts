@@ -5,7 +5,7 @@
 export type Action =
   | 'forward' | 'back' | 'left' | 'right'
   | 'lookLeft' | 'lookRight' | 'lookUp' | 'lookDown'
-  | 'run' | 'jump' | 'descend' | 'interact' | 'confirm' | 'back' | 'menu'
+  | 'run' | 'jump' | 'descend' | 'interact' | 'confirm' | 'uiBack' | 'menu'
   | 'map' | 'journal' | 'passport' | 'replay'
   | 'settings' | 'diagnostics' | 'accessibility'
   | 'curator' | 'study' | 'thread' | 'command';
@@ -85,7 +85,7 @@ export function touchLookGain(touchSensitivity: number, mouseSensitivity: number
 const ACTIVATION_CODES = new Set(['Enter', 'NumpadEnter', 'Space']);
 
 const EDGE_ACTIONS = new Set<Action>([
-  'jump', 'interact', 'confirm', 'back', 'menu',
+  'jump', 'interact', 'confirm', 'uiBack', 'menu',
   'map', 'journal', 'passport', 'settings', 'diagnostics', 'accessibility',
   'curator', 'study', 'thread', 'command', 'replay',
 ]);
@@ -277,7 +277,7 @@ export class InputManager {
       this.emit(this.uiCaptured ? 'confirm' : 'interact');
     }
     if (circleEdge) {
-      this.emit('back');
+      this.emit('uiBack');
     }
     if (squareEdge && !this.uiCaptured) {
       this.emit('jump');

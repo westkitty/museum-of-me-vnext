@@ -171,6 +171,35 @@ export class CollisionWorld {
   private readonly nearby: Collider[] = [];
   private seen = new Uint32Array(1024);
   private visitStamp = 0;
+  /**
+   * Optional attached collision world, consulted after this one's own
+   * primitives. A lazily built context (the WorldsVault graybox) owns its
+   * colliders here and attaches/detaches them in one assignment, so ownership
+   * changes atomically and detaching removes every one of them at once.
+   */
+  private overlay: CollisionWorld | null = null;
+  private overlayOwner: symbol | null = null;
+
+  /** Attach an overlay. Refused (false) while another owner holds the slot. */
+  attachOverlay(owner: symbol, world: CollisionWorld): boolean {
+    if (this.overlayOwner && this.overlayOwner !== owner) return false;
+    if (world === this) return false;
+    this.overlay = world;
+    this.overlayOwner = owner;
+    return true;
+  }
+
+  /** Detach only if `owner` holds the slot. */
+  detachOverlay(owner: symbol): boolean {
+    if (this.overlayOwner !== owner) return false;
+    this.overlay = null;
+    this.overlayOwner = null;
+    return true;
+  }
+
+  get hasOverlay(): boolean {
+    return this.overlay !== null;
+  }
 
   static key(x: number, z: number): string {
     return `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
@@ -178,6 +207,15 @@ export class CollisionWorld {
 
   get size(): number {
     return this.colliders.length + this.dynamicWalls.size + this.dynamicFloors.size;
+  }
+
+  /** Own primitives only (never the overlay's); `size` keeps that meaning too. */
+  get ownSize(): number {
+    return this.size;
+  }
+
+  get overlaySize(): number {
+    return this.overlay?.ownSize ?? 0;
   }
 
   /** Detached diagnostic snapshot. Static ordinals are local to this built world. */
@@ -275,7 +313,14 @@ export class CollisionWorld {
     }
     this.dynamicWalls.appendNearby(out, x, z, radius);
     this.dynamicFloors.appendNearby(out, x, z, radius);
+    this.overlay?.appendOwnNearby(out, x, z, radius);
     return out;
+  }
+
+  /** Append this world's own static/dynamic primitives near (x, z) to `out`. */
+  private appendOwnNearby(out: Collider[], x: number, z: number, radius: number): void {
+    const own = this.near(x, z, radius);
+    for (let i = 0; i < own.length; i++) out.push(own[i]);
   }
 
   /**

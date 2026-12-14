@@ -1,5 +1,9 @@
 # Museum of Me — Completion Matrix and Outstanding-Work Queue
 
+**WorldsVault Phases 2–3, 2026-12-13 (branch, development opt-in only):** crystalline uplift and streaming Azure currents with coupled crystal optics implemented; matched before/after, motion sequences, optics comparison and capped/uncapped M1 timings recorded; owner visual acceptance PENDING; not production. [Evidence](evidence/worldsvault-resonance-20261213/README.md).
+
+**WorldsVault Phase 1 graybox, 2026-12-13 (local, uncommitted, development opt-in only):** walkable NE-doorway → spiral → concealed seam → causeway → plinth graybox with placeholder facet imagery; automated and Chrome/Metal dev-server evidence PASS; owner visual review of scale and reveal PENDING; not an exhibit slot, not production. [Record](worldsvault/WORLDSVAULT_GRAYBOX.md).
+
 **W04 Mezzanine facade candidate, 2026-12-04:** Six scoped cyan/magenta bars make the dark Digital Beat World Mezzanine legible from arrival and flank the open EQ stair. [Before/after Chrome/Metal views and focused route](evidence/phase2-w04-20261204/README.md) support the local art slice. Exact-head CI/publication, owner/device and V7 performance acceptance remain pending; 0/11 pocket worlds active.
 
 **Phase II audit-fix candidate, 2026-12-04:** E20 DexCleaner/DexSort/SpaceWise and E35 Big Mac FaceTools/OSINT Box now have visitor-facing hero-station labels. The rear Wings of Dawn sculpture is raised and has a broad feathered silhouette; invalid ravine/rear evidence camera poses were corrected. [E20/E35](evidence/phase2-exhibit-identity-20261203/README.md) and [rear garden](evidence/phase2-rear-garden-20261203/README.md) provide bounded Chrome/Metal views and focused checks. Combined exact-head CI, merge, Pages and human/device acceptance remain pending; 0/11 pocket worlds active.
@@ -368,3 +372,27 @@ This section supersedes the 2026-12-01 W09-diagnosis row for the merged implemen
 | W10 Breath of the Weasel | No Phase II art or gameplay change. Existing preview remains on `TEST_ONLY_NOT_APPROVED_DEXTER`; approved identity and owner/device review remain open. | Dormant |
 
 The public-facing exterior pollinator meadow now has quality-tiered instanced blooms with scoped GPU ownership. Same-view before/after and a 30-view exterior capture were inspected, but this does not establish owner visual acceptance. The Visit Thread primary button now has a 45 px minimum touch height; the exact-head PR browser shard passed. The integrated source gate passed 154 files / 1,474 unit tests, 13 release-tool tests, 12.58 MB / 20 MB and zero active worlds. The M1 admission load exceeded the protocol limit (3.43 versus 3.0), so there is **no admissible matched performance result or gain**. Physical-device touch, owner visual/audio acceptance and world activation remain open.
+
+### WorldsVault under-bridge illumination correction · 2026-12-13
+
+| Area | Status | Evidence |
+|---|---|---|
+| Under-bridge volumetric glow & dark bridge silhouette | TECHNICALLY VERIFIED; owner visual acceptance PENDING | [Evidence & luminance report](evidence/worldsvault-underbridge-20261213/README.md) (`tests/worldsvault.test.ts` 30/30, `tests/worldsvault-crystal.test.ts` 9/9, Chrome/Metal `high`/`medium`/`low` + `WV_REDUCED=1` captures). |
+
+### Drakken Menagerie Phase 0 & Phase 1 · 2026-12-13
+
+| Area | Status | Evidence |
+|---|---|---|
+| Phase 0 reconciliation & Skymourn owner refs | RECONCILED | `docs/plans/drakken-menagerie/README.md`, `PHASE_LEDGER.md`, `references/SHA256SUMS` (4/4 OK). |
+| Phase 1 pilots (`032 Lyriboris`, `014 Skymourn`) & Qualification Chamber (`?menagerie=chamber`) | TECHNICALLY VERIFIED; owner visual approval PENDING | `tests/menagerie-phase1.test.ts` (7/7), `tests/browser/menagerie-chamber.e2e.ts` (PASS, 10x lifecycle cycles, 0 errors), `docs/evidence/menagerie-phase1-20261213/`. |
+| DEX//SCULPT companion previews | DELIVERED (`feat/museum-drakken-previews` `92bef9e8`) | Byte-identical `LyriborisModel.ts` (`40d277ff...`) & `SkymournModel.ts` (`159be912...`); 47/47 tests PASS. |
+
+### Drakken Menagerie Complete 7/7 + Rooftop Terrace + Integrated WorldsVault · 2026-12-13
+
+| Area | Status | Evidence |
+|---|---|---|
+| All 7 Specimens (`001`, `032`, `021`, `055`, `038`, `054`, `014`) | TECHNICALLY VERIFIED; owner visual approval PENDING | `tests/menagerie-phase1.test.ts` + `tests/menagerie-complete.test.ts` (15/15 PASS), `tests/browser/menagerie-chamber.e2e.ts` (7/7 + 10x lifecycle, 0 errors). |
+| Rooftop Terrace Extension, 7 Bespoke Habitats & Physical Interactions (`?menagerie=1`) | TECHNICALLY VERIFIED; owner visual approval PENDING | `menagerieLayout.ts`, `MenagerieTerrace.ts`, `tests/browser/menagerie-rooftop.e2e.ts` (PASS, 54 FPS avg on M1 Chrome/Metal, 0 errors), `docs/evidence/menagerie-complete-20261213/`. |
+| Default-OFF Production Isolation & Museum Gate | VERIFIED | `npm run gate` PASS, `0` Menagerie chunks in `dist/assets/`, `tests/browser/rooftop.e2e.ts` PASS, `perf:device` (`PW_PERF_EXIT=0`, `CHECK_PERF_BUDGETS_EXIT=0`). |
+| DEX//SCULPT 7/7 Companion Gallery | DELIVERED (`feat/museum-drakken-previews` `5e4ff855`); owner visual approval PENDING | 7/7 byte-identical `*Model.ts` SHA-256 parity, 7/7 model-derived thumbnails, 47/47 tests + `vite build` PASS. |
+| WorldsVault Under-Bridge Glow (Integrated) | TECHNICALLY VERIFIED; owner visual approval PENDING | Cherry-picked `51b1c793` -> `eaa1d70`; `tests/worldsvault.test.ts` + `tests/worldsvault-crystal.test.ts` (39/39 PASS). |

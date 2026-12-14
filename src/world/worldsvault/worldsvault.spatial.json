@@ -1,0 +1,237 @@
+{
+  "schema": "museum-of-me.worldsvault.spatial",
+  "version": "0.1.0-graybox",
+  "status": "PROTOTYPE CANDIDATE. Adjustable graybox dimensions for owner review of scale and reveal. Not approved, not final art, not production.",
+  "coordinateSystem": {
+    "units": "metres",
+    "up": "+Y",
+    "north": "-Z",
+    "east": "+X",
+    "frameA": "Physical interior museum world. The spiral lies beneath the existing museum, inside the interior world's coordinates.",
+    "frameB": "Vault frame. Everything after the concealed seam is drawn and collided at frameA + frameB.offset. The seam carries the visitor by exactly that offset at an occluded point where both frames hold identical tunnel geometry.",
+    "logicalProjection": "Maps and elevations draw the route in frame A and the Geode in its logical place beneath the museum, with apparent elevations taken from vault.apparent. Physical depth and apparent depth are reported separately."
+  },
+  "rotunda": {
+    "acrossFlats": 32,
+    "apothem": 16,
+    "wallThickness": 1.2
+  },
+  "entry": {
+    "face": "ne",
+    "expectedFaceCenter": [
+      11.31,
+      0,
+      -11.31
+    ],
+    "doorWidth": 5,
+    "doorHeight": 4.6,
+    "cutFromAlong": 15.9,
+    "cutLateralMargin": 1.2,
+    "cutUntilCeilingBelowY": -0.6,
+    "cutExtraLength": 4,
+    "rockShellThickness": 0.7
+  },
+  "route": {
+    "start": {
+      "along": 13.5,
+      "y": 0,
+      "headingDeg": 45
+    },
+    "sampleStep": 1,
+    "collisionChunk": 2,
+    "collisionChunkOverlap": 0.7,
+    "segments": [
+      {
+        "id": "threshold",
+        "kind": "straight",
+        "length": 2.5,
+        "grade": 0,
+        "halfWidth": 2.4,
+        "clearHeight": 4.4,
+        "mineral": 0
+      },
+      {
+        "id": "entry-steps",
+        "kind": "straight",
+        "length": 12,
+        "grade": -0.45,
+        "halfWidth": 2.4,
+        "clearHeight": 4.4,
+        "mineral": 0,
+        "steps": true
+      },
+      {
+        "id": "excavation",
+        "kind": "straight",
+        "length": 22,
+        "grade": -0.1,
+        "halfWidth": 2.6,
+        "clearHeight": 4.4,
+        "mineral": 0
+      },
+      {
+        "id": "turn-east",
+        "kind": "arc",
+        "turnDeg": 90,
+        "radius": 18,
+        "grade": -0.1,
+        "halfWidth": 2.7,
+        "clearHeight": 4.6,
+        "mineral": 0.04
+      },
+      {
+        "id": "spiral-east",
+        "kind": "arc",
+        "turnDeg": 60,
+        "radius": 72,
+        "grade": -0.1,
+        "halfWidth": 2.8,
+        "clearHeight": 4.8,
+        "mineral": 0.12
+      },
+      {
+        "id": "spiral-south",
+        "kind": "arc",
+        "turnDeg": 60,
+        "radius": 92,
+        "grade": -0.1,
+        "halfWidth": 2.9,
+        "clearHeight": 5.2,
+        "mineral": 0.32
+      },
+      {
+        "id": "spiral-southwest",
+        "kind": "arc",
+        "turnDeg": 60,
+        "radius": 112,
+        "grade": -0.1,
+        "halfWidth": 3.0,
+        "clearHeight": 5.8,
+        "mineral": 0.55
+      },
+      {
+        "id": "inward-turn",
+        "kind": "arc",
+        "turnDeg": 90,
+        "radius": 18,
+        "grade": -0.1,
+        "halfWidth": 3.0,
+        "clearHeight": 6.2,
+        "mineral": 0.7
+      },
+      {
+        "id": "inward-approach",
+        "kind": "straight",
+        "length": 6,
+        "grade": -0.05,
+        "halfWidth": 3.0,
+        "clearHeight": 6.4,
+        "mineral": 0.78
+      },
+      {
+        "id": "final-bend-a",
+        "kind": "arc",
+        "turnDeg": 90,
+        "radius": 22,
+        "grade": 0,
+        "halfWidth": 3.0,
+        "clearHeight": 6.6,
+        "mineral": 0.86
+      },
+      {
+        "id": "final-bend-b",
+        "kind": "arc",
+        "turnDeg": -90,
+        "radius": 22,
+        "grade": 0,
+        "halfWidth": 3.0,
+        "clearHeight": 6.8,
+        "mineral": 0.94
+      },
+      {
+        "id": "threshold-straight",
+        "kind": "straight",
+        "length": 10,
+        "grade": 0,
+        "halfWidth": 3.2,
+        "clearHeight": 7.2,
+        "mineral": 1
+      }
+    ],
+    "seam": {
+      "atEndOfSegment": "final-bend-a",
+      "overlap": 40,
+      "triggerHalfWidthMargin": 1.5,
+      "triggerHeight": 12,
+      "concealment": "Two opposed 90 degree bends of radius 22 m. With tunnel visual half-width 3.4 m the widest sightline around one bend covers 2*acos(18.6/25.4) = 85.9 degrees < 90, so no point before the seam sees the final straight or the portal, and no point after it sees the spiral beyond the overlap."
+    },
+    "stepsNote": "The NE wedge outside the Rotunda face is ~19 x 20 m, boxed in by the north- and east-wing bays (corner at ~34 m from centre). A 1:10 ramp is only ~1.5 m deep there, so its crown would rise into bays E02/E17 and their walls would cut the tunnel. Rough-hewn steps (12 m run, 5.4 m drop, ~24 degrees, collision ramp beneath, as the grand stairs) take the descent below the wings before it leaves the wedge; the 1:10 spiral ramp follows. Owner decision: keep steps, or replace with a second concealed entry seam."
+  },
+  "vault": {
+    "shellRadius": 120,
+    "shellVerticalRadius": 124,
+    "causewayWidth": 8,
+    "platformRadius": 18,
+    "parapetHeight": 1.05,
+    "safetyWallHeight": 4.5,
+    "plinth": {
+      "radius": 0.9,
+      "height": 1.05,
+      "interactionReach": 3.2
+    },
+    "facets": {
+      "count": 16,
+      "minSpan": 40,
+      "maxSpan": 80,
+      "inset": 5,
+      "seed": 20261213,
+      "portalExclusionDeg": 32
+    },
+    "apparent": {
+      "roofY": -40,
+      "platformY": -160,
+      "abyssY": -280
+    },
+    "illumination": {
+      "startRadius": 18,
+      "fullRadius": 300,
+      "floor": 0.05
+    },
+    "recoveryAnchorSpacing": 24,
+    "recoveryDropBelowWalkway": 8
+  },
+  "frameB": {
+    "offset": [
+      2600,
+      0,
+      0
+    ]
+  },
+  "protectedVolumes": [
+    {
+      "id": "dexter-sanctuary",
+      "kind": "sanctuary",
+      "clearance": 12
+    },
+    {
+      "id": "interior-static-walls",
+      "kind": "interior-walls",
+      "clearance": 0.4
+    },
+    {
+      "id": "rotunda-flight-pad",
+      "kind": "flight-pad",
+      "clearance": 4
+    }
+  ],
+  "targets": {
+    "walkSecondsMin": 150,
+    "walkSecondsMax": 180,
+    "physicalSpiralMin": 420,
+    "physicalSpiralMax": 500,
+    "descentMin": 35,
+    "descentMax": 50,
+    "gradeNominal": 0.1,
+    "stepsGradeMax": 0.5
+  }
+}

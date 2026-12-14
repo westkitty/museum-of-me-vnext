@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { COLLECTION, WINGS_BY_ID, exhibitsForWing } from '../src/content/collection.generated';
-import { ZONES, ZONE_BY_ID, WINGS, WING_BY_ID, PLACEMENTS, LEVEL_1_Y, zoneAt, shapeContains } from '../src/world/layout';
+import { ZONES, ZONE_BY_ID, WINGS, WING_BY_ID, PLACEMENTS, LEVEL_1_Y, zoneAt, shapeContains, setWorldsVaultZoneActive } from '../src/world/layout';
 import { compassHeading, mapLevelForY, nearestUnvisitedId } from '../src/ui/MapPanel';
 
 /**
@@ -67,8 +67,14 @@ describe('interface data sources', () => {
   it('keeps zone volumes from claiming each other', () => {
     // A zone's own representative point must belong to it and nothing else that
     // is tested earlier — this is what stopped the Sanctuary swallowing bays.
-    for (const z of ZONES) {
-      expect(zoneAt(z.center), `${z.id} centre`).toBe(z.id);
+    // WorldsVault is checked with its development gate active (dormant otherwise).
+    setWorldsVaultZoneActive(true);
+    try {
+      for (const z of ZONES) {
+        expect(zoneAt(z.center), `${z.id} centre`).toBe(z.id);
+      }
+    } finally {
+      setWorldsVaultZoneActive(false);
     }
     // The rotunda centre must not fall inside any wing volume.
     for (const w of WINGS) {

@@ -102,6 +102,10 @@ export class ExteriorRooftop {
   private readonly padControlInteractionTarget = new THREE.Group();
   private readonly flowerBlossomGroup = new THREE.Group();
   private readonly padGlyphRing = new THREE.Group();
+  private readonly menagerieGateGroup = new THREE.Group();
+  private readonly menagerieGateCenterX = (WEST_UPPER_RAMP.maxX + WEST_UPPER_WALKWAY_LINK.maxX) / 2;
+  private readonly menagerieGateHalfW = (WEST_UPPER_WALKWAY_LINK.maxX - WEST_UPPER_RAMP.maxX) / 2;
+  private readonly menagerieGateZ = WEST_UPPER_BRIDGE_LANDING.minZ - ROOF_RAIL_THICKNESS / 2;
 
   private pollenMotes!: THREE.InstancedMesh;
   private readonly pollenSpecs: FloatingMoteSpec[] = [];
@@ -596,7 +600,8 @@ export class ExteriorRooftop {
 
     // Upper Bridge Landing perimeter (open South X in [-43, -39.5] to ramp & X in [-37.5, -35] to west walkway)
     this.addHorizontalRail(WEST_UPPER_BRIDGE_LANDING.minX - h, WEST_UPPER_BRIDGE_LANDING.minZ, WEST_UPPER_BRIDGE_LANDING.minX - h, WEST_UPPER_BRIDGE_LANDING.maxZ, Y);
-    this.addHorizontalRail(WEST_UPPER_BRIDGE_LANDING.minX, WEST_UPPER_BRIDGE_LANDING.minZ - h, WEST_UPPER_WALKWAY_LINK.maxX, WEST_UPPER_BRIDGE_LANDING.minZ - h, Y);
+    this.addHorizontalRail(WEST_UPPER_BRIDGE_LANDING.minX, WEST_UPPER_BRIDGE_LANDING.minZ - h, WEST_UPPER_RAMP.maxX, WEST_UPPER_BRIDGE_LANDING.minZ - h, Y);
+    this.buildMenagerieNorthGate(Y);
     this.addHorizontalRail(WEST_UPPER_WALKWAY_LINK.maxX + h, WEST_UPPER_WALKWAY_LINK.minZ, WEST_UPPER_WALKWAY_LINK.maxX + h, WEST_UPPER_WALKWAY_LINK.maxZ, Y);
     this.addHorizontalRail(WEST_UPPER_RAMP.maxX, WEST_UPPER_BRIDGE_LANDING.maxZ - h, WEST_UPPER_BRIDGE_LANDING.maxX, WEST_UPPER_BRIDGE_LANDING.maxZ - h, Y);
 
@@ -609,6 +614,36 @@ export class ExteriorRooftop {
     // Lower West Ramp: East rail full length; West rail stops at Z = 104 to leave Path 5 mouth + clearance open.
     this.addSlopedRailAlongZ(WEST_LOWER_RAMP.minX - h, WEST_LOWER_RAMP, WEST_LOWER_RAMP.minZ, 104.0);
     this.addSlopedRailAlongZ(WEST_LOWER_RAMP.maxX + h, WEST_LOWER_RAMP, WEST_LOWER_RAMP.minZ, WEST_LOWER_RAMP.maxZ);
+  }
+
+  private buildMenagerieNorthGate(y: number): void {
+    const len = this.menagerieGateHalfW * 2;
+    const cx = this.menagerieGateCenterX;
+    const cz = this.menagerieGateZ;
+    this.menagerieGateGroup.name = 'rooftop-menagerie-north-gate';
+    this.box(this.menagerieGateGroup, 'rooftop-rail-top', [len, 0.08, ROOF_RAIL_THICKNESS], [cx, y + ROOF_RAIL_HEIGHT - 0.04, cz], this.mats.bronze);
+    this.box(this.menagerieGateGroup, 'rooftop-rail-mid', [len, 0.04, ROOF_RAIL_THICKNESS * 0.45], [cx, y + 0.54, cz], this.mats.bronze, false);
+    this.box(this.menagerieGateGroup, 'rooftop-rail-glass', [Math.max(0.05, len - 0.08), ROOF_RAIL_HEIGHT - 0.22, 0.03], [cx, y + 0.56, cz], this.mats.railGlass, false);
+    this.group.add(this.menagerieGateGroup);
+    this.setMenagerieGateOpen(false);
+  }
+
+  setMenagerieGateOpen(open: boolean): void {
+    this.menagerieGateGroup.visible = !open;
+    if (open) {
+      this.collision.setDynamicWall('rooftop-menagerie-north-gate', null);
+    } else {
+      const h = ROOF_RAIL_THICKNESS / 2;
+      this.collision.setDynamicWall('rooftop-menagerie-north-gate', {
+        kind: 'wall',
+        minX: this.menagerieGateCenterX - this.menagerieGateHalfW,
+        maxX: this.menagerieGateCenterX + this.menagerieGateHalfW,
+        minY: ROOF_DECK_Y - ROOF_SLAB_THICKNESS,
+        maxY: ROOF_DECK_Y + ROOF_RAIL_COLLIDER_HEIGHT,
+        minZ: this.menagerieGateZ - h,
+        maxZ: this.menagerieGateZ + h,
+      });
+    }
   }
 
   private buildGreenhouse(): void {

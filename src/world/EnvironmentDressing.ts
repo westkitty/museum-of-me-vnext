@@ -28,7 +28,11 @@ export class EnvironmentDressing {
   private readonly facadeGlass: THREE.MeshStandardMaterial;
   private readonly authorableRoots: { id: string; root: THREE.Object3D }[] = [];
 
-  constructor(private readonly scope: ResourceScope) {
+  constructor(
+    private readonly scope: ResourceScope,
+    /** Opt-in WorldsVault graybox: the NE face is a doorway, so its plant stands aside. */
+    private readonly worldsVaultEntry = false,
+  ) {
     this.group.name = 'environment-dressing';
     this.ivory = this.mat(0xe8e4da, 0.95);
     this.brass = this.mat(0xbca46f, 0.48, 0.3);
@@ -180,7 +184,9 @@ export class EnvironmentDressing {
     // threshold (NW) and the grand stairs (SW, SE); plants there stood in the
     // Sanctuary doorway and on the stairs' feet (2026-11-21 walkthrough).
     for (const [x, z, s] of [
-      [11.2, -11.2, 1.4],
+      // With the opt-in WorldsVault doorway open in that face, the plant moves
+      // to the face's east corner, clear of the doorway and the flank cases.
+      this.worldsVaultEntry ? [14.35, -6.0, 1.4] as const : [11.2, -11.2, 1.4] as const,
     ] as const) {
       this.indoorPlant([x, GROUND_Y, z], s);
     }
