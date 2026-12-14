@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-12-14T01:20:52.336Z",
+  "verifiedAt": "2026-12-14T01:36:00.495Z",
   "results": {
     "magma-pleuron": {
       "specimenId": "magma-pleuron",
@@ -49,23 +49,23 @@
       "bounds": {
         "min": [
           -6.79,
-          415.014,
-          -424.824
+          415.562,
+          -423.964
         ],
         "max": [
           6.456,
-          424.095,
-          -415.957
+          423.845,
+          -415.777
         ],
         "size": [
           13.246,
-          9.081,
-          8.867
+          8.283,
+          8.187
         ],
         "center": [
           -0.167,
-          419.554,
-          -420.39
+          419.704,
+          -419.87
         ]
       },
       "lastInteractionSummary": "Keys struck (C4–Eb4–G4–Ab4); Lyriboris dampened its ridges and refused.",
@@ -83,24 +83,24 @@
       "scopeSize": 1,
       "bounds": {
         "min": [
-          -3.269,
+          -3.26,
           417.76,
-          -423.122
+          -423.147
         ],
         "max": [
-          3.185,
+          3.202,
           423.43,
-          -416.845
+          -416.802
         ],
         "size": [
-          6.453,
+          6.462,
           5.67,
-          6.277
+          6.345
         ],
         "center": [
-          -0.042,
+          -0.029,
           420.595,
-          -419.983
+          -419.975
         ]
       },
       "lastInteractionSummary": "Feralseed folded its petals closed and declined to rewrite the introduced sample.",
@@ -118,23 +118,23 @@
       "scopeSize": 1,
       "bounds": {
         "min": [
-          -4.702,
-          417.807,
+          -4.7,
+          417.841,
           -421.05
         ],
         "max": [
-          3.103,
-          422.561,
+          3.034,
+          422.584,
           -418.793
         ],
         "size": [
-          7.805,
-          4.753,
+          7.734,
+          4.742,
           2.257
         ],
         "center": [
-          -0.8,
-          420.184,
+          -0.833,
+          420.213,
           -419.922
         ]
       },
@@ -159,17 +159,17 @@
         ],
         "max": [
           3.902,
-          426.269,
+          426.152,
           -416.4
         ],
         "size": [
-          7.805,
-          10.179,
+          7.804,
+          10.062,
           7.2
         ],
         "center": [
           0,
-          421.18,
+          421.121,
           -420
         ]
       },
@@ -224,27 +224,27 @@
       "bounds": {
         "min": [
           -4.115,
-          412.842,
+          412.667,
           -424.741
         ],
         "max": [
           4.299,
-          427.416,
+          427.477,
           -417.168
         ],
         "size": [
           8.414,
-          14.575,
+          14.81,
           7.573
         ],
         "center": [
           0.092,
-          420.129,
+          420.072,
           -420.954
         ]
       },
       "lastInteractionSummary": "Thermal dial turned (Cooler); Skymourn turned its mask away and refused.",
-      "cooldownRemaining": 1.18
+      "cooldownRemaining": 1.2
     }
   },
   "finalDiag": {
@@ -269,24 +269,24 @@
       "scopeSize": 1,
       "bounds": {
         "min": [
-          -3.147,
-          417.753,
-          -423.219
+          -3.227,
+          417.756,
+          -423.138
         ],
         "max": [
-          3.108,
+          3.245,
           423.43,
-          -416.731
+          -416.78
         ],
         "size": [
-          6.254,
-          5.677,
-          6.488
+          6.472,
+          5.674,
+          6.358
         ],
         "center": [
-          -0.02,
-          420.591,
-          -419.975
+          0.009,
+          420.593,
+          -419.959
         ]
       },
       "lastInteractionSummary": "Cradle-suspended Mutation Vector rotating over the countergarden tray.",

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
-const REPORT_PATH = 'docs/evidence/menagerie-complete-20261213/chamber-report.json';
+const DEFAULT_REPORT_PATH = 'docs/evidence/menagerie-complete-20261213/chamber-report.json';
 
 const SPECIMENS = [
   ['magma-pleuron', { kind: 'magma-valve', valveQuantity: 0.85 }],
@@ -15,9 +15,10 @@ const SPECIMENS = [
 
 test('Drakken Menagerie Qualification Chamber: 7/7 specimens, enrichment, refusal, 10x lifecycle, default-off isolation', async ({
   browser,
-}) => {
+}, info) => {
   test.setTimeout(180_000);
-  mkdirSync('docs/evidence/menagerie-complete-20261213', { recursive: true });
+  const reportPath = process.env.CI ? info.outputPath('chamber-report.json') : DEFAULT_REPORT_PATH;
+  if (!process.env.CI) mkdirSync('docs/evidence/menagerie-complete-20261213', { recursive: true });
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
   const errors: string[] = [];
@@ -45,7 +46,12 @@ test('Drakken Menagerie Qualification Chamber: 7/7 specimens, enrichment, refusa
     await page.evaluate(() => window.__museumMenagerie!.setEffectsEnabled(true));
     const resp = await page.evaluate((arg) => window.__museumMenagerie!.triggerEnrichment(arg), enrich);
     expect(resp?.apparatusWorked).toBe(true);
-    await page.waitForTimeout(1450);
+    await page.waitForFunction(
+      () => (window.__museumMenagerie?.getDiagnostics().specimen?.cooldownRemaining ?? 1) === 0,
+      null,
+      { timeout: 20_000 },
+    );
+    await page.waitForTimeout(120);
     const ref = await page.evaluate(
       (arg) => window.__museumMenagerie!.triggerEnrichment({ ...arg, forceRefusal: true }),
       enrich,
@@ -61,7 +67,7 @@ test('Drakken Menagerie Qualification Chamber: 7/7 specimens, enrichment, refusa
   }
   const finalDiag = await page.evaluate(() => window.__museumMenagerie!.getDiagnostics());
 
-  writeFileSync(REPORT_PATH, JSON.stringify({ verifiedAt: new Date().toISOString(), results, finalDiag, errors }, null, 2));
+  writeFileSync(reportPath, JSON.stringify({ verifiedAt: new Date().toISOString(), results, finalDiag, errors }, null, 2));
   expect(errors).toEqual([]);
   await context.close();
 });
