@@ -156,7 +156,7 @@ export class SkymournSpecimen implements MenagerieSpecimenController {
       scopeSize: this.scope.size,
       bounds: this.measureBounds(),
       lastInteractionSummary: this.lastSummary,
-      cooldownRemaining: Math.round(this.machine.cooldownRemaining * 100) / 100,
+      cooldownRemaining: this.machine.cooldownRemaining,
     };
   }
 
