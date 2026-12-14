@@ -417,17 +417,18 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
     } else if (spec.specimenId === 'magma-pleuron') {
       this.box(g, 'tectonic-rim', [w + 0.3, 0.22, d + 0.3], [cx, cy + 0.52, cz], this.pavingTrimMat);
     } else if (spec.specimenId === 'foldhowl') {
-      // Staggered contradictory interior portal frames inside the kennel
+      // Staggered contradictory open portal frames inside the kennel (never occlude East/West sightlines)
       for (let i = 0; i < 3; i++) {
-        const frame = this.box(
-          g,
-          `kennel-rib-${i}`,
-          [0.18, h * 0.72, d * 0.76],
-          [cx + (i - 1) * 1.9, cy + h * 0.38, cz + (i === 1 ? 0.35 : -0.25)],
-          this.bronzeMat,
-          false,
-        );
-        frame.rotation.y = (i - 1) * 0.14;
+        const rx = cx + (i - 1) * 1.9;
+        const rz = cz + (i === 1 ? 0.35 : -0.25);
+        const halfFrameD = d * 0.36;
+        const topBeam = this.box(g, `kennel-rib-top-${i}`, [0.18, 0.18, d * 0.76], [rx, cy + h * 0.74, rz], this.bronzeMat, false);
+        const postN = this.box(g, `kennel-rib-n-${i}`, [0.18, h * 0.72, 0.18], [rx, cy + h * 0.38, rz - halfFrameD], this.bronzeMat, false);
+        const postS = this.box(g, `kennel-rib-s-${i}`, [0.18, h * 0.72, 0.18], [rx, cy + h * 0.38, rz + halfFrameD], this.bronzeMat, false);
+        const yaw = (i - 1) * 0.14;
+        topBeam.rotation.y = yaw;
+        postN.rotation.y = yaw;
+        postS.rotation.y = yaw;
       }
     } else if (spec.specimenId === 'lyriboris') {
       // Curved acoustic bronze canopy ribs
@@ -435,13 +436,19 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
         this.box(g, `acoustic-rib-${i}`, [0.22, 0.24, d], [cx + i * 2.4, cy + h, cz], this.bronzeMat);
       }
     } else if (spec.specimenId === 'gridsaint') {
-      // Stacked vertical pylon crossbars
+      // Stacked open perimeter pylon crossbars
       for (const tierY of [cy + h * 0.45, cy + h * 0.78, cy + h]) {
-        this.box(g, `gridsaint-tier-${tierY}`, [w, 0.24, d], [cx, tierY, cz], this.bronzeMat);
+        this.box(g, `gridsaint-tier-n-${tierY}`, [w, 0.22, 0.32], [cx, tierY, cz - halfZ], this.bronzeMat);
+        this.box(g, `gridsaint-tier-s-${tierY}`, [w, 0.22, 0.32], [cx, tierY, cz + halfZ], this.bronzeMat);
+        this.box(g, `gridsaint-tier-w-${tierY}`, [0.32, 0.22, d], [cx - halfX, tierY, cz], this.bronzeMat);
+        this.box(g, `gridsaint-tier-e-${tierY}`, [0.32, 0.22, d], [cx + halfX, tierY, cz], this.bronzeMat);
       }
     } else if (spec.specimenId === 'cradle-exe') {
-      // Immaculate institutional nursery roof cornice
-      this.box(g, 'nursery-cornice', [w + 0.2, 0.45, d + 0.2], [cx, cy + h, cz], this.nurseryIvoryMat);
+      // Immaculate institutional nursery open perimeter cornice
+      this.box(g, 'nursery-cornice-n', [w + 0.2, 0.42, 0.48], [cx, cy + h, cz - halfZ], this.nurseryIvoryMat);
+      this.box(g, 'nursery-cornice-s', [w + 0.2, 0.42, 0.48], [cx, cy + h, cz + halfZ], this.nurseryIvoryMat);
+      this.box(g, 'nursery-cornice-w', [0.48, 0.42, d + 0.2], [cx - halfX, cy + h, cz], this.nurseryIvoryMat);
+      this.box(g, 'nursery-cornice-e', [0.48, 0.42, d + 0.2], [cx + halfX, cy + h, cz], this.nurseryIvoryMat);
     } else if (spec.specimenId === 'skymourn') {
       // Monumental octagonal sky-frame ribs framing the weeping bone-white mask
       const crown = new THREE.Mesh(this.scope.track(new THREE.TorusGeometry(w * 0.44, 0.28, 8, 8)), this.bronzeMat);

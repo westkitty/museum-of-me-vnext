@@ -1,0 +1,16 @@
+{
+  "measuredAt": "2026-12-14T01:19:19.535Z",
+  "viewport": "1440x900",
+  "dpr": 1,
+  "framesMeasured": 45,
+  "avgFrameMs": 18.51,
+  "p95FrameMs": 21.5,
+  "estimatedFps": 54,
+  "drawCalls": 1037,
+  "geometries": 1343,
+  "textures": 48,
+  "scopeSize": 202,
+  "habitatCount": 7,
+  "specimenCount": 7,
+  "errors": []
+}
