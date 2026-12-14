@@ -625,12 +625,13 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
       this.root.visible = false;
       return false;
     }
-    const camPos = this.app.camera.position;
-    // From ground level south of the museum facade (z > 28, y < 12), the north
+    const p = this.app.player.position;
+    // From ground level south of the museum center (z > 0, y < 12), the north
     // rooftop Menagerie terrace (z = -20..-98, y = 18.6) is completely occluded
-    // behind the museum building and central dome; culling avoids ~1,000+ unseen
-    // arrival-pier draw calls without affecting rooftop, north/east/west, or overhead views.
-    const occludedBehindMuseum = camPos.z > 28 && camPos.y < 12;
+    // behind the museum building and central dome. Key off authoritative player
+    // position (camera trails by one frame across world switches) while keeping
+    // elevated aerial/top-down cameras (camera.y >= 16) visible.
+    const occludedBehindMuseum = p.z > 0 && p.y < 12 && this.app.camera.position.y < 16;
     this.root.visible = !occludedBehindMuseum;
     return this.root.visible;
   }

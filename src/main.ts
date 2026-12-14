@@ -8,6 +8,7 @@ import { MuseumPlacements } from './workshop/MuseumPlacements';
 import { AuthorableSceneRegistry } from './workshop/AuthorableSceneRegistry';
 import { startPocketRehearsal } from './world/pocket/pocketRehearsal';
 import { menagerieOptIn } from './world/menagerie/optIn';
+import { MenagerieTerrace } from './world/menagerie/MenagerieTerrace';
 import { startPocketProduction } from './world/pocket/pocketProduction';
 
 function clearMuseumStorage(): void {
@@ -71,6 +72,11 @@ export function startMuseum(): void {
   }
   const placements = new MuseumPlacements(source, sceneRegistry);
   app.attachMuseumPlacements(placements.group);
+
+  const menagerieMode = menagerieOptIn(window.location.search);
+  if (menagerieMode === 'terrace') {
+    app.setMenagerieRuntime(new MenagerieTerrace(app));
+  }
 
   // Expose the constructed app before starting the continuous render loop. Browser
   // proofs can now observe and stop the real runtime at its first stable boundary.
@@ -168,20 +174,12 @@ export function startMuseum(): void {
       });
   }
 
-  const menagerieMode = menagerieOptIn(window.location.search);
   if (menagerieMode === 'chamber') {
     void import('./world/menagerie/MenagerieChamber')
       .then(({ MenagerieChamber }) => app.setMenagerieRuntime(new MenagerieChamber(app)))
       .catch((error) => {
         console.error('[Menagerie Chamber] failed to start', error);
         app.ui.hud.announce('Drakken Menagerie Qualification Chamber failed to start.');
-      });
-  } else if (menagerieMode === 'terrace') {
-    void import('./world/menagerie/MenagerieTerrace')
-      .then(({ MenagerieTerrace }) => app.setMenagerieRuntime(new MenagerieTerrace(app)))
-      .catch((error) => {
-        console.error('[Menagerie Terrace] failed to start', error);
-        app.ui.hud.announce('Drakken Menagerie Rooftop Terrace failed to start.');
       });
   }
 }
