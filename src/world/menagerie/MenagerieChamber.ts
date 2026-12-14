@@ -7,6 +7,9 @@ import { LyriborisSpecimen } from './specimens/LyriborisSpecimen';
 import { SkymournSpecimen } from './specimens/SkymournSpecimen';
 import { GridsaintSpecimen } from './specimens/GridsaintSpecimen';
 import { FoldhowlSpecimen } from './specimens/FoldhowlSpecimen';
+import { MagmaPleuronSpecimen } from './specimens/MagmaPleuronSpecimen';
+import { FeralseedSpecimen } from './specimens/FeralseedSpecimen';
+import { CradleExeSpecimen } from './specimens/CradleExeSpecimen';
 import type {
   EnrichmentInput,
   EnrichmentOutcome,
@@ -352,6 +355,53 @@ export class MenagerieChamber implements MenagerieChamberHandle {
       this.enrichmentEl.querySelector('#mc-force-refuse')!.addEventListener('click', () => {
         this.triggerEnrichment({ kind: 'geometric-toy', forceRefusal: true });
       });
+    } else if (this.activeId === 'magma-pleuron') {
+      this.enrichmentEl.innerHTML = `
+        <div class="mc-row">
+          <button type="button" id="mc-valve-small">Valve: Trickle (35%)</button>
+          <button type="button" id="mc-valve-surge">Valve: Surge (85%)</button>
+          <button type="button" id="mc-force-refuse">Test Refusal</button>
+        </div>
+      `;
+      this.enrichmentEl.querySelector('#mc-valve-small')!.addEventListener('click', () => {
+        this.triggerEnrichment({ kind: 'magma-valve', valveQuantity: 0.35 });
+      });
+      this.enrichmentEl.querySelector('#mc-valve-surge')!.addEventListener('click', () => {
+        this.triggerEnrichment({ kind: 'magma-valve', valveQuantity: 0.85 });
+      });
+      this.enrichmentEl.querySelector('#mc-force-refuse')!.addEventListener('click', () => {
+        this.triggerEnrichment({ kind: 'magma-valve', valveQuantity: 0.6, forceRefusal: true });
+      });
+    } else if (this.activeId === 'feralseed') {
+      this.enrichmentEl.innerHTML = `
+        <div class="mc-row">
+          <button type="button" data-sample="fern">Sample: Fern</button>
+          <button type="button" data-sample="moss">Sample: Moss</button>
+          <button type="button" data-sample="orchid">Sample: Orchid</button>
+          <button type="button" id="mc-force-refuse">Test Refusal</button>
+        </div>
+      `;
+      this.enrichmentEl.querySelectorAll<HTMLButtonElement>('[data-sample]').forEach((b) => {
+        b.addEventListener('click', () => {
+          this.triggerEnrichment({ kind: 'botanical-sample', sampleKind: b.dataset.sample as 'fern' | 'moss' | 'orchid' });
+        });
+      });
+      this.enrichmentEl.querySelector('#mc-force-refuse')!.addEventListener('click', () => {
+        this.triggerEnrichment({ kind: 'botanical-sample', sampleKind: 'fern', forceRefusal: true });
+      });
+    } else if (this.activeId === 'cradle-exe') {
+      this.enrichmentEl.innerHTML = `
+        <div class="mc-row">
+          <button type="button" id="mc-wind-box">Wind Music Box</button>
+          <button type="button" id="mc-force-refuse">Test Refusal</button>
+        </div>
+      `;
+      this.enrichmentEl.querySelector('#mc-wind-box')!.addEventListener('click', () => {
+        this.triggerEnrichment({ kind: 'music-box' });
+      });
+      this.enrichmentEl.querySelector('#mc-force-refuse')!.addEventListener('click', () => {
+        this.triggerEnrichment({ kind: 'music-box', forceRefusal: true });
+      });
     } else {
       const rec = MENAGERIE_BY_ID.get(this.activeId)!;
       this.enrichmentEl.innerHTML = `<div class="mc-sub">${rec.displayName} is ${rec.qualificationStatus}. Scheduled for later phase after Phase 1 owner approval.</div>`;
@@ -376,6 +426,12 @@ export class MenagerieChamber implements MenagerieChamberHandle {
       this.controller = new GridsaintSpecimen();
     } else if (id === 'foldhowl') {
       this.controller = new FoldhowlSpecimen();
+    } else if (id === 'magma-pleuron') {
+      this.controller = new MagmaPleuronSpecimen();
+    } else if (id === 'feralseed') {
+      this.controller = new FeralseedSpecimen();
+    } else if (id === 'cradle-exe') {
+      this.controller = new CradleExeSpecimen();
     }
 
     if (this.controller) {

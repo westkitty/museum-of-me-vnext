@@ -4,10 +4,13 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 export const MENAGERIE_MODEL_FILES = {
+  'magma-pleuron': 'src/world/menagerie/specimens/MagmaPleuronModel.ts',
   lyriboris: 'src/world/menagerie/specimens/LyriborisModel.ts',
-  skymourn: 'src/world/menagerie/specimens/SkymournModel.ts',
-  gridsaint: 'src/world/menagerie/specimens/GridsaintModel.ts',
+  feralseed: 'src/world/menagerie/specimens/FeralseedModel.ts',
   foldhowl: 'src/world/menagerie/specimens/FoldhowlModel.ts',
+  gridsaint: 'src/world/menagerie/specimens/GridsaintModel.ts',
+  'cradle-exe': 'src/world/menagerie/specimens/CradleExeModel.ts',
+  skymourn: 'src/world/menagerie/specimens/SkymournModel.ts',
 };
 
 function sha256(filePath) {
