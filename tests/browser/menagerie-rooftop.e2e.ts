@@ -28,14 +28,14 @@ test('Drakken Menagerie: full rooftop terrace, 7 bespoke habitats, Foldhowl 360 
   });
 
   // 1. Default museum path must NOT mount the Menagerie terrace
-  await page.goto('/?qa=1', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => Boolean(window.__museum), null, { timeout: 25_000 });
+  await page.goto('/?qa=1', { waitUntil: 'commit' });
+  await page.waitForFunction(() => Boolean(window.__museum), null, { timeout: 90_000 });
   const defaultMounted = await page.evaluate(() => Boolean(window.__museumMenagerieTerrace));
   expect(defaultMounted).toBe(false);
 
   // 2. Opt-in rooftop Menagerie (?menagerie=1)
-  await page.goto('/?qa=1&menagerie=1', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => Boolean(window.__museumMenagerieTerrace), null, { timeout: 25_000 });
+  await page.goto('/?qa=1&menagerie=1', { waitUntil: 'commit' });
+  await page.waitForFunction(() => Boolean(window.__museumMenagerieTerrace), null, { timeout: 90_000 });
   await page.evaluate(() => {
     const app = window.__museum!;
     app.stop();

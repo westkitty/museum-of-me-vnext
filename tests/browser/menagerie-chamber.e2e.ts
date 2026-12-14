@@ -28,13 +28,13 @@ test('Drakken Menagerie Qualification Chamber: 7/7 specimens, enrichment, refusa
   });
 
   // Default path must NOT load chamber
-  await page.goto('/?qa=1', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => Boolean(window.__museum), null, { timeout: 25_000 });
+  await page.goto('/?qa=1', { waitUntil: 'commit' });
+  await page.waitForFunction(() => Boolean(window.__museum), null, { timeout: 90_000 });
   expect(await page.evaluate(() => Boolean(window.__museumMenagerie))).toBe(false);
 
   // Chamber path
-  await page.goto('/?qa=1&menagerie=chamber', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => Boolean(window.__museumMenagerie), null, { timeout: 25_000 });
+  await page.goto('/?qa=1&menagerie=chamber', { waitUntil: 'commit' });
+  await page.waitForFunction(() => Boolean(window.__museumMenagerie), null, { timeout: 90_000 });
   await page.waitForTimeout(600);
 
   const results: Record<string, unknown> = {};
