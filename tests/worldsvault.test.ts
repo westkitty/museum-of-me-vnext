@@ -567,4 +567,25 @@ describe('lifecycle: gate, failure recovery and ten entry/exit cycles', () => {
     expect(h.context.release('forced', true)).toBe(true);
     h.context.dispose();
   });
+
+  it('derives under-bridge volumetric glow uniforms from WORLDSVAULT_ROUTE and scopes to Geode space', async () => {
+    const { createVaultUniforms, applyLookUniforms } = await import('../src/world/worldsvault/vaultShaders');
+    const { vaultLookFor } = await import('../src/world/worldsvault/vaultLook');
+    const u = createVaultUniforms();
+    const expectedStart = [
+      WORLDSVAULT_ROUTE.portal.x + WORLDSVAULT_ROUTE.frameBOffset[0],
+      WORLDSVAULT_ROUTE.portal.y + WORLDSVAULT_ROUTE.frameBOffset[1],
+      WORLDSVAULT_ROUTE.portal.z + WORLDSVAULT_ROUTE.frameBOffset[2],
+    ];
+    expect(u.uBridgeStart.value.toArray()).toEqual(expectedStart);
+    expect(u.uBridgeEnd.value.toArray()).toEqual([...WORLDSVAULT_ROUTE.geodeCenterWorld]);
+    for (const tier of ['low', 'medium', 'high'] as const) {
+      const look = vaultLookFor(tier);
+      applyLookUniforms(u, look);
+      expect(u.uUnderGlow.value.w).toBeCloseTo(look.underbridgeGlowStrength, 5);
+    }
+    const { readFileSync } = await import('node:fs');
+    const shaderSrc = readFileSync('src/world/worldsvault/vaultShaders.ts', 'utf8');
+    expect(shaderSrc).toContain('if (uSpace > 0.5 && dist > 1.0 && uUnderGlow.w > 0.001)');
+  });
 });

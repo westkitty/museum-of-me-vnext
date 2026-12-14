@@ -1513,6 +1513,7 @@ V7 local continuation (2026-11-27, state revision 139):
 - Pocket-host correction is pushed as draft [PR #89](https://github.com/westkitty/museum-of-me-vnext/pull/89) at `814b5a7`, not merged. PR gate and standalone checks passed at this checkpoint; other CI jobs are pending.
 - Five repeated W09 keyboard routes in installed Chrome/ANGLE Metal failed 2/5 at the time dial. On both failures, the target was registered and visible but the interaction ray had no hit. A second five-route run with expanded diagnostics passed 5/5, yielding no new failure state; it does not clear the original failures. The dedicated world suite remains FAIL 86/89. The bounded investigation stopped without changing W09 behavior.
 
+<<<<<<< HEAD
 ### 2026-12-13 — Drakken Menagerie Phase 0 reconciliation & Phase 1 pilots (`feat/drakken-menagerie-phase1`)
 
 - **Baseline:** `origin/main` `06583a64` (PR #104 WorldsVault merged).
@@ -1520,3 +1521,11 @@ V7 local continuation (2026-11-27, state revision 139):
 - **Phase 1 implemented (DEV-only `?menagerie=chamber`):** Shared runtime (`optIn.ts`, `types.ts`, `specimenRuntime.ts`, `specimenRegistry.ts`), `032 Lyriboris` (`40d277ff...`, continuous ribbon deformation, 43 ridges, 28 tuning-fork antennae, "The Answer" motif transformer + non-auditory transcript), `014 Skymourn` (`159be912...`, bone-white mask + dark sockets, backward-sweeping obsidian cowl, frost ridges, restrained ventral ember, weeping streams, "The Smallest Climate" thermal dial), and `MenagerieChamber.ts` on single `Loop.ts`.
 - **Cross-repository parity:** Byte-identical `LyriborisModel.ts` and `SkymournModel.ts` mirrored in `westkitty/Dex_Sculpt` (`feat/museum-drakken-previews`, `92bef9e8`).
 - **Owner visual acceptance:** `PENDING_OWNER` (stopped at Phase 1 approval gate).
+=======
+### 2026-12-13 — WorldsVault under-bridge illumination correction (`fix/worldsvault-underbridge-glow`)
+
+- **Integrated baseline:** `origin/main` `06583a64` (PR #104 WorldsVault merged). Matched baseline captures confirmed the causeway deck read brighter than the adjacent cavern space in four of five review views.
+- **Change:** Added a closed-form analytic ray-Gaussian volumetric azure scatter in `vaultFog` (`src/world/worldsvault/vaultShaders.ts`) anchored to `WORLDSVAULT_ROUTE` (`uBridgeStart`, `uBridgeEnd`) and scoped strictly to Geode space (`uSpace > 0.5`), plus darkened `deckStone` / `DECK` ambient floor in `src/world/worldsvault/vaultLook.ts` while keeping the azure centerline inlay and parapet markers readable.
+- **Fresh verification:** `tests/worldsvault.test.ts` (30/30) and `tests/worldsvault-crystal.test.ts` (9/9) passed; matched Chrome/ANGLE Metal captures (`1440×900`, DPR 1, `high`/`medium`/`low` + `WV_REDUCED=1`) verified in `docs/evidence/worldsvault-underbridge-20261213/`. Rec. 709 ROI luminance (`high`): background-minus-deck improved across all five views (`05`: `+0.0098 -> +0.1642`, `06`: `-0.0140 -> +0.2216`, `06b`: `-0.0364 -> +0.0382`, `10d`: `-0.0569 -> +0.2462`, `07b`: `-0.0127 -> +0.2025`, ratios `2.04×–10.17×`).
+- **Owner visual acceptance:** PENDING_OWNER.
+>>>>>>> 51b1c79 (fix(worldsvault): add volumetric under-bridge azure glow and dark bridge silhouette)

@@ -1,0 +1,72 @@
+{
+  "measuredAt": "2026-12-14T00:40:51.747Z",
+  "tier": "high",
+  "viewport": "1440x900",
+  "views": {
+    "05-first-geode-reveal": {
+      "before": {
+        "deckLuminance": 0.0732,
+        "backgroundLuminance": 0.083,
+        "bgMinusDeck": 0.0098
+      },
+      "after": {
+        "deckLuminance": 0.0179,
+        "backgroundLuminance": 0.1821,
+        "bgMinusDeck": 0.1642,
+        "bgOverDeckRatio": 10.17
+      }
+    },
+    "06-causeway-approach": {
+      "before": {
+        "deckLuminance": 0.126,
+        "backgroundLuminance": 0.112,
+        "bgMinusDeck": -0.014
+      },
+      "after": {
+        "deckLuminance": 0.0432,
+        "backgroundLuminance": 0.2648,
+        "bgMinusDeck": 0.2216,
+        "bgOverDeckRatio": 6.13
+      }
+    },
+    "06b-bridge-midpoint": {
+      "before": {
+        "deckLuminance": 0.1267,
+        "backgroundLuminance": 0.0903,
+        "bgMinusDeck": -0.0364
+      },
+      "after": {
+        "deckLuminance": 0.0366,
+        "backgroundLuminance": 0.0748,
+        "bgMinusDeck": 0.0382,
+        "bgOverDeckRatio": 2.04
+      }
+    },
+    "10d-abyss-over-causeway": {
+      "before": {
+        "deckLuminance": 0.1407,
+        "backgroundLuminance": 0.0838,
+        "bgMinusDeck": -0.0569
+      },
+      "after": {
+        "deckLuminance": 0.0372,
+        "backgroundLuminance": 0.2834,
+        "bgMinusDeck": 0.2462,
+        "bgOverDeckRatio": 7.62
+      }
+    },
+    "07b-platform-lookback": {
+      "before": {
+        "deckLuminance": 0.1636,
+        "backgroundLuminance": 0.1509,
+        "bgMinusDeck": -0.0127
+      },
+      "after": {
+        "deckLuminance": 0.051,
+        "backgroundLuminance": 0.2535,
+        "bgMinusDeck": 0.2025,
+        "bgOverDeckRatio": 4.97
+      }
+    }
+  }
+}

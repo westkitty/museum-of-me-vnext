@@ -80,6 +80,11 @@ export interface VaultUniforms {
   readonly uGlint: { value: THREE.Vector4 };
   /** Tunnel trunk currents: centre t on the wall, phase, start s, end s (shared with the geometry). */
   readonly uTrunk: { value: THREE.Vector4[] };
+  /** Bridge start (portal) and end (geode centre) in frame B world space. */
+  readonly uBridgeStart: { value: THREE.Vector3 };
+  readonly uBridgeEnd: { value: THREE.Vector3 };
+  /** Under-bridge volumetric glow: rgb = colour, w = strength. */
+  readonly uUnderGlow: { value: THREE.Vector4 };
 }
 
 const rgb = (c: readonly [number, number, number]) => new THREE.Color().setRGB(c[0], c[1], c[2], THREE.LinearSRGBColorSpace);
@@ -115,6 +120,17 @@ export function createVaultUniforms(): VaultUniforms {
     uSpark: { value: new THREE.Vector4() },
     uGlint: { value: new THREE.Vector4() },
     uTrunk: { value: Array.from({ length: TRUNKS }, () => new THREE.Vector4(0.5, 0, 1e9, -1e9)) },
+    uBridgeStart: { value: new THREE.Vector3(
+      WORLDSVAULT_ROUTE.portal.x + WORLDSVAULT_ROUTE.frameBOffset[0],
+      WORLDSVAULT_ROUTE.portal.y + WORLDSVAULT_ROUTE.frameBOffset[1],
+      WORLDSVAULT_ROUTE.portal.z + WORLDSVAULT_ROUTE.frameBOffset[2],
+    ) },
+    uBridgeEnd: { value: new THREE.Vector3(
+      WORLDSVAULT_ROUTE.geodeCenterWorld[0],
+      WORLDSVAULT_ROUTE.geodeCenterWorld[1],
+      WORLDSVAULT_ROUTE.geodeCenterWorld[2],
+    ) },
+    uUnderGlow: { value: new THREE.Vector4(0.055, 0.42, 0.98, 0.78) },
   };
 }
 
@@ -142,6 +158,12 @@ export function applyLookUniforms(u: VaultUniforms, look: VaultLook): void {
   u.uFlow2.value.set(look.branchPropagation, look.residualDecay, look.ambientCurrent, u.uFlow2.value.w);
   u.uSpark.value.set(look.sparkIntensity, look.sparkFrequency, look.sparkLife, look.filamentDensity);
   u.uGlint.value.set(look.glintDensity, look.glintIntensity, look.coupling, look.causticIntensity);
+  u.uUnderGlow.value.set(
+    look.underbridgeGlowColor[0],
+    look.underbridgeGlowColor[1],
+    look.underbridgeGlowColor[2],
+    look.underbridgeGlowStrength,
+  );
 }
 
 // ── GLSL ─────────────────────────────────────────────────────────────────────
@@ -174,6 +196,9 @@ uniform vec3 uStoneLight;
 uniform vec3 uStoneDark;
 uniform vec3 uMineral;
 uniform vec3 uDeck;
+uniform vec3 uBridgeStart;
+uniform vec3 uBridgeEnd;
+uniform vec4 uUnderGlow;
 /** 0: tunnels, 1: the Geode. */
 uniform float uSpace;
 
@@ -355,9 +380,28 @@ vec3 vaultEnv(vec3 d) {
   return c * uLook.x;
 }
 
+/** Analytic ray integral through an axis-aligned Gaussian ellipsoid volume. */
+float rayGaussianVolume(vec3 ro, vec3 rd, float maxT, vec3 center, vec3 invRadius) {
+  vec3 q = (ro - center) * invRadius;
+  vec3 v = rd * invRadius;
+  float vv = dot(v, v);
+  if (vv < 1e-8) return 0.0;
+  float qv = dot(q, v);
+  float qq = dot(q, q);
+  float b2 = max(0.0, qq - (qv * qv) / vv);
+  float perp = exp(-b2);
+  float s = sqrt(vv);
+  float u0 = (qv / vv) * s;
+  float u1 = (maxT + qv / vv) * s;
+  float e0 = sign(u0) * sqrt(1.0 - exp(-1.26 * u0 * u0));
+  float e1 = sign(u1) * sqrt(1.0 - exp(-1.26 * u1 * u1));
+  return perp * max(0.0, e1 - e0) * (0.8862 / max(s, 1e-4));
+}
+
 /** In-shader atmospheric perspective: extinction plus faint lit haze; height terms deepen the abyss. */
 vec3 vaultFog(vec3 col, vec3 w) {
-  float dist = distance(w, cameraPosition);
+  vec3 delta = w - cameraPosition;
+  float dist = length(delta);
   float tau = dist * mix(uFog.x, uFog.y, uSpace);
   float below = max(0.0, uPlatformY - w.y);
   float above = max(0.0, w.y - uPlatformY - 12.0);
@@ -365,7 +409,20 @@ vec3 vaultFog(vec3 col, vec3 w) {
   float T = exp(-tau);
   float level = exp(-abs(w.y - uPlatformY) / 55.0) * exp(-below / 40.0);
   vec3 haze = uFogColor + uHaze * uSpace * level * (0.45 + 0.55 * uIllumStrength) * (1.0 + 0.4 * uActivation);
-  return col * T + haze * (1.0 - T);
+  vec3 outCol = col * T + haze * (1.0 - T);
+  if (uSpace > 0.5 && dist > 1.0 && uUnderGlow.w > 0.001) {
+    vec3 rd = delta / dist;
+    vec3 underCenter = mix(uBridgeStart, uBridgeEnd, 0.54) + vec3(0.0, -19.0, 0.0);
+    vec3 behindCenter = mix(uBridgeStart, uBridgeEnd, 0.75) + vec3(0.0, -14.0, 0.0);
+    float vUnder = rayGaussianVolume(cameraPosition, rd, min(dist, 220.0), underCenter, vec3(1.0 / 48.0, 1.0 / 20.0, 1.0 / 48.0));
+    float vBehind = rayGaussianVolume(cameraPosition, rd, min(dist, 240.0), behindCenter, vec3(1.0 / 52.0, 1.0 / 22.0, 1.0 / 52.0));
+    float pathGate = smoothstep(8.0, 42.0, dist);
+    float abyssPreserve = exp(-max(0.0, below - 55.0) / 34.0);
+    float illumGate = (0.58 + 0.42 * uIllumStrength) * (1.0 + 0.22 * uActivation);
+    float vol = (vUnder * 0.020 + vBehind * 0.008) * pathGate * abyssPreserve * illumGate * uUnderGlow.w;
+    outCol += uUnderGlow.rgb * vol * (0.35 + 0.65 * T);
+  }
+  return outCol;
 }
 /** Extinction only (additive emitters). */
 float vaultTransmit(vec3 w) {
@@ -913,10 +970,10 @@ void main() {
   vec3 albedo = uDeck * (0.75 + vDeck.y * 0.5) * (0.85 + grain * 0.3) * (0.9 + cell.z * 0.2) * (1.0 - joint * 0.45);
   albedo += uMineral * vein * 0.15;
   float NdV = max(dot(N, V), 0.0);
-  float F = (0.04 + 0.96 * pow(1.0 - NdV, 5.0)) * 0.35;
-  vec3 col = albedo * (lightDiffuse(N, vWorld, 0.15) + vec3(uThread.z * 1.4 + uBase));
-  col += vaultEnv(reflect(-V, N)) * F * 0.9;
-  col += lightSpec(N, V, vWorld, 40.0, 0.04) * 0.25;
+  float F = (0.04 + 0.96 * pow(1.0 - NdV, 5.0)) * 0.25;
+  vec3 col = albedo * (lightDiffuse(N, vWorld, 0.15) * 0.68 + vec3(uThread.z * 0.8 + uBase * 0.55));
+  col += vaultEnv(reflect(-V, N)) * F * 0.55;
+  col += lightSpec(N, V, vWorld, 40.0, 0.04) * 0.18;
   col += uGlowColor * vein * 0.012 * (0.3 + waveAt(vWorld));
   if (vDeck.x > 0.5) {
     // Inlays: azure light set into the stone, never white-hot.
