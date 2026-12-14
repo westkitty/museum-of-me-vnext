@@ -29,6 +29,9 @@ const LOOKS: Record<ZoneId, Atmosphere> = {
   infra: atmosphere(0x24372a, 65, 215, 1.01),
   sanctuary: atmosphere(0x211e24, 50, 175, 1.04),
   cinema: atmosphere(0x0a0f1d, 80, 260, 1.0),
+  // WorldsVault graybox (development opt-in): near-black so the long descent
+  // darkens and the Geode's 240 m interior keeps its depth.
+  worldsvault: atmosphere(0x010207, 30, 300, 1.0),
 };
 
 export class AtmosphereDirector {

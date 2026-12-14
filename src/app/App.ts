@@ -35,6 +35,7 @@ import { InputManager, touchLookGain } from '../player/Input';
 import { PlayerController } from '../player/PlayerController';
 import { CameraFeel } from '../player/CameraFeel';
 import { zoneAtXYZ, ZONE_BY_ID, isOnFlightPad, exteriorLocationLabel, EXTERIOR_PLAZA_LABEL, ENTRANCE_PORTAL_Z, type ZoneId } from '../world/layout';
+import { worldsVaultOptIn } from '../world/worldsvault/optIn';
 import { TICKET_KIOSK_ID } from '../world/exterior/TicketKiosk';
 import { LIGHTHOUSE_LENS_ID } from '../world/exterior/ExteriorLighthouse';
 import { OBSERVATORY_ORRERY_ID } from '../world/exterior/ExteriorObservatory';
@@ -96,6 +97,11 @@ export class App implements LoopCallbacks {
   private readonly adaptiveResolution = new AdaptiveResolution();
   readonly journal: Journal;
   readonly scope = new ResourceScope('app');
+  /**
+   * WorldsVault development graybox opt-in (`?worldsvault=1` under `npm run
+   * dev` only). Default false; always false in production builds.
+   */
+  readonly worldsVaultEnabled: boolean;
   readonly wayfinding = new Wayfinding(this.scope);
 
   readonly exteriorWorld: ExteriorWorld;
@@ -190,6 +196,7 @@ export class App implements LoopCallbacks {
     if (!this.cinematicArrivalEnabled) this.ticket = App.printTicket();
     // Workshop must see all authorable objects even when editing far-away bays.
     const workshopMode = import.meta.env.DEV && query.has('edit');
+    this.worldsVaultEnabled = worldsVaultOptIn(window.location.search);
     this.roomCullingEnabled = !workshopMode;
 
     registerCuratedAssets();
@@ -511,6 +518,11 @@ export class App implements LoopCallbacks {
   }
 
   // ── Backward-compatible property accessors ────────────────────────────────
+
+  /** WorldsVault development graybox context (null unless opted in and the interior exists). */
+  get worldsVault(): import('../world/worldsvault/WorldsVaultContext').WorldsVaultContext | null {
+    return this.interiorWorld?.worldsVault ?? null;
+  }
 
   get museum(): Museum | undefined {
     return this.interiorWorld?.museum;

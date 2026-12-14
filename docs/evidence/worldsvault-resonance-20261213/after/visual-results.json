@@ -1,0 +1,2069 @@
+{
+  "startedAt": "2026-12-13T21:52:26.467Z",
+  "uncapped": false,
+  "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+    "dpr": 1,
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "canvas": [
+      1440,
+      900
+    ],
+    "fov": 65
+  },
+  "tiers": {
+    "medium": {
+      "01-initial-excavation": {
+        "pose": {
+          "x": 27.13,
+          "y": -6.44,
+          "z": -27.13,
+          "yaw": -0.785,
+          "pitch": -0.05,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0,
+            "radius": 17.99989187252153,
+            "strength": 0
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 16.8,
+          "p99": 17.6,
+          "max": 17.6,
+          "calls": 68,
+          "triangles": 24574,
+          "geometries": 2294,
+          "textures": 154,
+          "programs": 86
+        }
+      },
+      "02-intermediate-descent": {
+        "pose": {
+          "x": 46.08,
+          "y": -24.04,
+          "z": 83.57,
+          "yaw": 2.229,
+          "pitch": 0,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0,
+            "radius": 17.999999999157847,
+            "strength": 0
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.1,
+          "p99": 17.6,
+          "max": 17.7,
+          "calls": 153,
+          "triangles": 83838,
+          "geometries": 2306,
+          "textures": 154,
+          "programs": 86
+        }
+      },
+      "03-deep-crystalline-descent": {
+        "pose": {
+          "x": -80.47,
+          "y": -37.55,
+          "z": 82.05,
+          "yaw": 0.953,
+          "pitch": 0,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0,
+            "radius": 17.99999999999993,
+            "strength": 0
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.6,
+          "max": 17.6,
+          "calls": 12,
+          "triangles": 53710,
+          "geometries": 2306,
+          "textures": 154,
+          "programs": 86
+        }
+      },
+      "04a-final-bend": {
+        "pose": {
+          "x": -72.58,
+          "y": -42.46,
+          "z": 34.17,
+          "yaw": -1.555,
+          "pitch": 0,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0,
+            "radius": 17.999999999999932,
+            "strength": 0
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 175,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.5,
+          "p99": 17.7,
+          "max": 17.8,
+          "calls": 698,
+          "triangles": 175460,
+          "geometries": 2312,
+          "textures": 173,
+          "programs": 86
+        }
+      },
+      "04b-concealed-threshold": {
+        "pose": {
+          "x": 2574.98,
+          "y": -42.46,
+          "z": 38.24,
+          "yaw": -0.785,
+          "pitch": 0.05,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0,
+            "radius": 17.999999999999947,
+            "strength": 0.21999895923683777
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 173,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 18,
+          "triangles": 182417,
+          "geometries": 2326,
+          "textures": 173,
+          "programs": 86
+        }
+      },
+      "05-first-geode-reveal": {
+        "pose": {
+          "x": 2580.65,
+          "y": -42.46,
+          "z": 32.58,
+          "yaw": -0.785,
+          "pitch": 0.1,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.012548378599065614,
+            "radius": 18.25585350662528,
+            "strength": 0.22978773529894808
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.7,
+          "p99": 17.7,
+          "max": 17.8,
+          "calls": 18,
+          "triangles": 182417,
+          "geometries": 2326,
+          "textures": 173,
+          "programs": 86
+        }
+      },
+      "06-causeway-approach": {
+        "pose": {
+          "x": 2619.41,
+          "y": -42.46,
+          "z": -6.18,
+          "yaw": -0.785,
+          "pitch": 0,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.549945137175776,
+            "radius": 126.33334423949775,
+            "strength": 0.6489572069971054
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.8,
+          "calls": 13,
+          "triangles": 163847,
+          "geometries": 2326,
+          "textures": 173,
+          "programs": 86
+        }
+      },
+      "07-central-platform": {
+        "pose": {
+          "x": 2655.5,
+          "y": -42.46,
+          "z": -45.5,
+          "yaw": 0.9,
+          "pitch": 0.05,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999964059942318,
+            "radius": 299.998613149008,
+            "strength": 0.9999971966755007
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.8,
+          "calls": 11,
+          "triangles": 163394,
+          "geometries": 2326,
+          "textures": 173,
+          "programs": 86
+        }
+      },
+      "08-plinth": {
+        "pose": {
+          "x": 2649.24,
+          "y": -42.46,
+          "z": -36,
+          "yaw": -0.785,
+          "pitch": -0.32,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9634686870323405,
+            "radius": 283.69860700736825,
+            "strength": 0.9715055758852255
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 175,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.4,
+          "p99": 17.6,
+          "max": 17.8,
+          "calls": 13,
+          "triangles": 163847,
+          "geometries": 2326,
+          "textures": 173,
+          "programs": 86
+        }
+      },
+      "09-ceiling": {
+        "pose": {
+          "x": 2662.83,
+          "y": -42.46,
+          "z": -53.13,
+          "yaw": -0.785,
+          "pitch": 1.35,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999997861243811,
+            "radius": 299.99990456213504,
+            "strength": 0.999999833177017
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 175,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2326,
+          "textures": 173,
+          "programs": 86
+        }
+      },
+      "10a-abyss-down": {
+        "pose": {
+          "x": 2675.77,
+          "y": -42.46,
+          "z": -62.54,
+          "yaw": -0.785,
+          "pitch": -0.95,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999999999980291,
+            "radius": 299.99999999912075,
+            "strength": 0.9999999999984628
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2326,
+          "textures": 173,
+          "programs": 86
+        }
+      },
+      "10b-abyss-oblique": {
+        "pose": {
+          "x": 2675.77,
+          "y": -42.46,
+          "z": -62.54,
+          "yaw": -0.785,
+          "pitch": -0.55,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999999999999979,
+            "radius": 299.9999999999989,
+            "strength": 0.9999999999999979
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.7,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2326,
+          "textures": 173,
+          "programs": 86
+        }
+      },
+      "10c-abyss-from-rim": {
+        "pose": {
+          "x": 2676.9,
+          "y": -42.46,
+          "z": -63.66,
+          "yaw": -0.785,
+          "pitch": -0.42,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999999999999979,
+            "radius": 299.9999999999989,
+            "strength": 0.9999999999999979
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.3,
+          "p99": 17.6,
+          "max": 17.6,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2326,
+          "textures": 173,
+          "programs": 86
+        }
+      },
+      "10d-abyss-over-causeway": {
+        "pose": {
+          "x": 2617.61,
+          "y": -42.46,
+          "z": 0.64,
+          "yaw": -2.356,
+          "pitch": -0.3,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.49019665476756036,
+            "radius": 108.1246167996247,
+            "strength": 0.6023533907186973
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17,
+          "p99": 17.6,
+          "max": 17.7,
+          "calls": 11,
+          "triangles": 163394,
+          "geometries": 2326,
+          "textures": 173,
+          "programs": 86
+        }
+      },
+      "25-portal-crown": {
+        "pose": {
+          "x": 2588.24,
+          "y": -42.46,
+          "z": 25,
+          "yaw": 2.356,
+          "pitch": 0.12,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.11764977771762343,
+            "radius": 27.187729119693355,
+            "strength": 0.3117668266197462
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.2,
+          "p99": 17.6,
+          "max": 17.7,
+          "calls": 19,
+          "triangles": 220338,
+          "geometries": 2329,
+          "textures": 173,
+          "programs": 86
+        }
+      },
+      "11-facets-resting": {
+        "pose": {
+          "x": 2675.77,
+          "y": -42.46,
+          "z": -62.54,
+          "yaw": -0.785,
+          "pitch": 0.12,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999932830772376,
+            "radius": 299.9979232068373,
+            "strength": 0.9999947608002454
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2329,
+          "textures": 173,
+          "programs": 86
+        }
+      },
+      "12-facets-activated": {
+        "pose": {
+          "x": 2675.77,
+          "y": -42.46,
+          "z": -62.54,
+          "yaw": -0.785,
+          "pitch": 0.12,
+          "zone": "worldsvault",
+          "activation": 1,
+          "illumination": {
+            "progress": 0.999999999999663,
+            "radius": 299.9999999998959,
+            "strength": 0.9999999999997371
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2329,
+          "textures": 173,
+          "programs": 86
+        }
+      },
+      "20-closeup-tunnel-crystals": {
+        "pose": {
+          "x": -80.47,
+          "y": -37.55,
+          "z": 82.05,
+          "yaw": 1.703,
+          "pitch": -0.05,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.000007610360616691429,
+            "radius": 18.002146121693904,
+            "strength": 0.000007610360616691994
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.6,
+          "max": 17.6,
+          "calls": 12,
+          "triangles": 53710,
+          "geometries": 2329,
+          "textures": 173,
+          "programs": 86
+        }
+      },
+      "21-closeup-cavern-colony": {
+        "pose": {
+          "x": 2600.5,
+          "y": -42.46,
+          "z": 12.7,
+          "yaw": 0.215,
+          "pitch": -0.25,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.2879709745751619,
+            "radius": 56.47772105356355,
+            "strength": 0.44461542879295535
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.7,
+          "p99": 17.7,
+          "max": 17.8,
+          "calls": 11,
+          "triangles": 163394,
+          "geometries": 2329,
+          "textures": 173,
+          "programs": 86
+        }
+      },
+      "23-closeup-plinth-crystal": {
+        "pose": {
+          "x": 2663.36,
+          "y": -42.46,
+          "z": -50.12,
+          "yaw": -0.785,
+          "pitch": -0.62,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999935944828744,
+            "radius": 299.99780923800483,
+            "strength": 0.9999950036792671
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.3,
+          "p99": 17.6,
+          "max": 17.6,
+          "calls": 12,
+          "triangles": 158203,
+          "geometries": 2329,
+          "textures": 173,
+          "programs": 86
+        }
+      },
+      "24-closeup-keel": {
+        "pose": {
+          "x": 2640,
+          "y": -42.46,
+          "z": -26.8,
+          "yaw": -0.785,
+          "pitch": -0.38,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.8356360486080923,
+            "radius": 229.58098896322625,
+            "strength": 0.8717961179143116
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.2,
+          "p99": 17.5,
+          "max": 17.6,
+          "calls": 13,
+          "triangles": 163847,
+          "geometries": 2329,
+          "textures": 173,
+          "programs": 86
+        }
+      },
+      "22-closeup-facet-margin": {
+        "pose": {
+          "x": 2675.77,
+          "y": -42.46,
+          "z": -62.54,
+          "yaw": -1.685,
+          "pitch": 0.3,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999987791433927,
+            "radius": 299.9994769442193,
+            "strength": 0.9999990477318461
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.4,
+          "p99": 17.6,
+          "max": 17.7,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2329,
+          "textures": 173,
+          "programs": 86
+        }
+      }
+    },
+    "low": {
+      "01-initial-excavation": {
+        "pose": {
+          "x": 27.13,
+          "y": -6.44,
+          "z": -27.13,
+          "yaw": -0.785,
+          "pitch": -0.05,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.000006001928260151527,
+            "radius": 18.001692542721514,
+            "strength": 0.000006001929834423193
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17,
+          "p99": 17.6,
+          "max": 17.6,
+          "calls": 68,
+          "triangles": 24574,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 84
+        }
+      },
+      "02-intermediate-descent": {
+        "pose": {
+          "x": 46.08,
+          "y": -24.04,
+          "z": 83.57,
+          "yaw": 2.229,
+          "pitch": 0,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 4.68733130375617e-11,
+            "radius": 18.000000013218262,
+            "strength": 4.687332533216528e-11
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.8,
+          "calls": 153,
+          "triangles": 83838,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "03-deep-crystalline-descent": {
+        "pose": {
+          "x": -80.47,
+          "y": -37.55,
+          "z": 82.05,
+          "yaw": 0.953,
+          "pitch": 0,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 2.7438452037877e-16,
+            "radius": 18.00000000000007,
+            "strength": 2.743845923482703e-16
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 12,
+          "triangles": 53710,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "04a-final-bend": {
+        "pose": {
+          "x": -72.58,
+          "y": -42.46,
+          "z": 34.17,
+          "yaw": -1.555,
+          "pitch": 0,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 2.4112442570076784e-21,
+            "radius": 18.000000000000068,
+            "strength": 2.4112448894633457e-21
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.6,
+          "max": 17.6,
+          "calls": 485,
+          "triangles": 158926,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "04b-concealed-threshold": {
+        "pose": {
+          "x": 2574.98,
+          "y": -42.46,
+          "z": 38.24,
+          "yaw": -0.785,
+          "pitch": 0.05,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 1.972885002793206e-26,
+            "radius": 18.000000000000068,
+            "strength": 0.2199981564952051
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.7,
+          "p99": 17.8,
+          "max": 17.8,
+          "calls": 18,
+          "triangles": 182417,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "05-first-geode-reveal": {
+        "pose": {
+          "x": 2580.65,
+          "y": -42.46,
+          "z": 32.58,
+          "yaw": -0.785,
+          "pitch": 0.1,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.012548371276607028,
+            "radius": 18.255853357324984,
+            "strength": 0.22978772957993507
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 18,
+          "triangles": 182417,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "06-causeway-approach": {
+        "pose": {
+          "x": 2619.41,
+          "y": -42.46,
+          "z": -6.18,
+          "yaw": -0.785,
+          "pitch": 0,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.5499452356244265,
+            "radius": 126.33336403881506,
+            "strength": 0.6489572837870528
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.8,
+          "max": 17.8,
+          "calls": 13,
+          "triangles": 163847,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "07-central-platform": {
+        "pose": {
+          "x": 2655.5,
+          "y": -42.46,
+          "z": -45.5,
+          "yaw": 0.9,
+          "pitch": 0.05,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999964049671658,
+            "radius": 299.9986127526961,
+            "strength": 0.9999971958743897
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 11,
+          "triangles": 163394,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "08-plinth": {
+        "pose": {
+          "x": 2649.24,
+          "y": -42.46,
+          "z": -36,
+          "yaw": -0.785,
+          "pitch": -0.32,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9634687646921097,
+            "radius": 283.69864166200244,
+            "strength": 0.9715056364598458
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.4,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 13,
+          "triangles": 163847,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "09-ceiling": {
+        "pose": {
+          "x": 2662.83,
+          "y": -42.46,
+          "z": -53.13,
+          "yaw": -0.785,
+          "pitch": 1.35,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999997284218781,
+            "radius": 299.9998788135073,
+            "strength": 0.9999997881690649
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.5,
+          "p99": 17.6,
+          "max": 17.7,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "10a-abyss-down": {
+        "pose": {
+          "x": 2675.77,
+          "y": -42.46,
+          "z": -62.54,
+          "yaw": -0.785,
+          "pitch": -0.95,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999999999973758,
+            "radius": 299.99999999882897,
+            "strength": 0.9999999999979527
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.3,
+          "p99": 17.6,
+          "max": 17.7,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "10b-abyss-oblique": {
+        "pose": {
+          "x": 2675.77,
+          "y": -42.46,
+          "z": -62.54,
+          "yaw": -0.785,
+          "pitch": -0.55,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999999999999979,
+            "radius": 299.9999999999989,
+            "strength": 0.9999999999999979
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.4,
+          "p99": 17.7,
+          "max": 18.2,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "10c-abyss-from-rim": {
+        "pose": {
+          "x": 2676.9,
+          "y": -42.46,
+          "z": -63.66,
+          "yaw": -0.785,
+          "pitch": -0.42,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999999999999979,
+            "radius": 299.9999999999989,
+            "strength": 0.9999999999999979
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.7,
+          "p99": 17.7,
+          "max": 17.8,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "10d-abyss-over-causeway": {
+        "pose": {
+          "x": 2617.61,
+          "y": -42.46,
+          "z": 0.64,
+          "yaw": -2.356,
+          "pitch": -0.3,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.49019644858159467,
+            "radius": 108.12453919713046,
+            "strength": 0.6023532298936439
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.7,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 11,
+          "triangles": 163394,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "25-portal-crown": {
+        "pose": {
+          "x": 2588.24,
+          "y": -42.46,
+          "z": 25,
+          "yaw": 2.356,
+          "pitch": 0.12,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.11764970672576823,
+            "radius": 27.18771369624516,
+            "strength": 0.31176677124609925
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 19,
+          "triangles": 220338,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "11-facets-resting": {
+        "pose": {
+          "x": 2675.77,
+          "y": -42.46,
+          "z": -62.54,
+          "yaw": -0.785,
+          "pitch": 0.12,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999931081165059,
+            "radius": 299.99786911104644,
+            "strength": 0.9999946243308744
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.7,
+          "p99": 17.7,
+          "max": 17.8,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "12-facets-activated": {
+        "pose": {
+          "x": 2675.77,
+          "y": -42.46,
+          "z": -62.54,
+          "yaw": -0.785,
+          "pitch": 0.12,
+          "zone": "worldsvault",
+          "activation": 1,
+          "illumination": {
+            "progress": 0.9999999999996552,
+            "radius": 299.99999999989336,
+            "strength": 0.999999999999731
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.2,
+          "p99": 17.5,
+          "max": 17.7,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "20-closeup-tunnel-crystals": {
+        "pose": {
+          "x": -80.47,
+          "y": -37.55,
+          "z": 82.05,
+          "yaw": 1.703,
+          "pitch": -0.05,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.00000780078869773716,
+            "radius": 18.00219982241276,
+            "strength": 0.000007800788697737744
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.4,
+          "p99": 17.6,
+          "max": 17.7,
+          "calls": 12,
+          "triangles": 53710,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "21-closeup-cavern-colony": {
+        "pose": {
+          "x": 2600.5,
+          "y": -42.46,
+          "z": 12.7,
+          "yaw": 0.215,
+          "pitch": -0.25,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.2879710310012112,
+            "radius": 56.477728593272104,
+            "strength": 0.44461551591156256
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.4,
+          "p99": 17.6,
+          "max": 17.7,
+          "calls": 11,
+          "triangles": 163394,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "23-closeup-plinth-crystal": {
+        "pose": {
+          "x": 2663.36,
+          "y": -42.46,
+          "z": -50.12,
+          "yaw": -0.785,
+          "pitch": -0.62,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999935953983905,
+            "radius": 299.99780955101653,
+            "strength": 0.99999500439376
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.3,
+          "p99": 17.6,
+          "max": 17.8,
+          "calls": 12,
+          "triangles": 158203,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "24-closeup-keel": {
+        "pose": {
+          "x": 2640,
+          "y": -42.46,
+          "z": -26.8,
+          "yaw": -0.785,
+          "pitch": -0.38,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.8356360812429011,
+            "radius": 229.58100294517845,
+            "strength": 0.8717961433694628
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 16.9,
+          "p99": 17.6,
+          "max": 17.6,
+          "calls": 13,
+          "triangles": 163847,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      },
+      "22-closeup-facet-margin": {
+        "pose": {
+          "x": 2675.77,
+          "y": -42.46,
+          "z": -62.54,
+          "yaw": -1.685,
+          "pitch": 0.3,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999986885620913,
+            "radius": 299.9994381361619,
+            "strength": 0.9999989770784312
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.5,
+          "p99": 17.8,
+          "max": 17.8,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 86
+        }
+      }
+    },
+    "high": {
+      "01-initial-excavation": {
+        "pose": {
+          "x": 27.13,
+          "y": -6.44,
+          "z": -27.13,
+          "yaw": -0.785,
+          "pitch": -0.05,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.000007089764787687889,
+            "radius": 18.001999312372057,
+            "strength": 0.00000708976673789499
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.5,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 68,
+          "triangles": 24574,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 88
+        }
+      },
+      "02-intermediate-descent": {
+        "pose": {
+          "x": 46.08,
+          "y": -24.04,
+          "z": 83.57,
+          "yaw": 2.229,
+          "pitch": 0,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 5.40096493753948e-11,
+            "radius": 18.000000015230714,
+            "strength": 5.400966423202335e-11
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 153,
+          "triangles": 83838,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 88
+        }
+      },
+      "03-deep-crystalline-descent": {
+        "pose": {
+          "x": -80.47,
+          "y": -37.55,
+          "z": 82.05,
+          "yaw": 0.953,
+          "pitch": 0,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 4.21317862416436e-16,
+            "radius": 18.000000000000124,
+            "strength": 4.2131797830985637e-16
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 12,
+          "triangles": 53710,
+          "geometries": 2292,
+          "textures": 153,
+          "programs": 88
+        }
+      },
+      "04a-final-bend": {
+        "pose": {
+          "x": -72.58,
+          "y": -42.46,
+          "z": 34.17,
+          "yaw": -1.555,
+          "pitch": 0,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 2.9182963033788695e-21,
+            "radius": 18.00000000000007,
+            "strength": 2.91829710612513e-21
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 708,
+          "triangles": 172182,
+          "geometries": 2292,
+          "textures": 182,
+          "programs": 88
+        }
+      },
+      "04b-concealed-threshold": {
+        "pose": {
+          "x": 2574.98,
+          "y": -42.46,
+          "z": 38.24,
+          "yaw": -0.785,
+          "pitch": 0.05,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 1.5932605806022297e-26,
+            "radius": 18.000000000000068,
+            "strength": 0.21999879889740007
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 175,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.4,
+          "p99": 17.6,
+          "max": 17.6,
+          "calls": 18,
+          "triangles": 182417,
+          "geometries": 2292,
+          "textures": 182,
+          "programs": 88
+        }
+      },
+      "05-first-geode-reveal": {
+        "pose": {
+          "x": 2580.65,
+          "y": -42.46,
+          "z": 32.58,
+          "yaw": -0.785,
+          "pitch": 0.1,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.012548394069588168,
+            "radius": 18.255853822059454,
+            "strength": 0.2297877473661542
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 18,
+          "triangles": 182417,
+          "geometries": 2292,
+          "textures": 182,
+          "programs": 88
+        }
+      },
+      "06-causeway-approach": {
+        "pose": {
+          "x": 2619.41,
+          "y": -42.46,
+          "z": -6.18,
+          "yaw": -0.785,
+          "pitch": 0,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.5499455346475423,
+            "radius": 126.3334241762279,
+            "strength": 0.6489575170250829
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 13,
+          "triangles": 163847,
+          "geometries": 2292,
+          "textures": 182,
+          "programs": 88
+        }
+      },
+      "07-central-platform": {
+        "pose": {
+          "x": 2655.5,
+          "y": -42.46,
+          "z": -45.5,
+          "yaw": 0.9,
+          "pitch": 0.05,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999966556694637,
+            "radius": 299.99870949288135,
+            "strength": 0.9999973914221821
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.4,
+          "p99": 17.6,
+          "max": 17.7,
+          "calls": 11,
+          "triangles": 163394,
+          "geometries": 2292,
+          "textures": 182,
+          "programs": 88
+        }
+      },
+      "08-plinth": {
+        "pose": {
+          "x": 2649.24,
+          "y": -42.46,
+          "z": -36,
+          "yaw": -0.785,
+          "pitch": -0.32,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9634687502181685,
+            "radius": 283.69863520307575,
+            "strength": 0.9715056251701716
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.4,
+          "p99": 17.6,
+          "max": 17.6,
+          "calls": 13,
+          "triangles": 163847,
+          "geometries": 2292,
+          "textures": 182,
+          "programs": 88
+        }
+      },
+      "09-ceiling": {
+        "pose": {
+          "x": 2662.83,
+          "y": -42.46,
+          "z": -53.13,
+          "yaw": -0.785,
+          "pitch": 1.35,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999997528929934,
+            "radius": 299.9998897332699,
+            "strength": 0.999999807256535
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.5,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2292,
+          "textures": 182,
+          "programs": 88
+        }
+      },
+      "10a-abyss-down": {
+        "pose": {
+          "x": 2675.77,
+          "y": -42.46,
+          "z": -62.54,
+          "yaw": -0.785,
+          "pitch": -0.95,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999999999976674,
+            "radius": 299.99999999895914,
+            "strength": 0.9999999999981805
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 172,
+          "fps": 59.3,
+          "p50": 16.7,
+          "p95": 17.5,
+          "p99": 33.3,
+          "max": 33.4,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2292,
+          "textures": 182,
+          "programs": 88
+        }
+      },
+      "10b-abyss-oblique": {
+        "pose": {
+          "x": 2675.77,
+          "y": -42.46,
+          "z": -62.54,
+          "yaw": -0.785,
+          "pitch": -0.55,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999999999999978,
+            "radius": 299.99999999999886,
+            "strength": 0.9999999999999978
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.4,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2292,
+          "textures": 182,
+          "programs": 88
+        }
+      },
+      "10c-abyss-from-rim": {
+        "pose": {
+          "x": 2676.9,
+          "y": -42.46,
+          "z": -63.66,
+          "yaw": -0.785,
+          "pitch": -0.42,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999999999999978,
+            "radius": 299.99999999999886,
+            "strength": 0.9999999999999978
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.5,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2292,
+          "textures": 182,
+          "programs": 88
+        }
+      },
+      "10d-abyss-over-causeway": {
+        "pose": {
+          "x": 2617.61,
+          "y": -42.46,
+          "z": 0.64,
+          "yaw": -2.356,
+          "pitch": -0.3,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.49019676090854614,
+            "radius": 108.12465674805293,
+            "strength": 0.6023534735086657
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.3,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 11,
+          "triangles": 163394,
+          "geometries": 2292,
+          "textures": 182,
+          "programs": 88
+        }
+      },
+      "25-portal-crown": {
+        "pose": {
+          "x": 2588.24,
+          "y": -42.46,
+          "z": 25,
+          "yaw": 2.356,
+          "pitch": 0.12,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.11764971098323196,
+            "radius": 27.18771462158872,
+            "strength": 0.3117667745669209
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.7,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 19,
+          "triangles": 220338,
+          "geometries": 2292,
+          "textures": 182,
+          "programs": 88
+        }
+      },
+      "11-facets-resting": {
+        "pose": {
+          "x": 2675.77,
+          "y": -42.46,
+          "z": -62.54,
+          "yaw": -0.785,
+          "pitch": 0.12,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999932869144087,
+            "radius": 299.9979243932429,
+            "strength": 0.9999947637932389
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.4,
+          "p99": 17.6,
+          "max": 17.6,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2292,
+          "textures": 182,
+          "programs": 88
+        }
+      },
+      "12-facets-activated": {
+        "pose": {
+          "x": 2675.77,
+          "y": -42.46,
+          "z": -62.54,
+          "yaw": -0.785,
+          "pitch": 0.12,
+          "zone": "worldsvault",
+          "activation": 1,
+          "illumination": {
+            "progress": 0.9999999999996637,
+            "radius": 299.9999999998959,
+            "strength": 0.9999999999997375
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2292,
+          "textures": 182,
+          "programs": 88
+        }
+      },
+      "20-closeup-tunnel-crystals": {
+        "pose": {
+          "x": -80.47,
+          "y": -37.55,
+          "z": 82.05,
+          "yaw": 1.703,
+          "pitch": -0.05,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.00000780190317572547,
+            "radius": 18.002200136695556,
+            "strength": 0.000007801903175726037
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 12,
+          "triangles": 53710,
+          "geometries": 2292,
+          "textures": 182,
+          "programs": 88
+        }
+      },
+      "21-closeup-cavern-colony": {
+        "pose": {
+          "x": 2600.5,
+          "y": -42.46,
+          "z": 12.7,
+          "yaw": 0.215,
+          "pitch": -0.25,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.28797097493949825,
+            "radius": 56.47772110271985,
+            "strength": 0.44461542935373494
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.6,
+          "p99": 17.7,
+          "max": 17.8,
+          "calls": 11,
+          "triangles": 163394,
+          "geometries": 2292,
+          "textures": 182,
+          "programs": 88
+        }
+      },
+      "23-closeup-plinth-crystal": {
+        "pose": {
+          "x": 2663.36,
+          "y": -42.46,
+          "z": -50.12,
+          "yaw": -0.785,
+          "pitch": -0.62,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999937428106543,
+            "radius": 299.99785996784505,
+            "strength": 0.99999511937534
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.4,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 12,
+          "triangles": 158203,
+          "geometries": 2292,
+          "textures": 182,
+          "programs": 88
+        }
+      },
+      "24-closeup-keel": {
+        "pose": {
+          "x": 2640,
+          "y": -42.46,
+          "z": -26.8,
+          "yaw": -0.785,
+          "pitch": -0.38,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.8356360143489756,
+            "radius": 229.58097428525258,
+            "strength": 0.8717960911922008
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.5,
+          "p99": 17.7,
+          "max": 17.7,
+          "calls": 13,
+          "triangles": 163847,
+          "geometries": 2292,
+          "textures": 182,
+          "programs": 88
+        }
+      },
+      "22-closeup-facet-margin": {
+        "pose": {
+          "x": 2675.77,
+          "y": -42.46,
+          "z": -62.54,
+          "yaw": -1.685,
+          "pitch": 0.3,
+          "zone": "worldsvault",
+          "activation": 0,
+          "illumination": {
+            "progress": 0.9999987772231406,
+            "radius": 299.9994761215193,
+            "strength": 0.9999990462340498
+          },
+          "vaultState": "ready",
+          "triangles": 340643
+        },
+        "frames": {
+          "frames": 174,
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 17.3,
+          "p99": 17.6,
+          "max": 17.7,
+          "calls": 10,
+          "triangles": 157750,
+          "geometries": 2292,
+          "textures": 182,
+          "programs": 88
+        }
+      }
+    }
+  },
+  "pageErrors": []
+}

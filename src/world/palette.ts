@@ -42,6 +42,8 @@ const HEX: Record<ZoneId | 'shell' | 'sanctuaryZone', { floor: number; wall: num
 
   // Museum Cinema: midnight blue and bronze (its own materials live in Cinema.ts).
   cinema:    { floor: 0x22283c, wall: 0x141a2e, trim: 0xb08a4a, ceiling: 0x0c1020, accent: 0x4f9ad0 },
+  // WorldsVault graybox: excavated rock to obsidian, with an azure thread.
+  worldsvault: { floor: 0x3b3936, wall: 0x2c2a28, trim: 0x5e6670, ceiling: 0x1a1918, accent: 0x3fb4ff },
 
   // Exterior stays pale so garden colour and the building silhouette dominate.
   plaza:     { floor: 0xd8d4ca, wall: 0xe4e0d7, trim: 0xb8a47a, ceiling: 0xf0ede6, accent: 0xd7bd83 },

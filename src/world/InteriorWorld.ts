@@ -23,6 +23,7 @@ import type { App } from '../app/App';
 import { CinemaVenue } from '../cinema/CinemaVenue';
 import { CINEMA_PROGRAMME } from '../cinema/programme';
 import { ATRIUM_DEPTH, ATRIUM_FRONT_Z, ENTRANCE_PORTAL_Z, type ZoneId } from './layout';
+import type { WorldsVaultContext } from './worldsvault/WorldsVaultContext';
 
 /**
  * Autonomous Interior World context.
@@ -54,6 +55,8 @@ export class InteriorWorld {
   persistentEnvironment!: PersistentEnvironment;
   /** The Museum Cinema's runtime (seats, programme, house lights, playback). */
   cinema: CinemaVenue | null = null;
+  /** WorldsVault development graybox (null unless the development opt-in is present). */
+  worldsVault: WorldsVaultContext | null = null;
 
   private readonly dust: GalleryDust;
   private lightingResidencyRevision = -1;
@@ -72,7 +75,8 @@ export class InteriorWorld {
       ? this.app.renderer.waitForNextFrame(() => this.app.loop.isRunning && !this.scope.isDisposed)
       : yieldToEventLoop());
     const yieldBudget = new EventLoopYieldBudget(3, 250, yieldOnce);
-    this.museum = this.measureBuildStage('museum.constructor', () => new Museum(this.scope));
+    this.museum = this.measureBuildStage('museum.constructor', () =>
+      new Museum(this.scope, { worldsVaultEntry: this.app.worldsVaultEnabled }));
     this.built = await this.measureBuildStageAsync('museum.build', () =>
       this.museum.buildCooperatively(() => yieldBudget.checkpoint()));
     for (const [name, duration] of Object.entries(this.museum.buildStageMs)) {
@@ -198,7 +202,8 @@ export class InteriorWorld {
 
     const onSupplementaryOpen = (id: string, title: string, summary: string) =>
       this.app.announce(`supplementary:${id}`, `${title}. ${summary}`);
-    this.supplementary = new SupplementaryCases(this.scope, this.app.interaction, this.app.journal, onSupplementaryOpen, false);
+    this.supplementary = new SupplementaryCases(this.scope, this.app.interaction, this.app.journal, onSupplementaryOpen, false,
+      new Set(this.app.worldsVaultEnabled ? ['ne'] : []));
     await runStepsCooperatively(
       this.supplementary.populateSteps(this.scope, this.app.interaction, this.app.journal, onSupplementaryOpen),
       () => yieldBudget.checkpoint(),
@@ -228,7 +233,7 @@ export class InteriorWorld {
     }
     await yieldBudget.checkpoint();
 
-    this.persistentEnvironment = this.measureBuildStage('persistent-environment', () => new PersistentEnvironment(this.scope));
+    this.persistentEnvironment = this.measureBuildStage('persistent-environment', () => new PersistentEnvironment(this.scope, { worldsVaultEntry: this.app.worldsVaultEnabled }));
     await yieldBudget.checkpoint();
     const envGroup = await this.measureBuildStageAsync('persistent-environment.build', () =>
       this.persistentEnvironment.buildCooperatively(() => yieldBudget.checkpoint()));
@@ -240,6 +245,8 @@ export class InteriorWorld {
     // Nothing below tracks a resource, so a disposal during the last stage must be caught here.
     if (this.scope.isDisposed) throw new Error('InteriorWorld disposed during preparation');
     this.root.add(envGroup);
+
+    if (this.app.worldsVaultEnabled) await this.attachWorldsVault();
 
     this.app.input.setCodeCapture((code, down, repeat) => {
       // Seated in the cinema, its playback keys come first (never while walking).
@@ -270,6 +277,43 @@ export class InteriorWorld {
     return this.built.collision;
   }
 
+  /**
+   * Development opt-in only. The NE doorway was opened by the Museum build
+   * (worldsVaultEntry); close it with a gate wall FIRST, so a failed module
+   * load can never leave an open doorway onto an unbuilt descent.
+   */
+  private async attachWorldsVault(): Promise<void> {
+    // A static development guard: production builds drop this whole block,
+    // so no WorldsVault chunk is emitted or requested.
+    if (import.meta.env.DEV) {
+      const { entryGateWall } = await import('./worldsvault/vaultCollision');
+      this.built.collision.setDynamicWall('worldsvault:gate', entryGateWall());
+      try {
+        const { WorldsVaultContext } = await import('./worldsvault/WorldsVaultContext');
+        if (this.scope.isDisposed) return;
+        const app = this.app;
+        this.worldsVault = new WorldsVaultContext({
+          collision: this.built.collision,
+          parent: this.root,
+          player: app.player,
+          register: (id, control) => app.interaction.register(id, control),
+          announce: (message) => { app.ui?.hud.announce(message); app.ui?.mirror.announce(message); },
+          reducedMotion: () => app.preferences.reducedMotion,
+          yieldFrame: () => (app.loop.isRunning
+            ? app.renderer.waitForNextFrame(() => app.loop.isRunning && !this.scope.isDisposed)
+            : yieldToEventLoop()),
+          warm: (object) => { void app.renderer.prewarmObject(object); },
+          qualityTier: () => app.renderer.quality.tier,
+          renderer: app.renderer.renderer,
+        });
+      } catch (error) {
+        // The gate stays closed; the museum is unaffected.
+        console.error('[WorldsVault] development context failed to load', error);
+      }
+    }
+  }
+
+
   private measureBuildStage<T>(name: string, build: () => T): T {
     const started = performance.now();
     try {
@@ -294,6 +338,8 @@ export class InteriorWorld {
     if (!active) this.museum?.resetAtrium();
     // Leaving the interior ends any screening and frees its media.
     if (!active) this.cinema?.leave();
+    // ...and releases the WorldsVault graybox (the visitor cannot be inside it).
+    if (!active) this.worldsVault?.release('interior inactive', true);
     this.streaming?.setWorldActive(active);
   }
 
@@ -315,6 +361,8 @@ export class InteriorWorld {
 
   fixedUpdate(dt: number, fixedEye: readonly [number, number, number], currentZone: ZoneId): void {
     if (this.runtimeState !== 'active') return;
+    // First: the WorldsVault seam acts in the same fixed step that moved the visitor.
+    this.worldsVault?.fixedUpdate(dt);
     this.streaming.updateActive(dt, fixedEye);
     if (currentZone === 'sanctuary') {
       this.sanctuary.update(dt, this.app.preferences.reducedMotion);
@@ -368,6 +416,7 @@ export class InteriorWorld {
     this.persistentEnvironment.updateVisibility(zone, deep, this.museum.visibleWingIds);
     this.streaming.evaluate(eye, dt, zone);
     this.cinema?.update(dt, zone, this.museum.zoneGroups.get('cinema')?.visible ?? false);
+    this.worldsVault?.variableUpdate(dt, zone);
 
     if (this.lightingResidencyRevision !== this.streaming.residencyRevision) {
       this.lightingResidencyRevision = this.streaming.residencyRevision;
@@ -383,6 +432,8 @@ export class InteriorWorld {
     this.testLabAnchorOff = null;
     this.cinema?.dispose();
     this.cinema = null;
+    this.worldsVault?.dispose();
+    this.worldsVault = null;
     this.streaming?.dispose();
     this.sourceInstallations?.dispose();
     // The cast (17) and the supplementary cases (15) register interaction proxies

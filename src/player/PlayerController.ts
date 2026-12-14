@@ -134,11 +134,20 @@ export class PlayerController {
   /**
    * Carry the visitor across a non-Euclidean seam: position and the
    * interpolation origin move together, so the frame shows no streak, and
-   * velocity, facing and flight are kept (unlike teleport).
+   * velocity, facing and flight are kept (unlike teleport). The fall safety
+   * net's last supported spot is carried by the same offset: it names the
+   * same physical place on the far side of the seam, so a later recovery
+   * returns the visitor where they actually were, not to the pre-seam frame.
    */
   shift(dx: number, dy: number, dz: number): void {
     this.position.x += dx; this.position.y += dy; this.position.z += dz;
     this.prevPosition.x += dx; this.prevPosition.y += dy; this.prevPosition.z += dz;
+    this.lastSafe.x += dx; this.lastSafe.y += dy; this.lastSafe.z += dz;
+  }
+
+  /** Copy of the fall safety net's last supported spot, for diagnostics and tests. */
+  get lastSafePosition(): Vec3 {
+    return [this.lastSafe.x, this.lastSafe.y, this.lastSafe.z];
   }
 
   /** 0 on dry ground, 1 fully in the sphere's water; eased toward the target. */

@@ -1,5 +1,9 @@
 # Museum of Me — Completion Matrix and Outstanding-Work Queue
 
+**WorldsVault Phases 2–3, 2026-12-13 (branch, development opt-in only):** crystalline uplift and streaming Azure currents with coupled crystal optics implemented; matched before/after, motion sequences, optics comparison and capped/uncapped M1 timings recorded; owner visual acceptance PENDING; not production. [Evidence](evidence/worldsvault-resonance-20261213/README.md).
+
+**WorldsVault Phase 1 graybox, 2026-12-13 (local, uncommitted, development opt-in only):** walkable NE-doorway → spiral → concealed seam → causeway → plinth graybox with placeholder facet imagery; automated and Chrome/Metal dev-server evidence PASS; owner visual review of scale and reveal PENDING; not an exhibit slot, not production. [Record](worldsvault/WORLDSVAULT_GRAYBOX.md).
+
 **W04 Mezzanine facade candidate, 2026-12-04:** Six scoped cyan/magenta bars make the dark Digital Beat World Mezzanine legible from arrival and flank the open EQ stair. [Before/after Chrome/Metal views and focused route](evidence/phase2-w04-20261204/README.md) support the local art slice. Exact-head CI/publication, owner/device and V7 performance acceptance remain pending; 0/11 pocket worlds active.
 
 **Phase II audit-fix candidate, 2026-12-04:** E20 DexCleaner/DexSort/SpaceWise and E35 Big Mac FaceTools/OSINT Box now have visitor-facing hero-station labels. The rear Wings of Dawn sculpture is raised and has a broad feathered silhouette; invalid ravine/rear evidence camera poses were corrected. [E20/E35](evidence/phase2-exhibit-identity-20261203/README.md) and [rear garden](evidence/phase2-rear-garden-20261203/README.md) provide bounded Chrome/Metal views and focused checks. Combined exact-head CI, merge, Pages and human/device acceptance remain pending; 0/11 pocket worlds active.

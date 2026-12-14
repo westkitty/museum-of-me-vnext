@@ -58,6 +58,18 @@ export interface MuseumBuildResult {
 }
 
 import { recordMuseumBuild, getMuseumBuildCount, resetMuseumBuildCount } from './museumBuildTracker';
+import { WORLDSVAULT_SPEC, entryCutContains, entryCutOutline } from './worldsvault/routeSpec';
+
+/** Construction options. Every field defaults to the ordinary museum. */
+export interface MuseumOptions {
+  /**
+   * Development opt-in WorldsVault graybox: opens the Rotunda's NE ground face
+   * and withholds ground/floor support (and the visible ground plane) along
+   * the descent so the ramp is the only thing to stand on there. Default off:
+   * the building, its colliders and its dressing are then exactly as before.
+   */
+  readonly worldsVaultEntry?: boolean;
+}
 export { getMuseumBuildCount, resetMuseumBuildCount };
 
 /**
@@ -104,7 +116,10 @@ export class Museum {
   /** The Museum Cinema's architecture (screen, seats, house lights); runtime lives in src/cinema/. */
   cinema: CinemaArchitecture | null = null;
 
-  constructor(private readonly scope: ResourceScope) {
+  private readonly worldsVaultEntry: boolean;
+
+  constructor(private readonly scope: ResourceScope, options: MuseumOptions = {}) {
+    this.worldsVaultEntry = options.worldsVaultEntry === true;
     this.root.name = 'museum-building';
     this.pal = new PaletteSet(scope);
     this.plinthKit = new GalleryPlinthKit(scope);
@@ -124,7 +139,7 @@ export class Museum {
 
     // Production dressing on geometry that is already proven traversable.
     // Nothing here moves a wall, so every traversal test stays valid.
-    this.measureBuildStep('detailing', () => new Detailing(this.scope, this.pal).applyAll(this.zoneGroups));
+    this.measureBuildStep('detailing', () => this.detailing().applyAll(this.zoneGroups));
 
     // Collapse the static architecture into one mesh per material. Collision
     // was already recorded during construction, so this changes only how the
@@ -165,7 +180,7 @@ export class Museum {
     await step('sanctuary', () => this.buildSanctuary());
     await stepped('cinema', this.buildCinemaSteps());
 
-    const detailing = new Detailing(this.scope, this.pal);
+    const detailing = this.detailing();
     const detailZones = ['rotunda', 'balcony', ...WINGS.map((wing) => wing.id), 'entrance-detail', 'sanctuary'];
     for (const zone of detailZones) {
       const name = `detailing:${zone}`;
@@ -229,7 +244,7 @@ export class Museum {
     const cull = enabled && (zone === 'plaza' || (deep && (
       zone === 'north' || zone === 'east' || zone === 'south'
       || zone === 'west' || zone === 'media' || zone === 'infra'
-      || zone === 'sanctuary'
+      || zone === 'sanctuary' || zone === 'worldsvault'
     )));
     const opposite: Partial<Record<ZoneId, ZoneId>> = {
       north: 'south', south: 'north', east: 'west', west: 'east',
@@ -247,7 +262,7 @@ export class Museum {
       let visible = !cull || wing.id === zone || wing.id === opposite[zone]
         || (zone === 'plaza' && (wing.id === 'south' || wing.id === 'north'))
         || (upper && wing.level === 1)
-        || (!upper && zone !== 'sanctuary' && zone !== 'plaza' && wing.level === 1);
+        || (!upper && zone !== 'sanctuary' && zone !== 'plaza' && zone !== 'worldsvault' && wing.level === 1);
 
       if (visible && canPortalCull) {
         // A gallery cannot appear through the rotunda wall when its actual
@@ -294,6 +309,20 @@ export class Museum {
 
   private cinemaProgrammeLines(): string[] {
     return CINEMA_PROGRAMME.films.map((film) => `${film.title} · ${film.kind === 'local' ? formatDuration(film.media.durationSeconds) : 'YouTube, online'}`);
+  }
+
+  private detailing(): Detailing {
+    return new Detailing(this.scope, this.pal,
+      new Set(this.worldsVaultEntry ? [WORLDSVAULT_SPEC.entry.face] : []));
+  }
+
+  /** Floor rect, withholding support over the WorldsVault entry cut when opted in. */
+  private addSiteFloor(minX: number, maxX: number, minZ: number, maxZ: number, y: number): void {
+    if (this.worldsVaultEntry) {
+      this.collision.addMaskedFloor(minX, maxX, minZ, maxZ, y, (x, z) => !entryCutContains(x, z));
+    } else {
+      this.collision.addFloor(minX, maxX, minZ, maxZ, y);
+    }
   }
 
   private zoneGroup(id: string): THREE.Group {
@@ -359,15 +388,15 @@ export class Museum {
     minX = Math.max(minX, rectMinX); maxX = Math.min(maxX, rectMaxX);
     minZ = Math.max(minZ, rectMinZ); maxZ = Math.min(maxZ, rectMaxZ);
     if (minX >= maxX || minZ >= maxZ) {
-      this.collision.addFloor(rectMinX, rectMaxX, rectMinZ, rectMaxZ, y);
+      this.addSiteFloor(rectMinX, rectMaxX, rectMinZ, rectMaxZ, y);
       return;
     }
 
     // Everything outside the cut-out's bounding box, in four slabs.
-    if (rectMinX < minX) this.collision.addFloor(rectMinX, minX, rectMinZ, rectMaxZ, y);
-    if (maxX < rectMaxX) this.collision.addFloor(maxX, rectMaxX, rectMinZ, rectMaxZ, y);
-    if (rectMinZ < minZ) this.collision.addFloor(minX, maxX, rectMinZ, minZ, y);
-    if (maxZ < rectMaxZ) this.collision.addFloor(minX, maxX, maxZ, rectMaxZ, y);
+    if (rectMinX < minX) this.addSiteFloor(rectMinX, minX, rectMinZ, rectMaxZ, y);
+    if (maxX < rectMaxX) this.addSiteFloor(maxX, rectMaxX, rectMinZ, rectMaxZ, y);
+    if (rectMinZ < minZ) this.addSiteFloor(minX, maxX, rectMinZ, minZ, y);
+    if (maxZ < rectMaxZ) this.addSiteFloor(minX, maxX, maxZ, rectMaxZ, y);
 
     // Inside the box, tile the ground and drop only the tiles the trench
     // actually crosses. The chamber itself keeps its ground cover: it is
@@ -396,7 +425,7 @@ export class Museum {
         const crossesTrench = aMin >= alongMin && aMin <= alongMax
           && lMax >= -latMax && lMin <= latMax;
         if (crossesTrench) continue;
-        this.collision.addFloor(x, x1, z, z1, y);
+        this.addSiteFloor(x, x1, z, z1, y);
       }
     }
   }
@@ -428,6 +457,11 @@ export class Museum {
       corner(SANCTUARY_RAMP_FROM - 1, -1), corner(SANCTUARY_RAMP_TO, -1),
       corner(SANCTUARY_RAMP_TO, 1), corner(SANCTUARY_RAMP_FROM - 1, 1),
     ]));
+    if (this.worldsVaultEntry) {
+      // The WorldsVault descent crosses this plane exactly as the Sanctuary
+      // ramp does: open it along the same entry cut that withholds support.
+      outline.holes.push(new THREE.Path(entryCutOutline().map(([x, z]) => new THREE.Vector2(x, -z))));
+    }
     const groundGeo = this.scope.track(new THREE.ShapeGeometry(outline));
     // Same 0–1 texture mapping across the 600 m square as the former plane.
     const uv = groundGeo.getAttribute('uv') as THREE.BufferAttribute;
@@ -499,6 +533,10 @@ export class Museum {
         kit.wallWithOpening(a, b, GROUND_Y, LEVEL_1_Y, ROTUNDA_WALL, wing.archWidth, wing.archHeight, p.wall);
       } else if (face === 'nw') {
         kit.wallWithOpening(a, b, GROUND_Y, LEVEL_1_Y, ROTUNDA_WALL, 5, 4.6, p.wall);
+      } else if (this.worldsVaultEntry && face === WORLDSVAULT_SPEC.entry.face) {
+        // Opt-in WorldsVault graybox: the one NE ground-floor entrance.
+        kit.wallWithOpening(a, b, GROUND_Y, LEVEL_1_Y, ROTUNDA_WALL,
+          WORLDSVAULT_SPEC.entry.doorWidth, WORLDSVAULT_SPEC.entry.doorHeight, p.wall);
       } else {
         kit.wall(a, b, GROUND_Y, LEVEL_1_Y, ROTUNDA_WALL, p.wall);
       }

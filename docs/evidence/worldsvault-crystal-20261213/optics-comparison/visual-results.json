@@ -1,0 +1,439 @@
+{
+  "startedAt": "2026-12-13T21:07:30.880Z",
+  "uncapped": true,
+  "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+    "dpr": 1,
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "canvas": [
+      1440,
+      900
+    ],
+    "fov": 65
+  },
+  "tiers": {
+    "medium": {
+      "10d-abyss-over-causeway:A": {
+        "frames": {
+          "frames": 492,
+          "fps": 198.9,
+          "p50": 5,
+          "p95": 6,
+          "p99": 6.3,
+          "max": 6.9,
+          "calls": 10,
+          "triangles": 164138,
+          "geometries": 2178,
+          "textures": 154,
+          "programs": 85
+        }
+      },
+      "10d-abyss-over-causeway:B": {
+        "frames": {
+          "frames": 222,
+          "fps": 91.1,
+          "p50": 10.9,
+          "p95": 12.2,
+          "p99": 13.1,
+          "max": 13.3,
+          "calls": 15,
+          "triangles": 314884,
+          "geometries": 2178,
+          "textures": 156,
+          "programs": 91
+        }
+      },
+      "10d-abyss-over-causeway:C": {
+        "frames": {
+          "frames": 422,
+          "fps": 171.1,
+          "p50": 6.1,
+          "p95": 6.5,
+          "p99": 7.2,
+          "max": 9.5,
+          "calls": 10,
+          "triangles": 164138,
+          "geometries": 2178,
+          "textures": 156,
+          "programs": 91
+        }
+      },
+      "10d-abyss-over-causeway:profile": {
+        "frames": {
+          "frames": 447,
+          "fps": 180.9,
+          "p50": 5.2,
+          "p95": 6.4,
+          "p99": 6.8,
+          "max": 11.3,
+          "calls": 10,
+          "triangles": 164138,
+          "geometries": 2178,
+          "textures": 156,
+          "programs": 91
+        }
+      },
+      "25-portal-crown:A": {
+        "frames": {
+          "frames": 289,
+          "fps": 117.6,
+          "p50": 8.5,
+          "p95": 9,
+          "p99": 9.7,
+          "max": 9.9,
+          "calls": 16,
+          "triangles": 212926,
+          "geometries": 2185,
+          "textures": 156,
+          "programs": 91
+        }
+      },
+      "25-portal-crown:B": {
+        "frames": {
+          "frames": 141,
+          "fps": 57.7,
+          "p50": 18.1,
+          "p95": 35,
+          "p99": 36,
+          "max": 36.4,
+          "calls": 26,
+          "triangles": 411212,
+          "geometries": 2185,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "25-portal-crown:C": {
+        "frames": {
+          "frames": 288,
+          "fps": 116.8,
+          "p50": 8.6,
+          "p95": 9.4,
+          "p99": 9.7,
+          "max": 9.8,
+          "calls": 16,
+          "triangles": 212926,
+          "geometries": 2185,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "25-portal-crown:profile": {
+        "frames": {
+          "frames": 261,
+          "fps": 106,
+          "p50": 9.6,
+          "p95": 10,
+          "p99": 10.4,
+          "max": 10.8,
+          "calls": 16,
+          "triangles": 212926,
+          "geometries": 2185,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "20-closeup-tunnel-crystals:A": {
+        "frames": {
+          "frames": 295,
+          "fps": 120,
+          "p50": 8.4,
+          "p95": 8.6,
+          "p99": 9.1,
+          "max": 9.5,
+          "calls": 11,
+          "triangles": 53198,
+          "geometries": 2191,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "20-closeup-tunnel-crystals:B": {
+        "frames": {
+          "frames": 287,
+          "fps": 116.8,
+          "p50": 8.5,
+          "p95": 9.2,
+          "p99": 18.8,
+          "max": 26.3,
+          "calls": 11,
+          "triangles": 53198,
+          "geometries": 2191,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "20-closeup-tunnel-crystals:C": {
+        "frames": {
+          "frames": 286,
+          "fps": 116,
+          "p50": 8.5,
+          "p95": 9.7,
+          "p99": 9.8,
+          "max": 9.9,
+          "calls": 11,
+          "triangles": 53198,
+          "geometries": 2191,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "20-closeup-tunnel-crystals:profile": {
+        "frames": {
+          "frames": 289,
+          "fps": 117.4,
+          "p50": 8.4,
+          "p95": 9.5,
+          "p99": 9.6,
+          "max": 9.7,
+          "calls": 11,
+          "triangles": 53198,
+          "geometries": 2191,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "21-closeup-cavern-colony:A": {
+        "frames": {
+          "frames": 359,
+          "fps": 145.9,
+          "p50": 7.2,
+          "p95": 7.4,
+          "p99": 7.7,
+          "max": 8,
+          "calls": 10,
+          "triangles": 164138,
+          "geometries": 2191,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "21-closeup-cavern-colony:B": {
+        "frames": {
+          "frames": 151,
+          "fps": 62.4,
+          "p50": 15.9,
+          "p95": 17,
+          "p99": 17.5,
+          "max": 17.5,
+          "calls": 15,
+          "triangles": 314884,
+          "geometries": 2191,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "21-closeup-cavern-colony:C": {
+        "frames": {
+          "frames": 320,
+          "fps": 129.8,
+          "p50": 7.4,
+          "p95": 8.7,
+          "p99": 9.2,
+          "max": 10.9,
+          "calls": 10,
+          "triangles": 164138,
+          "geometries": 2191,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "21-closeup-cavern-colony:profile": {
+        "frames": {
+          "frames": 340,
+          "fps": 138.4,
+          "p50": 7.3,
+          "p95": 8.5,
+          "p99": 9.4,
+          "max": 10,
+          "calls": 10,
+          "triangles": 164138,
+          "geometries": 2191,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "23-closeup-plinth-crystal:A": {
+        "frames": {
+          "frames": 365,
+          "fps": 148.3,
+          "p50": 7,
+          "p95": 7.6,
+          "p99": 8.2,
+          "max": 8.5,
+          "calls": 11,
+          "triangles": 158947,
+          "geometries": 2193,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "23-closeup-plinth-crystal:B": {
+        "frames": {
+          "frames": 382,
+          "fps": 154.4,
+          "p50": 6.2,
+          "p95": 7.4,
+          "p99": 7.6,
+          "max": 7.9,
+          "calls": 11,
+          "triangles": 158947,
+          "geometries": 2193,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "23-closeup-plinth-crystal:C": {
+        "frames": {
+          "frames": 379,
+          "fps": 153.8,
+          "p50": 6.2,
+          "p95": 7.4,
+          "p99": 7.7,
+          "max": 8.3,
+          "calls": 11,
+          "triangles": 158947,
+          "geometries": 2193,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "23-closeup-plinth-crystal:profile": {
+        "frames": {
+          "frames": 358,
+          "fps": 145.4,
+          "p50": 7.2,
+          "p95": 7.5,
+          "p99": 7.7,
+          "max": 8,
+          "calls": 11,
+          "triangles": 158947,
+          "geometries": 2193,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "24-closeup-keel:A": {
+        "frames": {
+          "frames": 346,
+          "fps": 140,
+          "p50": 7.2,
+          "p95": 7.7,
+          "p99": 8.1,
+          "max": 8.2,
+          "calls": 12,
+          "triangles": 164591,
+          "geometries": 2193,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "24-closeup-keel:B": {
+        "frames": {
+          "frames": 161,
+          "fps": 66.5,
+          "p50": 15.5,
+          "p95": 16.1,
+          "p99": 16.6,
+          "max": 17.2,
+          "calls": 19,
+          "triangles": 315790,
+          "geometries": 2193,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "24-closeup-keel:C": {
+        "frames": {
+          "frames": 330,
+          "fps": 134.2,
+          "p50": 7.3,
+          "p95": 8.5,
+          "p99": 8.7,
+          "max": 8.8,
+          "calls": 12,
+          "triangles": 164591,
+          "geometries": 2193,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "24-closeup-keel:profile": {
+        "frames": {
+          "frames": 340,
+          "fps": 138.1,
+          "p50": 7.3,
+          "p95": 7.9,
+          "p99": 8.5,
+          "max": 14,
+          "calls": 12,
+          "triangles": 164591,
+          "geometries": 2193,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "22-closeup-facet-margin:A": {
+        "frames": {
+          "frames": 371,
+          "fps": 150.4,
+          "p50": 6.8,
+          "p95": 7.4,
+          "p99": 7.8,
+          "max": 8.4,
+          "calls": 9,
+          "triangles": 158494,
+          "geometries": 2193,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "22-closeup-facet-margin:B": {
+        "frames": {
+          "frames": 385,
+          "fps": 156.4,
+          "p50": 6.2,
+          "p95": 7.4,
+          "p99": 7.6,
+          "max": 8,
+          "calls": 9,
+          "triangles": 158494,
+          "geometries": 2193,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "22-closeup-facet-margin:C": {
+        "frames": {
+          "frames": 337,
+          "fps": 137.4,
+          "p50": 7.3,
+          "p95": 8,
+          "p99": 8.5,
+          "max": 9,
+          "calls": 9,
+          "triangles": 158494,
+          "geometries": 2193,
+          "textures": 156,
+          "programs": 92
+        }
+      },
+      "22-closeup-facet-margin:profile": {
+        "frames": {
+          "frames": 382,
+          "fps": 154.9,
+          "p50": 6.2,
+          "p95": 7.4,
+          "p99": 7.6,
+          "max": 8.1,
+          "calls": 9,
+          "triangles": 158494,
+          "geometries": 2193,
+          "textures": 156,
+          "programs": 92
+        }
+      }
+    }
+  },
+  "pageErrors": []
+}

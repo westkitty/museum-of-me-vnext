@@ -1,4 +1,5 @@
 import type { WingId } from '../content/types';
+import { worldsVaultZoneVolumes } from './worldsvault/routeSpec';
 
 /**
  * THE MUSEUM'S SPATIAL SPINE.
@@ -526,7 +527,7 @@ export function isOnFlightPad(x: number, z: number, y?: number): boolean {
 
 // ── Zones (streaming, audio, wayfinding, the map) ──────────────────────────
 
-export type ZoneId = 'rotunda' | 'plaza' | 'sanctuary' | 'balcony' | 'cinema' | WingId;
+export type ZoneId = 'rotunda' | 'plaza' | 'sanctuary' | 'balcony' | 'cinema' | 'worldsvault' | WingId;
 
 /**
  * Zone volumes. Wings run on diagonals, so an axis-aligned box would swallow the
@@ -681,6 +682,25 @@ export const ZONES: readonly Zone[] = [
     center: [30, LEVEL_1_Y + 0.6, 12.4],
     neighbours: ['balcony'],
   },
+  (() => {
+    // WorldsVault (development opt-in graybox, src/world/worldsvault/). Its
+    // volumes are derived from the one spatial specification. The zone is
+    // dormant unless setWorldsVaultZoneActive(true): ordinary visitors and
+    // the exterior world never resolve to it. Listed before the wings so the
+    // entry trench reads as the descent, after the Sanctuary so the Sanctuary
+    // (floor -5 m) keeps its own volume.
+    const v = worldsVaultZoneVolumes();
+    return {
+      id: 'worldsvault' as const, label: 'WorldsVault', level: 0 as const,
+      shapes: [
+        { kind: 'slab' as const, ...v.entry },
+        { kind: 'cylinder' as const, ...v.deep },
+        { kind: 'box' as const, ...v.frameB },
+      ],
+      center: v.center,
+      neighbours: ['rotunda'] as const,
+    };
+  })(),
   ...WINGS.map(
     (w): Zone => ({
       id: w.id,
@@ -715,8 +735,22 @@ export function zoneAt(p: Vec3): ZoneId {
 }
 
 /** Allocation-free zone lookup for frame-loop callers that already have xyz scalars. */
+/**
+ * WorldsVault zone gate. False by default and in every ordinary session; the
+ * development-only WorldsVault context switches it on while it is attached to
+ * the active interior, and off again when it is disposed.
+ */
+let worldsVaultZoneActive = false;
+export function setWorldsVaultZoneActive(active: boolean): void {
+  worldsVaultZoneActive = active;
+}
+export function isWorldsVaultZoneActive(): boolean {
+  return worldsVaultZoneActive;
+}
+
 export function zoneAtXYZ(x: number, y: number, zPos: number): ZoneId {
   for (const zone of ZONE_TEST_ORDER) {
+    if (zone.id === 'worldsvault' && !worldsVaultZoneActive) continue;
     for (const shape of zone.shapes) {
       if (shapeContainsXYZ(shape, x, y, zPos)) return zone.id;
     }
@@ -724,6 +758,7 @@ export function zoneAtXYZ(x: number, y: number, zPos: number): ZoneId {
   let best: ZoneId = 'plaza';
   let bestDist = Infinity;
   for (const z of ZONES) {
+    if (z.id === 'worldsvault' && !worldsVaultZoneActive) continue;
     const d = (x - z.center[0]) ** 2 + (zPos - z.center[2]) ** 2 + (y - z.center[1]) ** 2 * 4;
     if (d < bestDist) {
       bestDist = d;
