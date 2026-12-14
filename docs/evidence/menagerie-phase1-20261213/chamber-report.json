@@ -1,0 +1,150 @@
+{
+  "startedAt": "2026-12-14T00:44:55.000Z",
+  "specimens": {
+    "lyriboris": {
+      "enrichmentResponse": {
+        "apparatusWorked": true,
+        "decision": "responded",
+        "summary": "Answered C4–Eb4–G4–Ab4 with C4–G4–Bb4–Eb4–G4–C4–F4–C5–Bb4–G4.",
+        "nonAuditoryTranscript": "[Key Input] C4–Eb4–G4–Ab4 -> [Lyriboris Answer] C4–G4–Bb4–Eb4–G4–C4–F4–C5–Bb4–G4",
+        "responseNotes": [
+          0,
+          4,
+          6,
+          2,
+          4,
+          0,
+          3,
+          7,
+          6,
+          4
+        ],
+        "cooldownRemaining": 1
+      },
+      "enrichmentRefusal": {
+        "apparatusWorked": true,
+        "decision": "refused",
+        "summary": "Keys struck (D4–G4–Bb4); Lyriboris dampened its ridges and refused.",
+        "nonAuditoryTranscript": "[Key Input] D4–G4–Bb4 -> [Lyriboris] Refusal: harmonic ridges dampened in silence.",
+        "cooldownRemaining": 1
+      },
+      "diagnostics": {
+        "activeSpecimen": "lyriboris",
+        "preset": "three-quarter",
+        "lighting": "night",
+        "playing": true,
+        "effectsEnabled": true,
+        "reducedMotion": false,
+        "drawCalls": 23,
+        "geometries": 888,
+        "textures": 31,
+        "specimen": {
+          "specimenId": "lyriboris",
+          "state": "autonomous",
+          "effectsEnabled": true,
+          "qualityTier": "medium",
+          "triangles": 9764,
+          "meshes": 12,
+          "materials": 5,
+          "textures": 2,
+          "scopeSize": 1,
+          "bounds": {
+            "min": [
+              -6.79,
+              415.269,
+              -424.401
+            ],
+            "max": [
+              6.456,
+              423.845,
+              -415.945
+            ],
+            "size": [
+              13.246,
+              8.576,
+              8.456
+            ],
+            "center": [
+              -0.167,
+              419.557,
+              -420.173
+            ]
+          },
+          "lastInteractionSummary": "Autonomous deepsong oscillation.",
+          "cooldownRemaining": 0
+        }
+      }
+    },
+    "skymourn": {
+      "enrichmentResponse": {
+        "apparatusWorked": true,
+        "decision": "responded",
+        "summary": "Thermal dial (Cooler) shifted weeping streams and frost rime balance.",
+        "nonAuditoryTranscript": "[Thermal Dial] Cooler -> [Skymourn] Posture & streams shifted (frost deepened).",
+        "thermalShift": -0.85,
+        "cooldownRemaining": 1.2
+      },
+      "enrichmentRefusal": {
+        "apparatusWorked": true,
+        "decision": "refused",
+        "summary": "Thermal dial turned (Warmer); Skymourn turned its mask away and refused.",
+        "nonAuditoryTranscript": "[Thermal Dial] Warmer -> [Skymourn] Refusal: coils remain aloof, mask averted.",
+        "cooldownRemaining": 1.2
+      },
+      "diagnostics": {
+        "activeSpecimen": "skymourn",
+        "preset": "three-quarter",
+        "lighting": "night",
+        "playing": true,
+        "effectsEnabled": true,
+        "reducedMotion": false,
+        "drawCalls": 23,
+        "geometries": 893,
+        "textures": 30,
+        "specimen": {
+          "specimenId": "skymourn",
+          "state": "autonomous",
+          "effectsEnabled": true,
+          "qualityTier": "medium",
+          "triangles": 7640,
+          "meshes": 18,
+          "materials": 7,
+          "textures": 1,
+          "scopeSize": 1,
+          "bounds": {
+            "min": [
+              -4.115,
+              412.737,
+              -424.741
+            ],
+            "max": [
+              4.299,
+              427.735,
+              -417.168
+            ],
+            "size": [
+              8.414,
+              14.998,
+              7.573
+            ],
+            "center": [
+              0.092,
+              420.236,
+              -420.954
+            ]
+          },
+          "lastInteractionSummary": "Autonomous weightless coiling; perpetual weeping streams.",
+          "cooldownRemaining": 0
+        }
+      }
+    }
+  },
+  "lifecycle": {
+    "cycles": 10,
+    "beforeGeometries": 893,
+    "afterGeometries": 888,
+    "beforeTextures": 30,
+    "afterTextures": 31
+  },
+  "errors": []
+}

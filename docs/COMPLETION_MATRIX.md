@@ -372,3 +372,11 @@ This section supersedes the 2026-12-01 W09-diagnosis row for the merged implemen
 | W10 Breath of the Weasel | No Phase II art or gameplay change. Existing preview remains on `TEST_ONLY_NOT_APPROVED_DEXTER`; approved identity and owner/device review remain open. | Dormant |
 
 The public-facing exterior pollinator meadow now has quality-tiered instanced blooms with scoped GPU ownership. Same-view before/after and a 30-view exterior capture were inspected, but this does not establish owner visual acceptance. The Visit Thread primary button now has a 45 px minimum touch height; the exact-head PR browser shard passed. The integrated source gate passed 154 files / 1,474 unit tests, 13 release-tool tests, 12.58 MB / 20 MB and zero active worlds. The M1 admission load exceeded the protocol limit (3.43 versus 3.0), so there is **no admissible matched performance result or gain**. Physical-device touch, owner visual/audio acceptance and world activation remain open.
+
+### Drakken Menagerie Phase 0 & Phase 1 · 2026-12-13
+
+| Area | Status | Evidence |
+|---|---|---|
+| Phase 0 reconciliation & Skymourn owner refs | RECONCILED | `docs/plans/drakken-menagerie/README.md`, `PHASE_LEDGER.md`, `references/SHA256SUMS` (4/4 OK). |
+| Phase 1 pilots (`032 Lyriboris`, `014 Skymourn`) & Qualification Chamber (`?menagerie=chamber`) | TECHNICALLY VERIFIED; owner visual approval PENDING | `tests/menagerie-phase1.test.ts` (7/7), `tests/browser/menagerie-chamber.e2e.ts` (PASS, 10x lifecycle cycles, 0 errors), `docs/evidence/menagerie-phase1-20261213/`. |
+| DEX//SCULPT companion previews | DELIVERED (`feat/museum-drakken-previews` `92bef9e8`) | Byte-identical `LyriborisModel.ts` (`40d277ff...`) & `SkymournModel.ts` (`159be912...`); 47/47 tests PASS. |
