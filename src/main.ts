@@ -145,12 +145,20 @@ export function startMuseum(): void {
       });
   }
 
-  if (import.meta.env.DEV && menagerieOptIn(window.location.search) === 'chamber') {
+  const menagerieMode = import.meta.env.DEV ? menagerieOptIn(window.location.search) : 'off';
+  if (import.meta.env.DEV && menagerieMode === 'chamber') {
     void import('./world/menagerie/MenagerieChamber')
       .then(({ MenagerieChamber }) => app.setDevelopmentTool(new MenagerieChamber(app)))
       .catch((error) => {
         console.error('[Menagerie Chamber] failed to start', error);
         app.ui.hud.announce('Drakken Menagerie Qualification Chamber failed to start.');
+      });
+  } else if (import.meta.env.DEV && menagerieMode === 'terrace') {
+    void import('./world/menagerie/MenagerieTerrace')
+      .then(({ MenagerieTerrace }) => app.setDevelopmentTool(new MenagerieTerrace(app)))
+      .catch((error) => {
+        console.error('[Menagerie Terrace] failed to start', error);
+        app.ui.hud.announce('Drakken Menagerie Rooftop Terrace failed to start.');
       });
   }
 }
@@ -162,6 +170,7 @@ declare global {
     __museum?: App;
     __museumWorkshop?: { dispose(): void };
     __museumMenagerie?: import('./world/menagerie/MenagerieChamber').MenagerieChamberHandle;
+    __museumMenagerieTerrace?: import('./world/menagerie/MenagerieTerrace').MenagerieTerraceHandle;
     museumDevtools?: App;
   }
 }
