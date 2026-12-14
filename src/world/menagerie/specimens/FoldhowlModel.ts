@@ -5,7 +5,7 @@ export interface FoldhowlViewState {
   readonly sectorBOffset: readonly [number, number, number];
   readonly portalTilt: number;
   readonly echoSplitX: number;
-  readonly apparentDepthSign: number;
+  readonly impossibleWallOpacity: number;
 }
 
 export interface FoldhowlAnimationState {
@@ -27,16 +27,10 @@ export interface FoldhowlModelInstance {
   dispose(): void;
 }
 
-const STATIC_MOTE_COUNT = 220;
-const SLICE_COUNT = 10;
-
+const GLITCH_STRIP_COUNT = 64;
+const STATIC_MOTE_COUNT = 240;
 const _dummy = new THREE.Object3D();
 
-/**
- * Computes Foldhowl's view-dependent contradictory interior spatial arrangement.
- * Distinct observer azimuths yield irreconcilable apparent offsets and portal tilts
- * while the specimen's real collision envelope remains completely invariant.
- */
 export function computeFoldhowlViewState(
   observerAzimuth: number,
   toyPhase: number,
@@ -44,7 +38,7 @@ export function computeFoldhowlViewState(
   reducedMotion: boolean,
 ): FoldhowlViewState {
   const amp = 0.35 + Math.max(0, Math.min(1, distortionLevel)) * 0.65;
-  const theta = observerAzimuth + toyPhase * 1.04719755; // + 60 deg per toy step
+  const theta = observerAzimuth + toyPhase * 1.04719755;
   const s1 = Math.sin(theta * 1.5);
   const c1 = Math.cos(theta * 1.5);
   const s2 = Math.sin(theta * 2.0 + 0.9);
@@ -63,38 +57,56 @@ export function computeFoldhowlViewState(
     ],
     portalTilt: Number((Math.sin(theta) * 0.62 * amp).toFixed(4)),
     echoSplitX: Number((Math.cos(theta * 1.5) * 0.54 * amp).toFixed(4)),
-    apparentDepthSign: Math.cos(theta) >= 0 ? 1 : -1,
+    impossibleWallOpacity: Number((0.28 + 0.45 * Math.abs(Math.sin(theta * 0.75)) * amp).toFixed(4)),
   };
 }
 
+function createSoftGlowTexture(): THREE.DataTexture {
+  const size = 32;
+  const data = new Uint8Array(size * size * 4);
+  const half = (size - 1) * 0.5;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = (x - half) / half;
+      const dy = (y - half) / half;
+      const r = Math.min(1, Math.hypot(dx, dy));
+      const a = Math.pow(Math.max(0, 1 - r), 2.1);
+      const i = (y * size + x) * 4;
+      data[i] = 255;
+      data[i + 1] = 255;
+      data[i + 2] = 255;
+      data[i + 3] = Math.round(a * 255);
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.needsUpdate = true;
+  return tex;
+}
+
 function createStaticFurTexture(): THREE.DataTexture {
-  const w = 128;
-  const h = 128;
+  const w = 512;
+  const h = 512;
   const data = new Uint8Array(w * h * 4);
-  let seed = 0x55f01d;
-  const nextRand = () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return (seed >>> 24) & 0xff;
-  };
+  let seed = 1337;
   for (let y = 0; y < h; y++) {
-    const rowJitter = (nextRand() % 3) === 0 ? 14 : -10;
+    const scanBand = (y % 14) < 2;
     for (let x = 0; x < w; x++) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      const n = (seed >>> 24) & 0xff;
       const i = (y * w + x) * 4;
-      const n = nextRand();
-      const base = Math.max(16, Math.min(220, 48 + Math.floor(n * 0.48) + rowJitter));
-      // Subtle cyan/magenta codec grain on ~8% of pixels
-      if (n > 246) {
-        data[i] = 35;
-        data[i + 1] = 220;
-        data[i + 2] = 248;
-      } else if (n < 10) {
-        data[i] = 228;
-        data[i + 1] = 40;
-        data[i + 2] = 148;
+      if (scanBand && n > 202) {
+        data[i] = 56;
+        data[i + 1] = 225;
+        data[i + 2] = 255;
+      } else if (scanBand && n < 22) {
+        data[i] = 248;
+        data[i + 1] = 48;
+        data[i + 2] = 175;
       } else {
-        data[i] = base;
-        data[i + 1] = base + 4;
-        data[i + 2] = Math.min(255, base + 12);
+        const lum = 22 + Math.round((n / 255) * 140);
+        data[i] = lum;
+        data[i + 1] = lum + 4;
+        data[i + 2] = lum + 10;
       }
       data[i + 3] = 255;
     }
@@ -106,261 +118,499 @@ function createStaticFurTexture(): THREE.DataTexture {
   return tex;
 }
 
+function createStaticFurShaderMaterial(staticTex: THREE.DataTexture): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uStaticMap: { value: staticTex },
+      uGlitch: { value: 0.65 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vNormalW;
+      varying vec3 vViewDir;
+      void main() {
+        vUv = uv;
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vNormalW = normalize(normalMatrix * normal);
+        vViewDir = normalize(-mvPos.xyz);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform sampler2D uStaticMap;
+      uniform float uGlitch;
+      varying vec2 vUv;
+      varying vec3 vNormalW;
+      varying vec3 vViewDir;
+      void main() {
+        float scanJitter = sin(vUv.y * 42.0 + uTime * 9.0) * 0.018 * uGlitch;
+        vec2 suv = fract(vUv * vec2(2.2, 2.2) + vec2(uTime * 0.42 + scanJitter, uTime * 1.15));
+        vec3 texCol = texture2D(uStaticMap, suv).rgb;
+        float fresnel = pow(1.0 - max(0.0, abs(dot(normalize(vNormalW), normalize(vViewDir)))), 2.4);
+        vec3 cyanRim = vec3(0.22, 0.88, 1.0) * fresnel * (0.55 + uGlitch * 0.6);
+        vec3 lit = texCol * (0.72 + 0.28 * max(0.0, vNormalW.y)) + cyanRim;
+        gl_FragColor = vec4(lit, 1.0);
+      }
+    `,
+  });
+}
+
 /**
- * Pure Three.js procedural model for 055 — Foldhowl (Phase-Fail Lupine).
- * Zero museum/DOM dependencies so Museum and DEX//SCULPT share byte-identical source.
+ * Multi-station lofted canine body geometry (no spheres or flat barrels).
  */
+function buildLoftedCanineSection(
+  stations: readonly { x: number; y: number; rx: number; ry: number; rz: number }[],
+): THREE.BufferGeometry {
+  const radial = 14;
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  const stride = radial + 1;
+
+  for (let s = 0; s < stations.length; s++) {
+    const st = stations[s];
+    const v = s / (stations.length - 1);
+    for (let j = 0; j <= radial; j++) {
+      const u = j / radial;
+      const a = u * Math.PI * 2;
+      const cos = Math.cos(a);
+      const sin = Math.sin(a);
+      // Slightly deeper chest keel on bottom and arched dorsal ridge on top
+      const py = st.y + sin * (sin > 0 ? st.ry * 0.92 : st.ry * 1.08);
+      const pz = cos * st.rz;
+      positions.push(st.x, py, pz);
+      uvs.push(u, v);
+    }
+  }
+
+  for (let s = 0; s < stations.length - 1; s++) {
+    for (let j = 0; j < radial; j++) {
+      const a = s * stride + j;
+      const b = a + stride;
+      const c = a + 1;
+      const d = b + 1;
+      indices.push(a, c, b, c, d, b);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
 export function createFoldhowlModel(): FoldhowlModelInstance {
   const root = new THREE.Group();
-  root.name = 'foldhowl-model-root';
+  root.name = 'foldhowl-root';
 
   const anatomyGroup = new THREE.Group();
   anatomyGroup.name = 'foldhowl-anatomy';
+  root.add(anatomyGroup);
+
   const effectsGroup = new THREE.Group();
   effectsGroup.name = 'foldhowl-effects';
-  root.add(anatomyGroup, effectsGroup);
+  root.add(effectsGroup);
 
-  const geometries: THREE.BufferGeometry[] = [];
-  const materials: THREE.Material[] = [];
-  const textures: THREE.Texture[] = [];
-  const trackGeo = <T extends THREE.BufferGeometry>(g: T): T => { geometries.push(g); return g; };
-  const trackMat = <T extends THREE.Material>(m: T): T => { materials.push(m); return m; };
-
-  const furTex = createStaticFurTexture();
-  textures.push(furTex);
-
-  const furMat = trackMat(new THREE.MeshStandardMaterial({
-    map: furTex,
-    color: 0x768394,
-    roughness: 0.78,
-    metalness: 0.14,
-  }));
-  const darkVoidMat = trackMat(new THREE.MeshStandardMaterial({
-    color: 0x0b0e14,
-    roughness: 0.9,
-    metalness: 0.08,
-  }));
-  const eyeGlowMat = trackMat(new THREE.MeshStandardMaterial({
-    color: 0x86f5ff,
-    emissive: 0x35d9ff,
-    emissiveIntensity: 1.85,
-    roughness: 0.15,
-  }));
-  const cyanEchoMat = trackMat(new THREE.MeshBasicMaterial({
-    color: 0x2de2ff,
-    transparent: true,
-    opacity: 0.34,
-    wireframe: false,
-  }));
-  const magentaEchoMat = trackMat(new THREE.MeshBasicMaterial({
-    color: 0xf4299e,
-    transparent: true,
-    opacity: 0.28,
-  }));
-  const portalFrameMat = trackMat(new THREE.MeshStandardMaterial({
-    color: 0x263242,
-    emissive: 0x16415c,
-    emissiveIntensity: 0.45,
-    roughness: 0.45,
-    metalness: 0.5,
-  }));
-
-  // ── Core Quadrupedal Lupine Anatomy (feet grounded around Y = -2.2) ──
-  const wolfGroup = new THREE.Group();
-  wolfGroup.name = 'foldhowl-lupine-body';
-  wolfGroup.position.set(0, 0.35, 0);
-  anatomyGroup.add(wolfGroup);
-
-  // Front & rear torso segments (intentionally phase-separated across a mid-body seam)
-  const chestGroup = new THREE.Group();
-  chestGroup.name = 'foldhowl-chest-sector';
-  chestGroup.position.set(0.75, 0.15, 0);
-  const chestMesh = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.9, 1.45, 1.35)), furMat);
-  chestMesh.name = 'foldhowl-chest';
-  const ruff = new THREE.Mesh(trackGeo(new THREE.ConeGeometry(0.92, 1.55, 6)), furMat);
-  ruff.rotation.z = -Math.PI * 0.42;
-  ruff.position.set(0.55, 0.35, 0);
-  chestGroup.add(chestMesh, ruff);
-
-  const hipGroup = new THREE.Group();
-  hipGroup.name = 'foldhowl-hip-sector';
-  hipGroup.position.set(-1.15, 0.05, 0);
-  const hipMesh = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.8, 1.25, 1.18)), furMat);
-  hipMesh.name = 'foldhowl-hindquarters';
-  const voidRib = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.65, 1.08, 1.05)), darkVoidMat);
-  voidRib.position.set(0.85, 0, 0);
-  hipGroup.add(hipMesh, voidRib);
-
-  // Sweeping jagged tail
-  const tailGroup = new THREE.Group();
-  tailGroup.position.set(-0.95, 0.28, 0);
-  for (let i = 0; i < 4; i++) {
-    const seg = new THREE.Mesh(trackGeo(new THREE.ConeGeometry(0.32 - i * 0.06, 0.9, 5)), furMat);
-    seg.rotation.z = Math.PI * 0.65 + i * 0.1;
-    seg.position.set(-0.45 * (i + 1), -0.14 * i, (i % 2 ? 0.06 : -0.06));
-    tailGroup.add(seg);
-  }
-  hipGroup.add(tailGroup);
-
-  // Lupine head, snout, jaw, ears & glowing cyan eyes
-  const headGroup = new THREE.Group();
-  headGroup.name = 'foldhowl-head';
-  headGroup.position.set(1.2, 0.85, 0);
-  const skull = new THREE.Mesh(trackGeo(new THREE.DodecahedronGeometry(0.62, 0)), furMat);
-  skull.scale.set(1.25, 0.92, 0.88);
-  const snout = new THREE.Mesh(trackGeo(new THREE.ConeGeometry(0.34, 1.15, 5)), furMat);
-  snout.rotation.z = -Math.PI * 0.5;
-  snout.position.set(0.88, -0.1, 0);
-  const lowerJaw = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.75, 0.18, 0.34)), darkVoidMat);
-  lowerJaw.position.set(0.66, -0.32, 0);
-  lowerJaw.name = 'foldhowl-jaw';
-  headGroup.add(skull, snout, lowerJaw);
-
-  for (const side of [-1, 1]) {
-    const ear = new THREE.Mesh(trackGeo(new THREE.ConeGeometry(0.22, 0.88, 4)), furMat);
-    ear.position.set(-0.18, 0.72, side * 0.34);
-    ear.rotation.x = side * 0.16;
-    ear.rotation.z = -0.12;
-    const eye = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.09, 8, 8)), eyeGlowMat);
-    eye.position.set(0.42, 0.12, side * 0.28);
-    headGroup.add(ear, eye);
-  }
-  chestGroup.add(headGroup);
-
-  // Four articulated quadrupedal limbs (front pair attached to chest, rear pair to hips)
-  const buildLeg = (name: string, parent: THREE.Group, x: number, z: number) => {
-    const leg = new THREE.Group();
-    leg.name = name;
-    leg.position.set(x, -0.55, z);
-    const upper = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.24, 0.18, 1.15, 6)), furMat);
-    upper.position.y = -0.52;
-    upper.rotation.z = 0.16;
-    const lower = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.16, 0.11, 1.15, 6)), darkVoidMat);
-    lower.position.set(-0.12, -1.52, 0);
-    lower.rotation.z = -0.12;
-    const paw = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.38, 0.16, 0.28)), furMat);
-    paw.position.set(0.04, -2.05, 0);
-    leg.add(upper, lower, paw);
-    parent.add(leg);
-    return leg;
+  const disposables: { dispose(): void }[] = [];
+  const track = <T extends { dispose(): void }>(item: T): T => {
+    disposables.push(item);
+    return item;
   };
 
-  const frontLegs = [
-    buildLeg('foldhowl-leg-fl', chestGroup, 0.55, -0.54),
-    buildLeg('foldhowl-leg-fr', chestGroup, 0.55, 0.54),
-  ];
-  const rearLegs = [
-    buildLeg('foldhowl-leg-rl', hipGroup, -0.45, -0.48),
-    buildLeg('foldhowl-leg-rr', hipGroup, -0.45, 0.48),
-  ];
+  const softGlowTex = track(createSoftGlowTexture());
+  const staticTex = track(createStaticFurTexture());
 
-  // View-dependent contradictory architectural frame ("impossible corridor" inside Foldhowl)
-  const contradictionPortal = new THREE.Group();
-  contradictionPortal.name = 'foldhowl-contradiction-portal';
-  contradictionPortal.position.set(-0.15, 0.15, 0);
-  const frameOuter = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(1.15, 0.08, 4, 4)), portalFrameMat);
-  frameOuter.rotation.z = Math.PI * 0.25;
-  const frameInner = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.18, 1.65, 1.45)), darkVoidMat);
-  contradictionPortal.add(frameOuter, frameInner);
+  const furMat = track(createStaticFurShaderMaterial(staticTex));
 
-  wolfGroup.add(chestGroup, hipGroup, contradictionPortal);
+  const darkCoreMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x0b1019,
+      roughness: 0.65,
+      metalness: 0.25,
+    }),
+  );
 
-  // ── Phase-Fail Horizontal Slice Echoes & Static Particles (Effects layer) ──
+  const cyanGlowMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x5ae8ff,
+      emissive: 0x2fd4ff,
+      emissiveIntensity: 1.5,
+      roughness: 0.2,
+    }),
+  );
+
+  const magentaShearMat = track(
+    new THREE.MeshBasicMaterial({
+      color: 0xff3ea5,
+      transparent: true,
+      opacity: 0.68,
+      side: THREE.DoubleSide,
+    }),
+  );
+
+  const cyanShearMat = track(
+    new THREE.MeshBasicMaterial({
+      color: 0x35e0ff,
+      transparent: true,
+      opacity: 0.64,
+      side: THREE.DoubleSide,
+    }),
+  );
+
+  const doorVoidMat = track(
+    new THREE.MeshBasicMaterial({
+      color: 0x2bdcff,
+      transparent: true,
+      opacity: 0.24,
+      side: THREE.DoubleSide,
+    }),
+  );
+
+  const echoWireMat = track(
+    new THREE.MeshBasicMaterial({
+      color: 0x38e2ff,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.26,
+    }),
+  );
+
+  const archFrameMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x2c3645,
+      emissive: 0x102838,
+      emissiveIntensity: 0.45,
+      roughness: 0.62,
+      metalness: 0.35,
+      transparent: true,
+      opacity: 0.65,
+    }),
+  );
+
+  // 1. Lofted Forequarters (Sector A: tucked waist -> deep athletic wolf ribcage -> arched hackle neck)
+  const sectorA = new THREE.Group();
+  sectorA.name = 'foldhowl-sector-fore';
+  anatomyGroup.add(sectorA);
+
+  const foreBodyGeo = track(
+    buildLoftedCanineSection([
+      { x: 0.02, y: 0.14, rx: 0, ry: 0.23, rz: 0.19 },
+      { x: 0.34, y: 0.11, rx: 0, ry: 0.36, rz: 0.28 },
+      { x: 0.68, y: 0.18, rx: 0, ry: 0.48, rz: 0.34 },
+      { x: 0.96, y: 0.36, rx: 0, ry: 0.38, rz: 0.3 },
+      { x: 1.16, y: 0.62, rx: 0, ry: 0.28, rz: 0.22 },
+      { x: 1.28, y: 0.82, rx: 0, ry: 0.19, rz: 0.17 },
+    ]),
+  );
+  sectorA.add(new THREE.Mesh(foreBodyGeo, furMat));
+
+  // Jagged dorsal wolf hackle-mane tufts along neck & shoulders
+  const hackleGeo = track(new THREE.ConeGeometry(0.09, 0.34, 4));
+  for (let h = 0; h < 6; h++) {
+    const tH = h / 5;
+    const hackle = new THREE.Mesh(hackleGeo, furMat);
+    hackle.position.set(0.62 + tH * 0.62, 0.56 + tH * 0.42, 0);
+    hackle.rotation.z = 0.68 + tH * 0.18;
+    hackle.scale.set(0.85, 0.85 + (h % 2) * 0.28, 0.7);
+    sectorA.add(hackle);
+  }
+
+  // Fierce sculpted dire-wolf head: angular lofted skull + strong wolf snout + hinged jaw + swept ears
+  const headGroup = new THREE.Group();
+  headGroup.position.set(1.26, 0.86, 0);
+  headGroup.scale.setScalar(1.18);
+  sectorA.add(headGroup);
+
+  const skullGeo = track(
+    buildLoftedCanineSection([
+      { x: -0.18, y: 0.02, rx: 0, ry: 0.22, rz: 0.21 },
+      { x: 0.04, y: 0.06, rx: 0, ry: 0.26, rz: 0.24 },
+      { x: 0.22, y: 0.02, rx: 0, ry: 0.19, rz: 0.17 },
+      { x: 0.44, y: -0.02, rx: 0, ry: 0.11, rz: 0.1 },
+      { x: 0.66, y: -0.04, rx: 0, ry: 0.068, rz: 0.065 },
+    ]),
+  );
+  headGroup.add(new THREE.Mesh(skullGeo, furMat));
+
+  const nosePad = new THREE.Mesh(track(new THREE.DodecahedronGeometry(0.062, 0)), darkCoreMat);
+  nosePad.position.set(0.67, -0.02, 0);
+  nosePad.scale.set(1.1, 0.85, 0.95);
+  headGroup.add(nosePad);
+
+  const jawGeo = track(
+    buildLoftedCanineSection([
+      { x: 0.0, y: 0.0, rx: 0, ry: 0.08, rz: 0.1 },
+      { x: 0.24, y: -0.01, rx: 0, ry: 0.06, rz: 0.075 },
+      { x: 0.45, y: 0.0, rx: 0, ry: 0.038, rz: 0.045 },
+    ]),
+  );
+  const jaw = new THREE.Mesh(jawGeo, darkCoreMat);
+  jaw.position.set(0.14, -0.12, 0);
+  headGroup.add(jaw);
+
+  const earGeo = track(new THREE.ConeGeometry(0.13, 0.48, 4));
+  const cheekRuffGeo = track(new THREE.ConeGeometry(0.11, 0.3, 4));
+  for (const side of [-1, 1]) {
+    const ear = new THREE.Mesh(earGeo, furMat);
+    ear.position.set(-0.04, 0.36, side * 0.16);
+    ear.rotation.set(side * 0.14, 0, -0.26);
+    ear.scale.set(0.75, 1.05, 0.9);
+    headGroup.add(ear);
+
+    const ruff = new THREE.Mesh(cheekRuffGeo, furMat);
+    ruff.position.set(-0.02, -0.06, side * 0.21);
+    ruff.rotation.set(side * 0.45, 0, 1.15);
+    headGroup.add(ruff);
+
+    const eye = new THREE.Mesh(track(new THREE.SphereGeometry(0.045, 10, 8)), cyanGlowMat);
+    eye.position.set(0.24, 0.09, side * 0.145);
+    eye.scale.set(1.3, 0.85, 0.7);
+    headGroup.add(eye);
+  }
+
+  // 2. Lofted Hindquarters (Sector B: narrow waist -> muscular haunches -> 7-segment bushy tail)
+  const sectorB = new THREE.Group();
+  sectorB.name = 'foldhowl-sector-aft';
+  anatomyGroup.add(sectorB);
+
+  const aftBodyGeo = track(
+    buildLoftedCanineSection([
+      { x: -1.16, y: 0.08, rx: 0, ry: 0.16, rz: 0.14 },
+      { x: -0.92, y: 0.12, rx: 0, ry: 0.34, rz: 0.28 },
+      { x: -0.56, y: 0.14, rx: 0, ry: 0.38, rz: 0.32 },
+      { x: -0.22, y: 0.12, rx: 0, ry: 0.28, rz: 0.24 },
+      { x: -0.04, y: 0.12, rx: 0, ry: 0.24, rz: 0.2 },
+    ]),
+  );
+  sectorB.add(new THREE.Mesh(aftBodyGeo, furMat));
+
+  // Chained 7-bone articulated tail rig
+  const tailJoints: THREE.Group[] = [];
+  const tailGeo = track(new THREE.ConeGeometry(0.14, 0.36, 6));
+  tailGeo.rotateZ(Math.PI * 0.5);
+  tailGeo.translate(-0.14, 0, 0);
+  let tailParent: THREE.Object3D = sectorB;
+  for (let i = 0; i < 7; i++) {
+    const joint = new THREE.Group();
+    joint.position.set(i === 0 ? -1.16 : -0.17, i === 0 ? 0.06 : -0.02, 0);
+    const seg = new THREE.Mesh(tailGeo, furMat);
+    seg.scale.setScalar(1.0 - i * 0.095);
+    joint.add(seg);
+    tailParent.add(joint);
+    tailJoints.push(joint);
+    tailParent = joint;
+  }
+
+  // 3. 4 Long Athletic Digitigrade Canine Legs (muscular upper -> angled hock/elbow -> pastern -> paw)
+  const upperLegGeo = track(new THREE.CylinderGeometry(0.14, 0.085, 0.62, 7));
+  upperLegGeo.translate(0, -0.31, 0);
+  const midLegGeo = track(new THREE.CylinderGeometry(0.075, 0.048, 0.54, 6));
+  midLegGeo.translate(0, -0.27, 0);
+  const pawGeo = track(new THREE.BoxGeometry(0.22, 0.075, 0.13));
+
+  const legs: {
+    hip: THREE.Group;
+    knee: THREE.Group;
+    ankle: THREE.Group;
+    fore: boolean;
+    side: number;
+  }[] = [];
+  for (const [fore, side, x, z] of [
+    [true, -1, 0.74, -0.24],
+    [true, 1, 0.74, 0.24],
+    [false, -1, -0.82, -0.22],
+    [false, 1, -0.82, 0.22],
+  ] as const) {
+    const hip = new THREE.Group();
+    hip.position.set(x, 0.02, z);
+    const upper = new THREE.Mesh(upperLegGeo, furMat);
+    const knee = new THREE.Group();
+    knee.position.set(0, -0.58, 0);
+    const mid = new THREE.Mesh(midLegGeo, darkCoreMat);
+    const ankle = new THREE.Group();
+    ankle.position.set(0, -0.52, 0);
+    const paw = new THREE.Mesh(pawGeo, furMat);
+    paw.position.set(0.05, 0, 0);
+    ankle.add(paw);
+    knee.add(mid, ankle);
+    hip.add(upper, knee);
+    (fore ? sectorA : sectorB).add(hip);
+    legs.push({ hip, knee, ankle, fore, side });
+  }
+
+  // 4. Tightly hugging cyan & magenta horizontal glitch-shear strips (`foldhowl-effects`)
+  const stripGeo = track(new THREE.PlaneGeometry(0.75, 0.055));
+  const cyanStrips = new THREE.InstancedMesh(stripGeo, cyanShearMat, GLITCH_STRIP_COUNT / 2);
+  cyanStrips.name = 'foldhowl-cyan-shear-strips';
+  cyanStrips.frustumCulled = false;
+
+  const magentaStrips = new THREE.InstancedMesh(stripGeo, magentaShearMat, GLITCH_STRIP_COUNT / 2);
+  magentaStrips.name = 'foldhowl-magenta-shear-strips';
+  magentaStrips.frustumCulled = false;
+  effectsGroup.add(cyanStrips, magentaStrips);
+
   const echoGroup = new THREE.Group();
-  echoGroup.name = 'foldhowl-phase-echoes';
+  echoGroup.name = 'foldhowl-phase-echo';
+  const echoFore = new THREE.Mesh(foreBodyGeo, echoWireMat);
+  const echoAft = new THREE.Mesh(aftBodyGeo, echoWireMat);
+  const echoSkull = new THREE.Mesh(skullGeo, echoWireMat);
+  echoSkull.position.set(1.26, 0.86, 0);
+  echoSkull.scale.setScalar(1.18);
+  echoGroup.add(echoFore, echoAft, echoSkull);
   effectsGroup.add(echoGroup);
 
-  const sliceMeshes: THREE.Mesh[] = [];
-  for (let i = 0; i < SLICE_COUNT; i++) {
-    const isCyan = i % 2 === 0;
-    const w = 1.4 + (i % 4) * 0.65;
-    const h = 0.09 + (i % 3) * 0.04;
-    const d = 0.85 + (i % 2) * 0.35;
-    const slice = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(w, h, d)), isCyan ? cyanEchoMat : magentaEchoMat);
-    slice.position.set(-1.5 + (i % 5) * 0.85, -1.3 + i * 0.34, ((i % 3) - 1) * 0.38);
-    slice.name = `foldhowl-slice-${i}`;
-    echoGroup.add(slice);
-    sliceMeshes.push(slice);
-  }
+  const portalFrameGroup = new THREE.Group();
+  portalFrameGroup.name = 'foldhowl-impossible-frames';
+  const beamGeo = track(new THREE.BoxGeometry(0.14, 2.1, 0.14));
+  const lintelGeo = track(new THREE.BoxGeometry(1.75, 0.14, 0.18));
+  const leftBeam = new THREE.Mesh(beamGeo, archFrameMat);
+  leftBeam.position.set(-0.8, 0.25, -0.95);
+  const rightBeam = new THREE.Mesh(beamGeo, archFrameMat);
+  rightBeam.position.set(0.8, 0.45, 0.95);
+  const topLintel = new THREE.Mesh(lintelGeo, archFrameMat);
+  topLintel.position.set(0, 1.35, 0);
+  const impossibleDoorGlow = new THREE.Mesh(track(new THREE.PlaneGeometry(0.68, 1.75)), doorVoidMat);
+  impossibleDoorGlow.position.set(-1.12, 0.2, -1.12);
+  portalFrameGroup.add(leftBeam, rightBeam, topLintel, impossibleDoorGlow);
+  effectsGroup.add(portalFrameGroup);
 
-  const staticGeo = trackGeo(new THREE.BoxGeometry(0.06, 0.06, 0.06));
-  const staticInst = new THREE.InstancedMesh(staticGeo, cyanEchoMat, STATIC_MOTE_COUNT);
-  staticInst.name = 'foldhowl-static-motes';
-  const moteBase: { x: number; y: number; z: number; phase: number }[] = [];
+  const motePositions = new Float32Array(STATIC_MOTE_COUNT * 3);
+  const moteSeeds = new Float32Array(STATIC_MOTE_COUNT * 3);
   for (let i = 0; i < STATIC_MOTE_COUNT; i++) {
-    const u = (i * 0.6180339887) % 1;
-    const v = ((i * 1.324717957) % 1) - 0.5;
-    const w = ((i * 2.2469796) % 1) - 0.5;
-    moteBase.push({ x: (u - 0.5) * 4.8, y: v * 2.8 + 0.1, z: w * 2.2, phase: i * 0.7 });
+    moteSeeds[i * 3] = (((i * 23) % 100) / 100 - 0.5) * 3.8;
+    moteSeeds[i * 3 + 1] = (((i * 17) % 100) / 100 - 0.5) * 2.4;
+    moteSeeds[i * 3 + 2] = (((i * 41) % 100) / 100 - 0.5) * 2.4;
+    motePositions[i * 3] = moteSeeds[i * 3];
+    motePositions[i * 3 + 1] = moteSeeds[i * 3 + 1];
+    motePositions[i * 3 + 2] = moteSeeds[i * 3 + 2];
   }
-  effectsGroup.add(staticInst);
+  const moteGeo = track(new THREE.BufferGeometry());
+  const moteAttr = new THREE.BufferAttribute(motePositions, 3);
+  moteGeo.setAttribute('position', moteAttr);
+  const moteMat = track(
+    new THREE.PointsMaterial({
+      color: 0x6ce8ff,
+      map: softGlowTex,
+      size: 0.14,
+      transparent: true,
+      opacity: 0.78,
+      alphaTest: 0.02,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
+  effectsGroup.add(new THREE.Points(moteGeo, moteMat));
+
+  const update = (_dt: number, state: FoldhowlAnimationState): void => {
+    const t = state.elapsed;
+    const motion = state.reducedMotion ? 0.12 : 1.0;
+
+    effectsGroup.visible = state.effectsEnabled;
+    furMat.uniforms.uTime.value = t * motion;
+    furMat.uniforms.uGlitch.value = state.refusing ? 0.2 : state.distortionLevel;
+
+    const view = computeFoldhowlViewState(
+      state.observerAzimuth,
+      state.toyPhase,
+      state.refusing ? 0.12 : state.distortionLevel,
+      state.reducedMotion,
+    );
+
+    const splitFactor = state.effectsEnabled ? 1.0 : 0.06;
+    sectorA.position.set(
+      view.sectorAOffset[0] * 0.42 * splitFactor,
+      view.sectorAOffset[1] * 0.42 * splitFactor,
+      view.sectorAOffset[2] * 0.42 * splitFactor,
+    );
+    sectorB.position.set(
+      view.sectorBOffset[0] * 0.42 * splitFactor,
+      view.sectorBOffset[1] * 0.42 * splitFactor,
+      view.sectorBOffset[2] * 0.42 * splitFactor,
+    );
+
+    const howl = Math.pow(Math.max(0, Math.sin(t * 0.72 * motion)), 2.2);
+    headGroup.rotation.set(
+      Math.sin(t * 0.9 * motion) * 0.08,
+      state.refusing ? -0.58 : Math.sin(t * 0.65 * motion) * 0.22,
+      Math.sin(t * 0.75 * motion) * 0.06 + howl * 0.24,
+    );
+    jaw.rotation.z = -0.06 - Math.max(0, Math.sin(t * 1.55 * motion)) * 0.22 - howl * 0.14;
+
+    for (let i = 0; i < tailJoints.length; i++) {
+      tailJoints[i].rotation.y = Math.sin(t * 2.2 * motion - i * 0.55) * 0.16;
+      tailJoints[i].rotation.z = Math.cos(t * 1.6 * motion - i * 0.45) * 0.05;
+    }
+
+    for (let i = 0; i < legs.length; i++) {
+      const l = legs[i];
+      const phase = t * 1.95 * motion + (l.fore ? 0 : Math.PI) + (l.side > 0 ? 0.65 : 0);
+      l.hip.rotation.z = Math.sin(phase) * 0.24 + (l.fore ? 0.12 : -0.22);
+      l.knee.rotation.z = -Math.abs(Math.sin(phase)) * 0.26 + (l.fore ? -0.16 : 0.36);
+      l.ankle.rotation.z = -(l.hip.rotation.z + l.knee.rotation.z) * 0.8;
+    }
+
+    if (state.effectsEnabled) {
+      echoGroup.position.set(view.echoSplitX * 0.68, 0.06, -0.14);
+      portalFrameGroup.rotation.y = view.portalTilt;
+      archFrameMat.opacity = view.impossibleWallOpacity;
+
+      const half = GLITCH_STRIP_COUNT / 2;
+      for (let i = 0; i < half; i++) {
+        // Silhouette-hugging codec-tear slices along back ridge, tail, and phase seam (never hiding body)
+        const zone = i % 3;
+        const baseX = zone === 0 ? -0.05 : zone === 1 ? -1.45 - (i % 4) * 0.18 : 0.45 + (i % 3) * 0.22;
+        const y = zone === 0 ? -0.35 + (i / half) * 1.15 : zone === 1 ? -0.18 + (i % 5) * 0.12 : 0.48 + (i % 4) * 0.16;
+        const xOff = baseX + Math.sin(t * 3.4 * motion + i * 1.7) * 0.26;
+        const zOff = (i % 2 === 0 ? 1 : -1) * (0.28 + (i % 3) * 0.08);
+        _dummy.position.set(xOff, y, zOff);
+        _dummy.rotation.set(0, view.portalTilt * 0.3, 0);
+        _dummy.scale.set(0.32 + (i % 4) * 0.16, 0.36, 1);
+        _dummy.updateMatrix();
+        cyanStrips.setMatrixAt(i, _dummy.matrix);
+
+        _dummy.position.set(baseX - Math.sin(t * 3.1 * motion + i) * 0.24, y + 0.03, -zOff);
+        _dummy.rotation.set(0, -view.portalTilt * 0.25, 0);
+        _dummy.scale.set(0.28 + ((i + 2) % 4) * 0.14, 0.34, 1);
+        _dummy.updateMatrix();
+        magentaStrips.setMatrixAt(i, _dummy.matrix);
+      }
+      cyanStrips.instanceMatrix.needsUpdate = true;
+      magentaStrips.instanceMatrix.needsUpdate = true;
+
+      const count = state.qualityTier === 'low' ? 85 : STATIC_MOTE_COUNT;
+      moteGeo.setDrawRange(0, count);
+      for (let i = 0; i < count; i++) {
+        motePositions[i * 3] = moteSeeds[i * 3] + Math.sin(t * 2.2 * motion + i) * 0.18;
+        motePositions[i * 3 + 1] = moteSeeds[i * 3 + 1] + Math.cos(t * 1.5 * motion + i) * 0.1;
+        motePositions[i * 3 + 2] = moteSeeds[i * 3 + 2];
+      }
+      moteAttr.needsUpdate = true;
+    }
+  };
+
+  update(0, {
+    elapsed: 0,
+    observerAzimuth: 0,
+    toyPhase: 0,
+    distortionLevel: 0.65,
+    refusing: false,
+    effectsEnabled: true,
+    reducedMotion: false,
+    qualityTier: 'medium',
+  });
 
   return {
     root,
     anatomyGroup,
     effectsGroup,
-    update(_dt: number, state: FoldhowlAnimationState): void {
-      const t = state.reducedMotion ? 0 : state.elapsed;
-      effectsGroup.visible = state.effectsEnabled;
-
-      const view = computeFoldhowlViewState(
-        state.observerAzimuth,
-        state.toyPhase,
-        state.distortionLevel,
-        state.reducedMotion,
-      );
-
-      // Apply view-dependent contradictory interior sector displacements
-      chestGroup.position.set(
-        0.75 + view.sectorAOffset[0],
-        0.15 + view.sectorAOffset[1] + Math.sin(t * 1.1) * 0.05,
-        view.sectorAOffset[2],
-      );
-      hipGroup.position.set(
-        -1.15 + view.sectorBOffset[0],
-        0.05 + view.sectorBOffset[1] - Math.sin(t * 1.1) * 0.05,
-        view.sectorBOffset[2],
-      );
-      contradictionPortal.rotation.y = view.portalTilt;
-      contradictionPortal.rotation.z = view.apparentDepthSign * 0.18;
-      contradictionPortal.position.x = -0.15 + view.echoSplitX * 0.45;
-
-      // Coherent lupine breathing & jaw motion
-      lowerJaw.rotation.z = state.reducedMotion ? -0.1 : -0.12 - Math.abs(Math.sin(t * 1.8)) * 0.18;
-      for (let i = 0; i < frontLegs.length; i++) {
-        frontLegs[i].rotation.z = state.reducedMotion ? 0 : Math.sin(t * 1.4 + i * Math.PI) * 0.08;
-      }
-      for (let i = 0; i < rearLegs.length; i++) {
-        rearLegs[i].rotation.z = state.reducedMotion ? 0 : Math.sin(t * 1.4 + (i + 1) * Math.PI) * 0.08;
-      }
-
-      eyeGlowMat.emissiveIntensity = state.refusing ? 0.35 : 1.75;
-
-      if (!state.effectsEnabled) return;
-
-      for (let i = 0; i < sliceMeshes.length; i++) {
-        const s = sliceMeshes[i];
-        const dir = i % 2 === 0 ? 1 : -1;
-        const stutter = state.reducedMotion ? 0 : Math.sin(t * 3.4 + i * 1.3) * 0.22;
-        s.position.x = -1.1 + (i % 5) * 0.72 + dir * view.echoSplitX + stutter;
-        s.position.z = ((i % 3) - 1) * 0.35 + dir * view.sectorAOffset[2] * 0.6;
-      }
-
-      for (let i = 0; i < STATIC_MOTE_COUNT; i++) {
-        const b = moteBase[i];
-        const drift = state.reducedMotion ? 0 : Math.sin(t * 2.2 + b.phase) * 0.16;
-        _dummy.position.set(b.x + drift, b.y, b.z + view.sectorBOffset[2] * 0.3);
-        _dummy.rotation.set(0, 0, 0);
-        _dummy.scale.setScalar(state.qualityTier === 'low' && i % 2 === 1 ? 0 : 1);
-        _dummy.updateMatrix();
-        staticInst.setMatrixAt(i, _dummy.matrix);
-      }
-      staticInst.instanceMatrix.needsUpdate = true;
-    },
-    dispose(): void {
-      for (const g of geometries) g.dispose();
-      for (const m of materials) m.dispose();
-      for (const tx of textures) tx.dispose();
+    update,
+    dispose() {
+      for (const d of disposables) d.dispose();
+      disposables.length = 0;
     },
   };
 }

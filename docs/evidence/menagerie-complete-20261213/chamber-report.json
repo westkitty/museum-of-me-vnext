@@ -1,36 +1,36 @@
 {
-  "verifiedAt": "2026-12-14T01:36:00.495Z",
+  "verifiedAt": "2026-12-14T22:07:57.664Z",
   "results": {
     "magma-pleuron": {
       "specimenId": "magma-pleuron",
       "state": "refusing",
       "effectsEnabled": true,
       "qualityTier": "medium",
-      "triangles": 4000,
-      "meshes": 101,
-      "materials": 10,
-      "textures": 1,
+      "triangles": 28678,
+      "meshes": 36,
+      "materials": 12,
+      "textures": 3,
       "scopeSize": 1,
       "bounds": {
         "min": [
-          -4.5,
-          417.98,
-          -424.5
+          -4.044,
+          418.58,
+          -423.889
         ],
         "max": [
-          4.5,
-          421.984,
-          -415.5
+          4.349,
+          422.144,
+          -416.509
         ],
         "size": [
-          9,
-          4.004,
-          9
+          8.393,
+          3.564,
+          7.38
         ],
         "center": [
-          0,
-          419.982,
-          -420
+          0.153,
+          420.362,
+          -420.199
         ]
       },
       "lastInteractionSummary": "Magma Pleuron sealed the upper faultline and let the valve stream cool unused.",
@@ -41,66 +41,66 @@
       "state": "refusing",
       "effectsEnabled": true,
       "qualityTier": "medium",
-      "triangles": 9764,
-      "meshes": 12,
+      "triangles": 23508,
+      "meshes": 38,
       "materials": 5,
       "textures": 2,
       "scopeSize": 1,
       "bounds": {
         "min": [
-          -6.79,
-          415.562,
-          -423.964
+          -5.098,
+          417.658,
+          -422.755
         ],
         "max": [
-          6.456,
-          423.845,
-          -415.777
+          4.905,
+          422.363,
+          -418.145
         ],
         "size": [
-          13.246,
-          8.283,
-          8.187
+          10.003,
+          4.705,
+          4.61
         ],
         "center": [
-          -0.167,
-          419.704,
-          -419.87
+          -0.096,
+          420.01,
+          -420.45
         ]
       },
       "lastInteractionSummary": "Keys struck (C4–Eb4–G4–Ab4); Lyriboris dampened its ridges and refused.",
-      "cooldownRemaining": 1
+      "cooldownRemaining": 0.9833000000000002
     },
     "feralseed": {
       "specimenId": "feralseed",
       "state": "refusing",
       "effectsEnabled": true,
       "qualityTier": "medium",
-      "triangles": 5860,
-      "meshes": 72,
-      "materials": 5,
-      "textures": 1,
+      "triangles": 26496,
+      "meshes": 46,
+      "materials": 9,
+      "textures": 3,
       "scopeSize": 1,
       "bounds": {
         "min": [
-          -3.26,
-          417.76,
-          -423.147
+          -2.537,
+          418.69,
+          -422.626
         ],
         "max": [
-          3.202,
-          423.43,
-          -416.802
+          2.504,
+          421.83,
+          -417.462
         ],
         "size": [
-          6.462,
-          5.67,
-          6.345
+          5.041,
+          3.14,
+          5.164
         ],
         "center": [
-          -0.029,
-          420.595,
-          -419.975
+          -0.017,
+          420.26,
+          -420.044
         ]
       },
       "lastInteractionSummary": "Feralseed folded its petals closed and declined to rewrite the introduced sample.",
@@ -111,31 +111,31 @@
       "state": "refusing",
       "effectsEnabled": true,
       "qualityTier": "medium",
-      "triangles": 3430,
-      "meshes": 40,
-      "materials": 6,
-      "textures": 1,
+      "triangles": 1686,
+      "meshes": 45,
+      "materials": 8,
+      "textures": 0,
       "scopeSize": 1,
       "bounds": {
         "min": [
-          -4.7,
-          417.841,
-          -421.05
+          -2.45,
+          418.732,
+          -421.2
         ],
         "max": [
-          3.034,
-          422.584,
-          -418.793
+          1.985,
+          421.614,
+          -418.824
         ],
         "size": [
-          7.734,
-          4.742,
-          2.257
+          4.435,
+          2.882,
+          2.376
         ],
         "center": [
-          -0.833,
-          420.213,
-          -419.922
+          -0.233,
+          420.173,
+          -420.012
         ]
       },
       "lastInteractionSummary": "Foldhowl refused the geometric toy, locking its seams flat.",
@@ -146,30 +146,30 @@
       "state": "refusing",
       "effectsEnabled": true,
       "qualityTier": "medium",
-      "triangles": 2756,
-      "meshes": 36,
-      "materials": 10,
-      "textures": 1,
+      "triangles": 9368,
+      "meshes": 107,
+      "materials": 16,
+      "textures": 3,
       "scopeSize": 1,
       "bounds": {
         "min": [
-          -3.902,
-          416.09,
-          -423.6
+          -2.75,
+          418.24,
+          -422.75
         ],
         "max": [
-          3.902,
-          426.152,
-          -416.4
+          2.75,
+          423.066,
+          -417.25
         ],
         "size": [
-          7.804,
-          10.062,
-          7.2
+          5.5,
+          4.826,
+          5.5
         ],
         "center": [
           0,
-          421.121,
+          420.653,
           -420
         ]
       },
@@ -181,31 +181,31 @@
       "state": "refusing",
       "effectsEnabled": true,
       "qualityTier": "medium",
-      "triangles": 4460,
-      "meshes": 33,
-      "materials": 6,
-      "textures": 1,
+      "triangles": 16400,
+      "meshes": 56,
+      "materials": 8,
+      "textures": 2,
       "scopeSize": 1,
       "bounds": {
         "min": [
-          -2.435,
-          417.321,
-          -422.35
+          -2.001,
+          418.045,
+          -421.999
         ],
         "max": [
-          2.453,
-          423.326,
-          -417.65
+          1.841,
+          422.237,
+          -417.992
         ],
         "size": [
-          4.888,
-          6.005,
-          4.7
+          3.843,
+          4.192,
+          4.007
         ],
         "center": [
-          0.009,
-          420.324,
-          -420
+          -0.08,
+          420.141,
+          -419.996
         ]
       },
       "lastInteractionSummary": "Cradle.exe silenced the lullaby cavity and refused to manifest a shelter.",
@@ -216,31 +216,31 @@
       "state": "refusing",
       "effectsEnabled": true,
       "qualityTier": "medium",
-      "triangles": 7640,
-      "meshes": 18,
-      "materials": 7,
-      "textures": 1,
+      "triangles": 347816,
+      "meshes": 71,
+      "materials": 11,
+      "textures": 4,
       "scopeSize": 1,
       "bounds": {
         "min": [
-          -4.115,
-          412.667,
-          -424.741
+          -5.948,
+          406.598,
+          -425.901
         ],
         "max": [
-          4.299,
-          427.477,
-          -417.168
+          6.383,
+          431.189,
+          -414.145
         ],
         "size": [
-          8.414,
-          14.81,
-          7.573
+          12.332,
+          24.591,
+          11.756
         ],
         "center": [
-          0.092,
-          420.072,
-          -420.954
+          0.218,
+          418.894,
+          -420.023
         ]
       },
       "lastInteractionSummary": "Thermal dial turned (Cooler); Skymourn turned its mask away and refused.",
@@ -254,39 +254,39 @@
     "playing": true,
     "effectsEnabled": true,
     "reducedMotion": false,
-    "drawCalls": 76,
-    "geometries": 907,
-    "textures": 31,
+    "drawCalls": 51,
+    "geometries": 910,
+    "textures": 33,
     "specimen": {
       "specimenId": "feralseed",
       "state": "autonomous",
       "effectsEnabled": true,
       "qualityTier": "medium",
-      "triangles": 5860,
-      "meshes": 72,
-      "materials": 5,
-      "textures": 1,
+      "triangles": 26496,
+      "meshes": 46,
+      "materials": 9,
+      "textures": 3,
       "scopeSize": 1,
       "bounds": {
         "min": [
-          -3.227,
-          417.756,
-          -423.138
+          -2.537,
+          418.69,
+          -422.626
         ],
         "max": [
-          3.245,
-          423.43,
-          -416.78
+          2.492,
+          421.83,
+          -417.462
         ],
         "size": [
-          6.472,
-          5.674,
-          6.358
+          5.029,
+          3.14,
+          5.164
         ],
         "center": [
-          0.009,
-          420.593,
-          -419.959
+          -0.023,
+          420.26,
+          -420.044
         ]
       },
       "lastInteractionSummary": "Cradle-suspended Mutation Vector rotating over the countergarden tray.",
