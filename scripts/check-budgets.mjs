@@ -5,7 +5,7 @@
 // model (data/exhibit-mapping.json) carries no per-exhibit byte figure to
 // check against a ceiling, so this validates tier categorization only, not
 // that any given exhibit's actual assets fit inside its tier's MB budget.
-import { statSync, existsSync } from 'node:fs';
+import { statSync, existsSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { readJson, walk, report } from './_lib.mjs';
 
@@ -74,8 +74,22 @@ const shipped = [
   ...walk('public/assets', ['.glb', '.ktx2', '.png', '.jpg', '.ogg', '.mp3', '.m4a', '.opus', '.wav']),
   ...(existsSync('dist/assets') ? walk('dist/assets', ['.glb', '.ogg', '.mp3', '.m4a', '.opus', '.wav']) : []),
 ];
+// Narration clips are registered at runtime from the published narration
+// manifest (src/audio/narrationCatalog.ts), not by a literal registerAsset call.
+// That manifest is their declaration: a shipped narrator clip counts as declared
+// only when its ID and format match a published entry exactly.
+const narrationManifest = 'src/assets/audio/narration/narration-clips.json';
+const narrationFiles = new Set(existsSync(narrationManifest)
+  ? (JSON.parse(readFileSync(narrationManifest, 'utf8')).clips ?? []).map((clip) => clip.file)
+  : []);
+const isPublishedNarration = (file) => {
+  const m = /^([a-z0-9]+-\d\d)-[^/]+\.(m4a|ogg|wav)$/i.exec(basename(file));
+  return Boolean(m && narrationFiles.has(`${m[1]}.${m[2].toLowerCase()}`));
+};
 let undeclared = 0;
+let narrationShipped = 0;
 for (const f of shipped) {
+  if (f.startsWith('dist/') && isPublishedNarration(f)) { narrationShipped++; continue; }
   // Declared ids are semantic (e.g. "kit.plinth"), not filenames, so this
   // accepts any declared id whose final segment matches the file's stem.
   const stem = basename(f).replace(/\.[^.]+$/, '');
@@ -86,6 +100,6 @@ for (const f of shipped) {
   if (!isDeclared) { errors.push(`${f}: shipped binary has no matching registerAsset/registerProcedural id`); undeclared++; }
   notes.push(`shipped binary: ${f}${isDeclared ? '' : ' (undeclared)'}`);
 }
-notes.push(`${declared.size} declared assets, ${shipped.length} shipped binaries, ${undeclared} undeclared`);
+notes.push(`${declared.size} declared assets, ${shipped.length} shipped binaries (${narrationShipped} published narration clips, declared by ${narrationManifest}), ${undeclared} undeclared`);
 
 process.exit(report('budgets', errors, notes));

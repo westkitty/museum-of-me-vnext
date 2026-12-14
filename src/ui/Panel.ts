@@ -13,6 +13,7 @@ export abstract class Panel {
   private releaseTrap: (() => void) | null = null;
   private lastFocused: HTMLElement | null = null;
   private readonly closeListeners = new Set<() => void>();
+  private readonly openListeners = new Set<() => void>();
 
   private readonly titleNode: HTMLElement;
   private readonly subtitleNode: HTMLElement;
@@ -63,6 +64,11 @@ export abstract class Panel {
     return !this.root.hidden;
   }
 
+  onOpen(fn: () => void): () => void {
+    this.openListeners.add(fn);
+    return () => this.openListeners.delete(fn);
+  }
+
   onClose(fn: () => void): () => void {
     this.closeListeners.add(fn);
     return () => this.closeListeners.delete(fn);
@@ -75,6 +81,7 @@ export abstract class Panel {
     this.root.hidden = false;
     this.releaseTrap = trapFocus(this.body);
     this.body.focus();
+    for (const fn of this.openListeners) fn();
   }
 
   close(): void {

@@ -57,3 +57,17 @@ test('rehearsal activation code inside an ordinary chunk fails the release check
   assert.equal(code, 1);
   assert.match(out, /rehearsal activation code leaked into assets\/main-AbCd9999\.js: rehearsalPrefix/);
 });
+
+test('narration audio that was not published, or private preview code, fails the release check', () => {
+  // arr-01 is published as .m4a, so a .wav of it is not the published take; w01-01 belongs to a dormant world and is not published at all.
+  const audio = verify(fixture({ 'assets/arr-01-B_qvPK7M.wav': 'x', 'assets/w01-01-Q1w2E3r4.ogg': 'x' }));
+  assert.equal(audio.code, 1);
+  assert.match(audio.out, /narration audio not in the published narration manifest leaked into the build: assets\/arr-01-B_qvPK7M\.wav/);
+  assert.match(audio.out, /narration audio not in the published narration manifest leaked into the build: assets\/w01-01-Q1w2E3r4\.ogg/);
+  const altered = verify(fixture({ 'assets/arr-01-Zz9Yy8Xx.m4a': 'not the approved take' }));
+  assert.equal(altered.code, 1);
+  assert.match(altered.out, /narration audio differs from its published take: assets\/arr-01-Zz9Yy8Xx\.m4a/);
+  const code = verify(fixture({ 'assets/main-AbCd8888.js': 'fetch("src/assets/audio/narration-local/narration-clips.json")' }));
+  assert.equal(code.code, 1);
+  assert.match(code.out, /private narration preview code leaked into assets\/main-AbCd8888\.js/);
+});
