@@ -452,6 +452,10 @@ export class WorldsVaultContext {
     const u = this.uniforms;
     u.uPlayer.value.set(p.x, p.y + 1.6, p.z);
     const g = WORLDSVAULT_ROUTE.geodeCenterWorld;
+    const pB = WORLDSVAULT_ROUTE.portal;
+    const off = WORLDSVAULT_ROUTE.frameBOffset;
+    u.uBridgeStart.value.set(pB.x + off[0], pB.y + off[1], pB.z + off[2]);
+    u.uBridgeEnd.value.set(g[0], g[1], g[2]);
     u.uIllum.value.set(g[0], g[1], g[2], this.illumRadius);
     u.uIllumStrength.value = this.illumStrength;
     u.uLantern.value.set(this.look.lanternRadius, this.look.lanternStrength);
