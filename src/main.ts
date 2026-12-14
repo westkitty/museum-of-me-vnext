@@ -171,14 +171,14 @@ export function startMuseum(): void {
   const menagerieMode = menagerieOptIn(window.location.search);
   if (menagerieMode === 'chamber') {
     void import('./world/menagerie/MenagerieChamber')
-      .then(({ MenagerieChamber }) => app.setDevelopmentTool(new MenagerieChamber(app)))
+      .then(({ MenagerieChamber }) => app.setMenagerieRuntime(new MenagerieChamber(app)))
       .catch((error) => {
         console.error('[Menagerie Chamber] failed to start', error);
         app.ui.hud.announce('Drakken Menagerie Qualification Chamber failed to start.');
       });
   } else if (menagerieMode === 'terrace') {
     void import('./world/menagerie/MenagerieTerrace')
-      .then(({ MenagerieTerrace }) => app.setDevelopmentTool(new MenagerieTerrace(app)))
+      .then(({ MenagerieTerrace }) => app.setMenagerieRuntime(new MenagerieTerrace(app)))
       .catch((error) => {
         console.error('[Menagerie Terrace] failed to start', error);
         app.ui.hud.announce('Drakken Menagerie Rooftop Terrace failed to start.');

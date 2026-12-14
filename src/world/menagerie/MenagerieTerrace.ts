@@ -186,6 +186,7 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
 
     this.app.exteriorWorld.rooftop.setMenagerieGateOpen(true);
     this.app.exteriorWorld.root.add(this.root);
+    this.syncVisibility();
 
     window.__museumMenagerieTerrace = this;
   }
@@ -619,8 +620,24 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
     return 'medium';
   }
 
+  private syncVisibility(): boolean {
+    if (this.app.activeWorld !== 'exterior') {
+      this.root.visible = false;
+      return false;
+    }
+    const camPos = this.app.camera.position;
+    // From ground level south of the museum facade (z > 28, y < 12), the north
+    // rooftop Menagerie terrace (z = -20..-98, y = 18.6) is completely occluded
+    // behind the museum building and central dome; culling avoids ~1,000+ unseen
+    // arrival-pier draw calls without affecting rooftop, north/east/west, or overhead views.
+    const occludedBehindMuseum = camPos.z > 28 && camPos.y < 12;
+    this.root.visible = !occludedBehindMuseum;
+    return this.root.visible;
+  }
+
   update(dt: number): void {
     if (this.disposed) return;
+    if (!this.syncVisibility()) return;
     this.elapsed += Math.min(dt, 0.1);
     const camPos = this.app.camera.position;
     const tier = this.qualityTier();

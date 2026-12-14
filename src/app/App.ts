@@ -251,6 +251,7 @@ export class App implements LoopCallbacks {
 
   private disposed = false;
   private developmentTool: { update(dt: number): void; dispose(): void } | null = null;
+  private menagerieRuntime: { update(dt: number): void; dispose(): void } | null = null;
   private developerOverlay: { update(): void; dispose(): void } | null = null;
   private workshopUpdate: (() => void) | null = null;
   private museumPlacementsRoot: THREE.Object3D | null = null;
@@ -1031,6 +1032,12 @@ export class App implements LoopCallbacks {
     this.developmentTool = tool;
   }
 
+  setMenagerieRuntime(runtime: { update(dt: number): void; dispose(): void }): void {
+    if (this.disposed) { runtime.dispose(); return; }
+    this.menagerieRuntime?.dispose();
+    this.menagerieRuntime = runtime;
+  }
+
   setDeveloperOverlay(tool: { update(): void; dispose(): void }): void {
     if (this.disposed) { tool.dispose(); return; }
     this.developerOverlay?.dispose();
@@ -1222,6 +1229,7 @@ export class App implements LoopCallbacks {
     this.interaction.update(this.camera, dt);
     this.workshopUpdate?.();
     this.developmentTool?.update(dt);
+    this.menagerieRuntime?.update(dt);
     this.developerOverlay?.update();
 
     this.updateLocationAnnouncement(eye, zoneChanged);
@@ -1385,6 +1393,8 @@ export class App implements LoopCallbacks {
     this.secrets.dispose();
     this.developmentTool?.dispose();
     this.developmentTool = null;
+    this.menagerieRuntime?.dispose();
+    this.menagerieRuntime = null;
     this.developerOverlay?.dispose();
     this.developerOverlay = null;
     this.workshopUpdate = null;
