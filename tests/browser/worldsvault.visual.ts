@@ -21,6 +21,7 @@ const OUT = process.env.WV_OUT ?? 'test-results/worldsvault-visual';
 const TIERS = (process.env.WV_TIERS ?? 'medium').split(',') as ('low' | 'medium' | 'high')[];
 const SHOTS = process.env.WV_SHOTS !== '0';
 const EXTRA = process.env.WV_EXTRA === '1';
+const POSE_FILTER = process.env.WV_POSES ? new Set(process.env.WV_POSES.split(',')) : null;
 const SAMPLE_MS = Number(process.env.WV_SAMPLE_MS ?? 3000);
 /** WV_CANDIDATES=A,B,C,profile: material comparison at the close-up poses (same geometry, camera and light). */
 const CANDIDATES = process.env.WV_CANDIDATES ? process.env.WV_CANDIDATES.split(',') : null;
@@ -53,7 +54,9 @@ const POSES: readonly Pose[] = [
   { id: '04b-concealed-threshold', at: [2574.98, -42.46, 38.24], yaw: -0.785, pitch: 0.05 },
   { id: '05-first-geode-reveal', at: [2580.65, -42.46, 32.58], yaw: -0.785, pitch: 0.1 },
   { id: '06-causeway-approach', at: [2619.41, -42.46, -6.18], yaw: -0.785, pitch: 0 },
+  { id: '06b-bridge-midpoint', at: [2615.0, -42.46, -1.75], yaw: -0.785, pitch: -0.18, extra: true },
   { id: '07-central-platform', at: [2655.5, -42.46, -45.5], yaw: 0.9, pitch: 0.05 },
+  { id: '07b-platform-lookback', at: [2658.0, -42.46, -44.7], yaw: 2.356, pitch: -0.14, extra: true },
   { id: '08-plinth', at: [2649.24, -42.46, -36], yaw: -0.785, pitch: -0.32 },
   { id: '09-ceiling', at: [2662.83, -42.46, -53.13], yaw: -0.785, pitch: 1.35 },
   { id: '10a-abyss-down', at: [2675.77, -42.46, -62.54], yaw: -0.785, pitch: -0.95 },
@@ -173,7 +176,8 @@ test('WorldsVault matched visual capture', async ({ browser }) => {
       continue;
     }
     for (const pose of POSES) {
-      if (pose.extra && !EXTRA) continue;
+      if (POSE_FILTER && !POSE_FILTER.has(pose.id)) continue;
+      if (!POSE_FILTER && pose.extra && !EXTRA) continue;
       await place(page, pose);
       // Illumination (τ 0.7 s) and activation (τ 1.1 s) settle; then hold the pose.
       await page.waitForTimeout(pose.activate ? 8000 : 4500);

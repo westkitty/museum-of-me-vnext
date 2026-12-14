@@ -65,6 +65,9 @@ export interface VaultLook {
   readonly threadHalo: number;
   /** Ambient floor so nothing is pure black within the lantern's reach. */
   readonly ambient: number;
+  /** Volumetric azure glow in the cavern space beneath and behind the bridge. */
+  readonly underbridgeGlowStrength: number;
+  readonly underbridgeGlowColor: RGB;
 
   // Azure currents (streaming Thread network) ------------------------------
   /** Travel speed of light along every current, m/s. */
@@ -149,6 +152,8 @@ const BASE: VaultLook = {
   threadIntensity: 0.85,
   threadHalo: 0.55,
   ambient: 0.035,
+  underbridgeGlowStrength: 0.52,
+  underbridgeGlowColor: [0.055, 0.40, 0.96],
 
   flowSpeed: 7.5,
   pulseSpacing: 46,
@@ -180,7 +185,7 @@ const BASE: VaultLook = {
   stoneLight: [0.20, 0.19, 0.185],
   stoneDark: [0.055, 0.055, 0.06],
   mineralRock: [0.028, 0.040, 0.085],
-  deckStone: [0.034, 0.040, 0.058],
+  deckStone: [0.015, 0.019, 0.029],
 
   crystalDensity: 1,
   distantDetail: 1,

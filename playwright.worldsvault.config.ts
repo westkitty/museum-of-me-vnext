@@ -12,6 +12,7 @@ import { defineConfig } from '@playwright/test';
  * not a production preview; its frame timings are therefore dev-server
  * figures and are reported as such.
  */
+const PORT = process.env.WV_PORT ?? '5190';
 export default defineConfig({
   testDir: './tests/browser',
   testMatch: process.env.WV_MATCH ?? 'worldsvault.journey.ts',
@@ -21,7 +22,7 @@ export default defineConfig({
   reporter: 'list',
   outputDir: 'test-results/worldsvault',
   use: {
-    baseURL: 'http://127.0.0.1:5190',
+    baseURL: `http://127.0.0.1:${PORT}`,
     channel: 'chrome',
     headless: false,
     viewport: { width: 1440, height: 900 },
@@ -35,8 +36,8 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: 'npx vite --host 127.0.0.1 --port 5190 --strictPort',
-    url: 'http://127.0.0.1:5190',
+    command: `npx vite --host 127.0.0.1 --port ${PORT} --strictPort`,
+    url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: false,
     timeout: 60_000,
   },
