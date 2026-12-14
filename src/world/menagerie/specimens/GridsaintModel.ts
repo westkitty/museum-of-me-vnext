@@ -3,9 +3,7 @@ import * as THREE from 'three';
 export interface GridsaintAnimationState {
   elapsed: number;
   supplyLevel: number;
-  /** Bitmask/array of 6 municipal districts currently illuminated by Gridsaint's graph decision. */
   districtLit: readonly boolean[];
-  /** Allocation intensity [0..1] per district. */
   districtIntensity: readonly number[];
   refusing: boolean;
   effectsEnabled: boolean;
@@ -22,20 +20,20 @@ export interface GridsaintModelInstance {
 }
 
 const DISTRICT_COUNT = 6;
-const BUILDINGS_PER_DISTRICT = 12;
+const BUILDINGS_PER_DISTRICT = 26;
 const RING_COUNT = 6;
-const BOLT_SEGMENTS = 12;
+const BOLT_SEGMENTS = 20;
 
 function createPorcelainLatticeTexture(): THREE.DataTexture {
-  const w = 256;
-  const h = 256;
+  const w = 512;
+  const h = 512;
   const data = new Uint8Array(w * h * 4);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
-      const seamX = x % 32 === 0 || x % 32 === 31;
-      const seamY = y % 32 === 0 || y % 32 === 31;
-      const chevron = Math.abs((x % 64) - 32) + Math.abs((y % 64) - 32) < 12;
+      const seamX = x % 48 === 0 || x % 48 === 1;
+      const seamY = y % 48 === 0 || y % 48 === 1;
+      const chevron = Math.abs((x % 96) - 48) + Math.abs((y % 96) - 48) < 16;
       if (chevron) {
         data[i] = 16;
         data[i + 1] = 30;
@@ -45,9 +43,9 @@ function createPorcelainLatticeTexture(): THREE.DataTexture {
         data[i + 1] = 114;
         data[i + 2] = 136;
       } else {
-        data[i] = 228;
-        data[i + 1] = 230;
-        data[i + 2] = 220;
+        data[i] = 230;
+        data[i + 1] = 232;
+        data[i + 2] = 222;
       }
       data[i + 3] = 255;
     }
@@ -60,22 +58,22 @@ function createPorcelainLatticeTexture(): THREE.DataTexture {
 }
 
 function createCityWindowTexture(): { map: THREE.DataTexture; emissiveMap: THREE.DataTexture } {
-  const w = 128;
-  const h = 128;
+  const w = 256;
+  const h = 256;
   const albedo = new Uint8Array(w * h * 4);
   const emissive = new Uint8Array(w * h * 4);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
-      const winX = x % 8 >= 2 && x % 8 <= 5;
-      const winY = y % 12 >= 3 && y % 12 <= 8;
+      const winX = x % 10 >= 2 && x % 10 <= 6;
+      const winY = y % 16 >= 4 && y % 16 <= 10;
       const lit = winX && winY && ((x * 13 + y * 29) % 11) > 2;
       if (lit) {
-        albedo[i] = 135;
-        albedo[i + 1] = 215;
+        albedo[i] = 138;
+        albedo[i + 1] = 220;
         albedo[i + 2] = 255;
-        emissive[i] = 110;
-        emissive[i + 1] = 205;
+        emissive[i] = 116;
+        emissive[i + 1] = 212;
         emissive[i + 2] = 255;
       } else {
         albedo[i] = 22;
@@ -126,8 +124,8 @@ export function createGridsaintModel(): GridsaintModelInstance {
     new THREE.MeshStandardMaterial({
       color: 0xffffff,
       map: porcelainTex,
-      roughness: 0.34,
-      metalness: 0.2,
+      roughness: 0.32,
+      metalness: 0.22,
     }),
   );
 
@@ -135,9 +133,9 @@ export function createGridsaintModel(): GridsaintModelInstance {
     new THREE.MeshStandardMaterial({
       color: 0x101c34,
       emissive: 0x0b264d,
-      emissiveIntensity: 0.38,
-      roughness: 0.36,
-      metalness: 0.56,
+      emissiveIntensity: 0.44,
+      roughness: 0.34,
+      metalness: 0.58,
     }),
   );
 
@@ -145,58 +143,59 @@ export function createGridsaintModel(): GridsaintModelInstance {
     new THREE.MeshStandardMaterial({
       color: 0x9ce8ff,
       emissive: 0x35c0f0,
-      emissiveIntensity: 0.72,
+      emissiveIntensity: 0.78,
       roughness: 0.14,
       metalness: 0.16,
+      transparent: true,
+      opacity: 0.82,
+    }),
+  );
+
+  const lightningCoreMat = track(
+    new THREE.LineBasicMaterial({
+      color: 0xe6fbff,
+      transparent: true,
+      opacity: 0.96,
+    }),
+  );
+
+  const lightningForkMat = track(
+    new THREE.LineBasicMaterial({
+      color: 0x3bd2ff,
       transparent: true,
       opacity: 0.78,
     }),
   );
 
-  const lightningMat = track(
-    new THREE.LineBasicMaterial({
-      color: 0xbef5ff,
-      transparent: true,
-      opacity: 0.94,
-    }),
-  );
-
-  // 1. Sculpted vertical cruciform seraph-pylon body
   const entityGroup = new THREE.Group();
   entityGroup.name = 'gridsaint-cruciform-entity';
   entityGroup.position.y = 0.65;
   anatomyGroup.add(entityGroup);
 
-  // Sculpted Lathe silhouette tapering cleanly to a sharp needle spire at bottom
   const spineProfile = [
-    new THREE.Vector2(0.0, -1.78),
-    new THREE.Vector2(0.07, -1.25),
-    new THREE.Vector2(0.14, -0.58),
-    new THREE.Vector2(0.19, 0.05),
-    new THREE.Vector2(0.32, 0.62),
-    new THREE.Vector2(0.24, 0.96),
-    new THREE.Vector2(0.14, 1.18),
-    new THREE.Vector2(0.18, 1.38),
-    new THREE.Vector2(0.0, 1.68),
+    new THREE.Vector2(0.0, -2.02),
+    new THREE.Vector2(0.045, -1.42),
+    new THREE.Vector2(0.11, -0.72),
+    new THREE.Vector2(0.14, 0.05),
+    new THREE.Vector2(0.38, 0.68),
+    new THREE.Vector2(0.24, 1.02),
+    new THREE.Vector2(0.13, 1.24),
+    new THREE.Vector2(0.17, 1.44),
+    new THREE.Vector2(0.0, 1.88),
   ];
-  const spineGeo = track(new THREE.LatheGeometry(spineProfile, 12));
-  const spineMesh = new THREE.Mesh(spineGeo, porcelainMat);
-  spineMesh.name = 'gridsaint-spine';
-  entityGroup.add(spineMesh);
+  entityGroup.add(new THREE.Mesh(track(new THREE.LatheGeometry(spineProfile, 18)), porcelainMat));
 
-  // Recessed dark-navy diamond chest & abdomen armor plates
   const diamondGeo = track(new THREE.OctahedronGeometry(0.24, 0));
-  diamondGeo.scale(0.88, 1.45, 0.78);
+  diamondGeo.scale(0.9, 1.48, 0.8);
   const chestPlate = new THREE.Mesh(diamondGeo, darkCoreMat);
-  chestPlate.position.set(0, 0.58, 0.09);
+  chestPlate.position.set(0, 0.58, 0.1);
   const lowerPlate = new THREE.Mesh(diamondGeo, darkCoreMat);
-  lowerPlate.position.set(0, -0.05, 0.07);
+  lowerPlate.position.set(0, -0.05, 0.08);
   lowerPlate.scale.setScalar(0.68);
   entityGroup.add(chestPlate, lowerPlate);
 
-  // Iconic swept-back horned crown head crest & dark visor slit
   const headGroup = new THREE.Group();
-  headGroup.position.set(0, 1.32, 0);
+  headGroup.position.set(0, 1.34, 0);
   entityGroup.add(headGroup);
 
   const visorGeo = track(new THREE.OctahedronGeometry(0.13, 0));
@@ -205,57 +204,78 @@ export function createGridsaintModel(): GridsaintModelInstance {
   visor.position.set(0, 0, 0.12);
   headGroup.add(visor);
 
-  const hornGeo = track(new THREE.ConeGeometry(0.095, 0.68, 5));
+  const hornGeo = track(new THREE.ConeGeometry(0.095, 0.76, 5));
   for (const side of [-1, 1]) {
     const horn = new THREE.Mesh(hornGeo, porcelainMat);
-    horn.position.set(side * 0.22, 0.28, -0.04);
-    horn.rotation.set(-0.22, 0, -side * 0.42);
+    horn.position.set(side * 0.22, 0.3, -0.04);
+    horn.rotation.set(-0.24, 0, -side * 0.44);
     headGroup.add(horn);
   }
+  const crownSpire = new THREE.Mesh(track(new THREE.ConeGeometry(0.045, 0.85, 6)), porcelainMat);
+  crownSpire.position.set(0, 0.62, 0);
+  headGroup.add(crownSpire);
 
-  // Sculpted outstretched cruciform arms with shoulder pauldrons & splayed finger-prongs
-  const armGroup = new THREE.Group();
-  armGroup.position.y = 0.76;
-  entityGroup.add(armGroup);
+  const leftArmRig = new THREE.Group();
+  leftArmRig.position.set(-0.34, 0.76, 0);
+  const rightArmRig = new THREE.Group();
+  rightArmRig.position.set(0.34, 0.76, 0);
+  entityGroup.add(leftArmRig, rightArmRig);
 
   const pauldronGeo = track(new THREE.ConeGeometry(0.22, 0.45, 6));
   pauldronGeo.rotateZ(-Math.PI * 0.5);
-  const armGeo = track(new THREE.CylinderGeometry(0.055, 0.11, 1.52, 8));
+  const armGeo = track(new THREE.CylinderGeometry(0.055, 0.11, 1.54, 8));
   armGeo.rotateZ(-Math.PI * 0.5);
-  const fingerGeo = track(new THREE.ConeGeometry(0.022, 0.34, 4));
+  const fingerGeo = track(new THREE.ConeGeometry(0.02, 0.36, 4));
   fingerGeo.rotateZ(-Math.PI * 0.5);
+  const fingers: { mesh: THREE.Mesh; side: number; idx: number }[] = [];
 
-  for (const side of [-1, 1]) {
+  for (const [side, rig] of [
+    [-1, leftArmRig],
+    [1, rightArmRig],
+  ] as const) {
     const pld = new THREE.Mesh(pauldronGeo, porcelainMat);
-    pld.position.set(side * 0.36, 0.06, 0);
+    pld.position.set(side * 0.04, 0.06, 0);
     pld.scale.set(side, 1, 1);
-    armGroup.add(pld);
+    rig.add(pld);
 
     const arm = new THREE.Mesh(armGeo, porcelainMat);
-    arm.position.set(side * 0.96, 0, 0);
+    arm.position.set(side * 0.64, 0, 0);
     arm.scale.set(side, 1, 1);
-    armGroup.add(arm);
+    rig.add(arm);
 
-    for (let f = -1; f <= 1; f++) {
+    for (let f = -2; f <= 2; f++) {
       const finger = new THREE.Mesh(fingerGeo, darkCoreMat);
-      finger.position.set(side * 1.78, f * 0.05, f * 0.04);
-      finger.rotation.z = side * f * 0.14;
+      finger.position.set(side * 1.46, f * 0.036, Math.abs(f) * 0.02);
+      finger.rotation.z = side * f * 0.12;
       finger.scale.set(side, 1, 1);
-      armGroup.add(finger);
+      rig.add(finger);
+      fingers.push({ mesh: finger, side, idx: f });
     }
   }
 
-  // 2. 6 Tiered ornate concentric glass-insulator schematic halo rings
+  // Pulsing spinal distribution filament
+  const filamentCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, -1.65, 0.07),
+    new THREE.Vector3(0, -0.5, 0.16),
+    new THREE.Vector3(0, 0.65, 0.24),
+    new THREE.Vector3(0, 1.32, 0.16),
+  ]);
+  const spinalFilament = new THREE.Mesh(track(new THREE.TubeGeometry(filamentCurve, 20, 0.024, 6, false)), insulatorMat);
+  spinalFilament.name = 'gridsaint-spinal-filament';
+  entityGroup.add(spinalFilament);
+
+  // 6 Multi-layered astrolabe glass-insulator halo assemblies
   const ringSpecs = [
-    { y: 1.56, r: 0.42, speed: 0.95 },
-    { y: 1.24, r: 0.58, speed: -0.75 },
-    { y: 0.78, r: 0.74, speed: 0.58 },
-    { y: 0.25, r: 0.62, speed: -0.68 },
+    { y: 1.58, r: 0.44, speed: 0.95 },
+    { y: 1.24, r: 0.62, speed: -0.75 },
+    { y: 0.78, r: 0.78, speed: 0.58 },
+    { y: 0.25, r: 0.64, speed: -0.68 },
     { y: -0.35, r: 0.48, speed: 0.84 },
     { y: -1.05, r: 0.34, speed: -1.05 },
   ];
   const haloRings: THREE.Group[] = [];
   const insulatorNodeGeo = track(new THREE.OctahedronGeometry(0.055, 0));
+  const spokeTickGeo = track(new THREE.BoxGeometry(0.015, 0.015, 0.22));
 
   for (let i = 0; i < RING_COUNT; i++) {
     const spec = ringSpecs[i];
@@ -263,7 +283,7 @@ export function createGridsaintModel(): GridsaintModelInstance {
     g.position.y = spec.y;
     const outer = new THREE.Mesh(track(new THREE.TorusGeometry(spec.r, 0.016, 6, 36)), insulatorMat);
     outer.rotation.x = Math.PI * 0.5;
-    const inner = new THREE.Mesh(track(new THREE.TorusGeometry(spec.r * 0.74, 0.01, 6, 30)), insulatorMat);
+    const inner = new THREE.Mesh(track(new THREE.TorusGeometry(spec.r * 0.72, 0.01, 6, 30)), insulatorMat);
     inner.rotation.x = Math.PI * 0.5;
     g.add(outer, inner);
 
@@ -271,13 +291,16 @@ export function createGridsaintModel(): GridsaintModelInstance {
       const a = (n / 4) * Math.PI * 2;
       const node = new THREE.Mesh(insulatorNodeGeo, insulatorMat);
       node.position.set(Math.cos(a) * spec.r, 0, Math.sin(a) * spec.r);
-      g.add(node);
+      const tick = new THREE.Mesh(spokeTickGeo, insulatorMat);
+      tick.position.set(Math.cos(a) * spec.r * 0.85, 0, Math.sin(a) * spec.r * 0.85);
+      tick.rotation.y = -a;
+      g.add(node, tick);
     }
     entityGroup.add(g);
     haloRings.push(g);
   }
 
-  // 3. Rich illuminated miniature night metropolis ("The City of Good Behavior")
+  // Dense 120-Building 6-District Illuminated Night Metropolis
   const cityGroup = new THREE.Group();
   cityGroup.name = 'gridsaint-miniature-city';
   cityGroup.position.y = -1.62;
@@ -292,10 +315,13 @@ export function createGridsaintModel(): GridsaintModelInstance {
 
   const districtBuildingMats: THREE.MeshStandardMaterial[] = [];
   const districtConduitMats: THREE.MeshStandardMaterial[] = [];
+  const districtSparkRings: THREE.Mesh[] = [];
   const districtCenters: THREE.Vector3[] = [];
   const bldgGeo = track(new THREE.BoxGeometry(1, 1, 1));
-  const spireGeo = track(new THREE.ConeGeometry(0.18, 0.45, 4));
+  const spireGeo = track(new THREE.ConeGeometry(0.18, 0.48, 4));
   const conduitGeo = track(new THREE.BoxGeometry(0.07, 0.024, 1.9));
+  const sparkRingGeo = track(new THREE.TorusGeometry(0.24, 0.018, 6, 18));
+  sparkRingGeo.rotateX(Math.PI * 0.5);
 
   for (let d = 0; d < DISTRICT_COUNT; d++) {
     const angle = (d / DISTRICT_COUNT) * Math.PI * 2;
@@ -337,9 +363,9 @@ export function createGridsaintModel(): GridsaintModelInstance {
     const dummy = new THREE.Object3D();
     for (let b = 0; b < BUILDINGS_PER_DISTRICT; b++) {
       const subA = (b / BUILDINGS_PER_DISTRICT) * Math.PI * 2 + d * 0.4;
-      const subR = 0.12 + (b % 4) * 0.14;
-      const h = 0.22 + ((b * 17 + d * 7) % 10) * 0.072;
-      const w = 0.11 + (b % 3) * 0.04;
+      const subR = 0.1 + (b % 5) * 0.12;
+      const h = 0.2 + ((b * 17 + d * 7) % 12) * 0.068;
+      const w = 0.09 + (b % 3) * 0.036;
       dummy.position.set(cx + Math.cos(subA) * subR, h * 0.5, cz + Math.sin(subA) * subR);
       dummy.rotation.set(0, subA, 0);
       dummy.scale.set(w, h, w);
@@ -350,24 +376,44 @@ export function createGridsaintModel(): GridsaintModelInstance {
     cityGroup.add(inst);
 
     const towerCap = new THREE.Mesh(spireGeo, bMat);
-    towerCap.position.set(cx, 0.88, cz);
+    towerCap.position.set(cx, 0.94, cz);
     cityGroup.add(towerCap);
+
+    const sparkRing = new THREE.Mesh(sparkRingGeo, insulatorMat);
+    sparkRing.position.set(cx, 1.02, cz);
+    cityGroup.add(sparkRing);
+    districtSparkRings.push(sparkRing);
   }
 
-  // 4. Crackling jagged branching high-voltage lightning bolts (`gridsaint-effects`)
-  const boltPosArrays: Float32Array[] = [];
-  const boltAttrs: THREE.BufferAttribute[] = [];
+  // Double-layered branching high-voltage lightning bolts (visible toggle, zero -99 coords!)
+  const bolts: {
+    coreLine: THREE.Line;
+    forkLine: THREE.Line;
+    coreArr: Float32Array;
+    forkArr: Float32Array;
+    coreAttr: THREE.BufferAttribute;
+    forkAttr: THREE.BufferAttribute;
+  }[] = [];
+
   for (let d = 0; d < DISTRICT_COUNT; d++) {
-    const arr = new Float32Array((BOLT_SEGMENTS + 1) * 3);
-    const attr = new THREE.BufferAttribute(arr, 3);
-    const geo = track(new THREE.BufferGeometry());
-    geo.setAttribute('position', attr);
-    const line = new THREE.Line(geo, lightningMat);
-    line.name = `gridsaint-lightning-${d}`;
-    line.frustumCulled = false;
-    effectsGroup.add(line);
-    boltPosArrays.push(arr);
-    boltAttrs.push(attr);
+    const coreArr = new Float32Array((BOLT_SEGMENTS + 1) * 3);
+    const coreAttr = new THREE.BufferAttribute(coreArr, 3);
+    const coreGeo = track(new THREE.BufferGeometry());
+    coreGeo.setAttribute('position', coreAttr);
+    const coreLine = new THREE.Line(coreGeo, lightningCoreMat);
+    coreLine.name = `gridsaint-lightning-core-${d}`;
+    coreLine.frustumCulled = false;
+
+    const forkArr = new Float32Array((BOLT_SEGMENTS + 1) * 3);
+    const forkAttr = new THREE.BufferAttribute(forkArr, 3);
+    const forkGeo = track(new THREE.BufferGeometry());
+    forkGeo.setAttribute('position', forkAttr);
+    const forkLine = new THREE.Line(forkGeo, lightningForkMat);
+    forkLine.name = `gridsaint-lightning-fork-${d}`;
+    forkLine.frustumCulled = false;
+
+    effectsGroup.add(coreLine, forkLine);
+    bolts.push({ coreLine, forkLine, coreArr, forkArr, coreAttr, forkAttr });
   }
 
   const update = (_dt: number, state: GridsaintAnimationState): void => {
@@ -377,8 +423,14 @@ export function createGridsaintModel(): GridsaintModelInstance {
     effectsGroup.visible = state.effectsEnabled;
     entityGroup.position.y = 0.65 + Math.sin(t * 1.15 * motion) * 0.14;
     entityGroup.rotation.y = state.refusing ? 0.72 : Math.sin(t * 0.35 * motion) * 0.16;
-    armGroup.rotation.z = Math.sin(t * 0.9 * motion) * 0.06;
+    const armDrop = state.refusing ? -0.34 : 0;
+    leftArmRig.rotation.z = armDrop + Math.sin(t * 1.05 * motion) * 0.11;
+    rightArmRig.rotation.z = -armDrop - Math.cos(t * 0.95 * motion) * 0.11;
     headGroup.rotation.x = Math.sin(t * 0.8 * motion) * 0.08 + (state.refusing ? -0.18 : 0.08);
+
+    for (const fg of fingers) {
+      fg.mesh.rotation.z = fg.side * fg.idx * (0.12 + Math.sin(t * 2.5 * motion + fg.idx) * 0.03);
+    }
 
     insulatorMat.emissiveIntensity = 0.45 + state.supplyLevel * 0.95;
 
@@ -394,36 +446,52 @@ export function createGridsaintModel(): GridsaintModelInstance {
       const cMat = districtConduitMats[d];
 
       if (lit && !state.refusing) {
-        bMat.emissiveIntensity = 0.45 + intensity * 1.35;
-        cMat.emissiveIntensity = 0.4 + intensity * 1.3;
+        bMat.emissiveIntensity = 0.48 + intensity * 1.38;
+        cMat.emissiveIntensity = 0.42 + intensity * 1.32;
       } else {
         bMat.emissiveIntensity = 0.02;
         cMat.emissiveIntensity = 0.02;
       }
 
-      if (state.effectsEnabled) {
-        const arr = boltPosArrays[d];
-        const handX = (d % 2 === 0 ? -1 : 1) * 1.62;
+      const bolt = bolts[d];
+      const active = state.effectsEnabled && lit && !state.refusing && state.supplyLevel > 0.05;
+      bolt.coreLine.visible = active;
+      bolt.forkLine.visible = active;
+      districtSparkRings[d].visible = active;
+      if (active) {
+        const pulseS = 0.85 + Math.sin(t * 14.0 * motion + d) * 0.3;
+        districtSparkRings[d].scale.setScalar(pulseS);
+      }
+
+      if (active) {
+        const handX = (d % 2 === 0 ? -1 : 1) * (1.42 + (d % 3) * 0.14);
         const handY = entityGroup.position.y + 0.74;
         const target = districtCenters[d];
-        const active = lit && !state.refusing && state.supplyLevel > 0.05;
-        const jitterAmp = active ? 0.22 : 0.02;
+        const frameSeed = Math.floor(t * 15 * motion) + d * 31;
 
         for (let k = 0; k <= BOLT_SEGMENTS; k++) {
           const f = k / BOLT_SEGMENTS;
-          const jag = Math.sin(t * 24.0 * motion + k * 2.9 + d * 1.7) * Math.sin(f * Math.PI) * jitterAmp;
-          const jagZ = Math.cos(t * 21.0 * motion + k * 3.1 - d * 1.3) * Math.sin(f * Math.PI) * jitterAmp;
-          if (!active) {
-            arr[k * 3] = 0;
-            arr[k * 3 + 1] = -99;
-            arr[k * 3 + 2] = 0;
-          } else {
-            arr[k * 3] = handX + (target.x - handX) * f + jag;
-            arr[k * 3 + 1] = handY + (target.y - handY) * f;
-            arr[k * 3 + 2] = target.z * f + jagZ;
-          }
+          const env = Math.sin(f * Math.PI);
+          // Deterministic fractal crooked plasma jitter
+          const h1 = Math.sin(frameSeed * 12.9898 + k * 78.233) * 43758.5453;
+          const r1 = (h1 - Math.floor(h1)) * 2 - 1;
+          const h2 = Math.sin(frameSeed * 39.346 + k * 19.13) * 24634.6345;
+          const r2 = (h2 - Math.floor(h2)) * 2 - 1;
+          const jagX = r1 * 0.24 * env;
+          const jagZ = r2 * 0.24 * env;
+          bolt.coreArr[k * 3] = handX + (target.x - handX) * f + jagX;
+          bolt.coreArr[k * 3 + 1] = handY + (target.y - handY) * f;
+          bolt.coreArr[k * 3 + 2] = target.z * f + jagZ;
+
+          const forkBias = f > 0.35 ? (f - 0.35) * 0.72 : 0;
+          const forkX = (r2 * 0.28 + forkBias * (d % 2 === 0 ? -0.45 : 0.45)) * env;
+          const forkZ = (r1 * 0.28 + forkBias * 0.28) * env;
+          bolt.forkArr[k * 3] = handX + (target.x - handX) * f + forkX;
+          bolt.forkArr[k * 3 + 1] = handY + (target.y - handY) * f;
+          bolt.forkArr[k * 3 + 2] = target.z * f + forkZ;
         }
-        boltAttrs[d].needsUpdate = true;
+        bolt.coreAttr.needsUpdate = true;
+        bolt.forkAttr.needsUpdate = true;
       }
     }
   };
