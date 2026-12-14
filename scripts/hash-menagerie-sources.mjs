@@ -6,6 +6,8 @@ import { resolve } from 'node:path';
 export const MENAGERIE_MODEL_FILES = {
   lyriboris: 'src/world/menagerie/specimens/LyriborisModel.ts',
   skymourn: 'src/world/menagerie/specimens/SkymournModel.ts',
+  gridsaint: 'src/world/menagerie/specimens/GridsaintModel.ts',
+  foldhowl: 'src/world/menagerie/specimens/FoldhowlModel.ts',
 };
 
 function sha256(filePath) {

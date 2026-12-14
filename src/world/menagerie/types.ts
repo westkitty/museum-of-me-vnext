@@ -44,9 +44,22 @@ export interface SpecimenBounds {
 }
 
 export interface EnrichmentInput {
-  readonly kind: 'musical-motif' | 'thermal-dial' | 'generic';
+  readonly kind:
+    | 'musical-motif'
+    | 'thermal-dial'
+    | 'power-crank'
+    | 'geometric-toy'
+    | 'magma-valve'
+    | 'botanical-sample'
+    | 'music-box'
+    | 'generic';
   readonly notes?: readonly number[];
   readonly thermalDelta?: number;
+  readonly supplyLevel?: number;
+  readonly toyPhase?: number;
+  readonly valveQuantity?: number;
+  readonly sampleKind?: 'fern' | 'moss' | 'orchid';
+  readonly melodyIndex?: number;
   readonly forceRefusal?: boolean;
 }
 
@@ -65,6 +78,7 @@ export interface SpecimenUpdateContext {
   readonly reducedMotion: boolean;
   readonly qualityTier: SpecimenQualityTier;
   readonly visitorDistance: number;
+  readonly observerPosition?: readonly [number, number, number];
 }
 
 export interface SpecimenDiagnostics {

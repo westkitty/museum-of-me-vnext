@@ -5,6 +5,8 @@ import { ResourceScope } from '../../assets/ResourceScope';
 import { MENAGERIE_BY_ID, MENAGERIE_SPECIMEN_REGISTRY } from './specimenRegistry';
 import { LyriborisSpecimen } from './specimens/LyriborisSpecimen';
 import { SkymournSpecimen } from './specimens/SkymournSpecimen';
+import { GridsaintSpecimen } from './specimens/GridsaintSpecimen';
+import { FoldhowlSpecimen } from './specimens/FoldhowlSpecimen';
 import type {
   EnrichmentInput,
   EnrichmentOutcome,
@@ -75,11 +77,13 @@ export class MenagerieChamber implements MenagerieChamberHandle {
   private readonly diagEl: HTMLElement;
   private readonly enrichmentEl: HTMLElement;
   private readonly queuedNotes: number[] = [0, 2, 4];
+  private readonly observerLocalPos: [number, number, number] = [0, 0, 10];
   private readonly updateCtx: SpecimenUpdateContext = {
     elapsed: 0,
     reducedMotion: false,
     qualityTier: 'medium',
     visitorDistance: 8,
+    observerPosition: [0, 0, 10],
   };
 
   constructor(private readonly app: App) {
@@ -202,7 +206,7 @@ export class MenagerieChamber implements MenagerieChamberHandle {
     panel.setAttribute('aria-label', 'Drakken Menagerie Qualification Chamber');
 
     const specimenOptions = MENAGERIE_SPECIMEN_REGISTRY.map((rec) => {
-      const tag = rec.qualificationStatus === 'PLANNED' ? 'PLANNED' : 'PHASE 1 READY';
+      const tag = rec.qualificationStatus === 'PLANNED' ? 'PLANNED' : 'READY';
       return `<option value="${rec.specimenId}">${rec.folioId.toUpperCase()} — ${rec.displayName} (${tag})</option>`;
     }).join('');
 
@@ -314,6 +318,40 @@ export class MenagerieChamber implements MenagerieChamberHandle {
       this.enrichmentEl.querySelector('#mc-force-refuse')!.addEventListener('click', () => {
         this.triggerEnrichment({ kind: 'thermal-dial', thermalDelta: -0.5, forceRefusal: true });
       });
+    } else if (this.activeId === 'gridsaint') {
+      this.enrichmentEl.innerHTML = `
+        <div class="mc-row">
+          <button type="button" id="mc-crank-low">Crank: Low (25%)</button>
+          <button type="button" id="mc-crank-med">Crank: Med (55%)</button>
+          <button type="button" id="mc-crank-high">Crank: High (92%)</button>
+          <button type="button" id="mc-force-refuse">Test Refusal</button>
+        </div>
+      `;
+      this.enrichmentEl.querySelector('#mc-crank-low')!.addEventListener('click', () => {
+        this.triggerEnrichment({ kind: 'power-crank', supplyLevel: 0.25 });
+      });
+      this.enrichmentEl.querySelector('#mc-crank-med')!.addEventListener('click', () => {
+        this.triggerEnrichment({ kind: 'power-crank', supplyLevel: 0.55 });
+      });
+      this.enrichmentEl.querySelector('#mc-crank-high')!.addEventListener('click', () => {
+        this.triggerEnrichment({ kind: 'power-crank', supplyLevel: 0.92 });
+      });
+      this.enrichmentEl.querySelector('#mc-force-refuse')!.addEventListener('click', () => {
+        this.triggerEnrichment({ kind: 'power-crank', supplyLevel: 0.7, forceRefusal: true });
+      });
+    } else if (this.activeId === 'foldhowl') {
+      this.enrichmentEl.innerHTML = `
+        <div class="mc-row">
+          <button type="button" id="mc-toy-twist">Twist Geometric Toy</button>
+          <button type="button" id="mc-force-refuse">Test Refusal</button>
+        </div>
+      `;
+      this.enrichmentEl.querySelector('#mc-toy-twist')!.addEventListener('click', () => {
+        this.triggerEnrichment({ kind: 'geometric-toy' });
+      });
+      this.enrichmentEl.querySelector('#mc-force-refuse')!.addEventListener('click', () => {
+        this.triggerEnrichment({ kind: 'geometric-toy', forceRefusal: true });
+      });
     } else {
       const rec = MENAGERIE_BY_ID.get(this.activeId)!;
       this.enrichmentEl.innerHTML = `<div class="mc-sub">${rec.displayName} is ${rec.qualificationStatus}. Scheduled for later phase after Phase 1 owner approval.</div>`;
@@ -334,6 +372,10 @@ export class MenagerieChamber implements MenagerieChamberHandle {
       this.controller = new LyriborisSpecimen();
     } else if (id === 'skymourn') {
       this.controller = new SkymournSpecimen();
+    } else if (id === 'gridsaint') {
+      this.controller = new GridsaintSpecimen();
+    } else if (id === 'foldhowl') {
+      this.controller = new FoldhowlSpecimen();
     }
 
     if (this.controller) {
@@ -470,11 +512,16 @@ export class MenagerieChamber implements MenagerieChamberHandle {
         reducedMotion: boolean;
         qualityTier: SpecimenQualityTier;
         visitorDistance: number;
+        observerPosition: [number, number, number];
       };
+      this.observerLocalPos[0] = this.app.camera.position.x - CHAMBER_ORIGIN.x;
+      this.observerLocalPos[1] = this.app.camera.position.y - CHAMBER_ORIGIN.y;
+      this.observerLocalPos[2] = this.app.camera.position.z - CHAMBER_ORIGIN.z;
       ctx.elapsed = this.elapsed;
       ctx.reducedMotion = this.reducedMotion;
       ctx.qualityTier = this.qualityTier();
       ctx.visitorDistance = this.app.camera.position.distanceTo(CHAMBER_ORIGIN);
+      ctx.observerPosition = this.observerLocalPos;
       this.controller.update(this.playing ? dt : 0, this.updateCtx);
     }
     this.refreshDiagnostics();
