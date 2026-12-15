@@ -321,13 +321,17 @@ function sampleSkymournSpine(
 ): THREE.Vector3 {
   const motion = reducedMotion ? 0.12 : 1.0;
   const phase = t * 0.56 * motion;
-  const waveTravel = Math.sin(u * 4.5 - phase * 1.35) * 0.48 * motion;
-  const y = 5.15 - u * 11.1 + Math.sin(u * 3.4 - phase * 0.92) * 0.44 * motion;
+  // Wide glacial cathedral drift so Skymourn glides smoothly across the expanded 26m x 20m hall
+  const driftX = Math.sin(t * 0.22 * motion) * 3.6;
+  const driftZ = Math.cos(t * 0.17 * motion) * 1.9;
+  const driftY = Math.sin(t * 0.26 * motion) * 0.72;
+  const waveTravel = Math.sin(u * 4.5 - phase * 1.35) * 0.52 * motion;
+  const y = 5.15 - u * 11.1 + Math.sin(u * 3.4 - phase * 0.92) * 0.44 * motion + driftY * (1.0 - u * 0.45);
   const breathe = 1.0 + Math.sin(phase * 0.7 - u * 2.5) * 0.08 * motion;
-  const coilRadius = (0.95 + Math.sin(u * Math.PI * 0.9) * 2.85) * (1.0 - u * 0.32) * breathe;
-  const angle = u * Math.PI * 2.65 + Math.sin(phase * 0.82) * 0.28 * motion + (refusing ? 0.62 : 0);
-  const x = Math.sin(angle) * coilRadius + Math.sin(u * 2.3) * 0.45 + waveTravel * 0.6;
-  const z = Math.cos(angle) * coilRadius * 0.8 - 0.55 + attention * (1.0 - u) * 0.68;
+  const coilRadius = (1.05 + Math.sin(u * Math.PI * 0.9) * 3.35) * (1.0 - u * 0.3) * breathe;
+  const angle = u * Math.PI * 2.65 + Math.sin(phase * 0.82) * 0.32 * motion + (refusing ? 0.62 : 0);
+  const x = Math.sin(angle) * coilRadius + Math.sin(u * 2.3) * 0.45 + waveTravel * 0.6 + driftX * (1.0 - u * 0.35);
+  const z = Math.cos(angle) * coilRadius * 0.82 - 0.45 + attention * (1.0 - u) * 0.68 + driftZ * (1.0 - u * 0.35);
   return out.set(x, y, z);
 }
 
@@ -360,41 +364,42 @@ function buildSculptedPorcelainMaskGeometry(): THREE.BufferGeometry {
     const y = yNorm * 1.18 - Math.pow(r, 2.0) * 0.04 * (1 - vRow * 0.45);
 
     const edgeTaper = Math.sqrt(Math.max(0.0, Math.sin(vRow * Math.PI)));
-    let z = Math.cos(phi) * 0.46 * (0.28 + 0.72 * edgeTaper);
-    // Subtle brow ridge, delicate nose bridge, high cheekbones, smooth chin point (zero mouth bar)
-    z += Math.exp(-Math.pow((vRow - 0.31) / 0.09, 2)) * 0.045 * (1 - r * 0.65);
-    z += Math.exp(-Math.pow(x / 0.09, 2)) * Math.exp(-Math.pow((vRow - 0.54) / 0.16, 2)) * 0.055;
-    z += Math.exp(-Math.pow((r - 0.44) / 0.22, 2)) * Math.exp(-Math.pow((vRow - 0.52) / 0.14, 2)) * 0.032;
-    z += Math.exp(-Math.pow((vRow - 0.86) / 0.12, 2)) * 0.04;
+    // Deep full-3D curved teardrop porcelain dome (matching owner references 01-04, never a flat plate)
+    let z = Math.cos(phi) * 0.82 * (0.34 + 0.66 * edgeTaper);
+    // Subtle brow ridge, delicate nose bridge, high cheekbones, tapered teardrop chin point
+    z += Math.exp(-Math.pow((vRow - 0.31) / 0.09, 2)) * 0.055 * (1 - r * 0.65);
+    z += Math.exp(-Math.pow(x / 0.09, 2)) * Math.exp(-Math.pow((vRow - 0.54) / 0.16, 2)) * 0.065;
+    z += Math.exp(-Math.pow((r - 0.44) / 0.22, 2)) * Math.exp(-Math.pow((vRow - 0.52) / 0.14, 2)) * 0.042;
+    z += Math.exp(-Math.pow((vRow - 0.88) / 0.12, 2)) * 0.055;
 
     if (!backShell) {
       // Deep sorrowful almond-teardrop eye hollows + subtle sculpted eyelid rims & tear-duct channels
-      const eyeY = 0.08;
-      const eyeX = 0.255;
+      const eyeY = 0.06;
+      const eyeX = 0.245;
       for (const side of [-1, 1]) {
         const dx = x - side * eyeX;
         const dy = y - eyeY;
         const tilt = side * 0.22;
         const rx = dx * Math.cos(tilt) + dy * Math.sin(tilt);
         const ry = -dx * Math.sin(tilt) + dy * Math.cos(tilt);
-        const dEye = Math.hypot(rx / 0.135, ry / 0.175);
+        const dEye = Math.hypot(rx / 0.14, ry / 0.185);
         if (dEye < 1) {
-          const well = Math.pow(1 - dEye * dEye, 1.45);
-          z -= well * 0.27;
+          const well = Math.pow(1 - dEye * dEye, 1.35);
+          z -= well * 0.38;
         } else if (dEye < 1.28) {
           // Subtle raised upper/lower eyelid rim contour
           const rim = Math.sin(((dEye - 1.0) / 0.28) * Math.PI);
-          z += rim * 0.022;
+          z += rim * 0.028;
         }
         // Subtle vertical tear-duct groove down lower cheek
-        if (y < eyeY && y > -0.95) {
-          const dTear = Math.abs(x - side * (eyeX * (0.3 + 0.7 * ((y + 0.95) / (eyeY + 0.95)))));
-          if (dTear < 0.045) z -= (1 - dTear / 0.045) * 0.022;
+        if (y < eyeY && y > -0.98) {
+          const dTear = Math.abs(x - side * (eyeX * (0.28 + 0.72 * ((y + 0.98) / (eyeY + 0.98)))));
+          if (dTear < 0.05) z -= (1 - dTear / 0.05) * 0.032;
         }
       }
     } else {
-      // Seamless back shell curving cleanly behind the mask rim
-      z = -0.06 - Math.cos(phi) * 0.18 * (0.3 + 0.7 * edgeTaper);
+      // Seamless back shell curving cleanly behind the mask rim into obsidian cranium
+      z = -0.10 - Math.cos(phi) * 0.26 * (0.3 + 0.7 * edgeTaper);
     }
 
     return [x, y, z];
@@ -713,35 +718,35 @@ export function createSkymournModel(): SkymournModelInstance {
   maskMesh.name = 'skymourn-white-mask';
   maskRig.add(maskMesh);
 
-  const socketGeo = track(new THREE.SphereGeometry(0.125, 16, 14));
-  socketGeo.scale(0.88, 1.18, 0.35);
+  const socketGeo = track(new THREE.SphereGeometry(0.135, 16, 14));
+  socketGeo.scale(0.88, 1.22, 0.42);
   const leftSocket = new THREE.Mesh(socketGeo, eyeSocketMat);
-  leftSocket.position.set(-0.255, 0.08, 0.21);
-  leftSocket.rotation.set(0.05, -0.22, 0.22);
+  leftSocket.position.set(-0.245, 0.06, 0.36);
+  leftSocket.rotation.set(0.05, -0.26, 0.22);
   const rightSocket = new THREE.Mesh(socketGeo, eyeSocketMat);
-  rightSocket.position.set(0.255, 0.08, 0.21);
-  rightSocket.rotation.set(0.05, 0.22, -0.22);
+  rightSocket.position.set(0.245, 0.06, 0.36);
+  rightSocket.rotation.set(0.05, 0.26, -0.22);
   maskRig.add(leftSocket, rightSocket);
 
-  const glintGeo = track(new THREE.SphereGeometry(0.034, 10, 10));
+  const glintGeo = track(new THREE.SphereGeometry(0.036, 10, 10));
   const leftGlint = new THREE.Mesh(glintGeo, eyeEmberMat);
-  leftGlint.position.set(-0.255, 0.078, 0.242);
+  leftGlint.position.set(-0.245, 0.058, 0.40);
   const rightGlint = new THREE.Mesh(glintGeo, eyeEmberMat);
-  rightGlint.position.set(0.255, 0.078, 0.242);
+  rightGlint.position.set(0.245, 0.058, 0.40);
   maskRig.add(leftGlint, rightGlint);
 
-  // Sculpted 3D cheek tear rivulets + pulsing tear beads flowing to chin tip
-  const tearBeadGeo = track(new THREE.SphereGeometry(0.024, 8, 8));
+  // Sculpted 3D cheek tear rivulets + pulsing tear beads flowing from eye hollows to pointed chin tip
+  const tearBeadGeo = track(new THREE.SphereGeometry(0.026, 8, 8));
   const tearBeads: { mesh: THREE.Mesh; side: number; phase: number }[] = [];
   for (const side of [-1, 1]) {
     for (const lane of [-0.03, 0.035]) {
       const tearCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(side * (0.245 + lane), -0.02, 0.34),
-        new THREE.Vector3(side * (0.21 + lane * 0.7), -0.36, 0.355),
-        new THREE.Vector3(side * (0.12 + lane * 0.4), -0.74, 0.28),
-        new THREE.Vector3(side * 0.035, -1.08, 0.16),
+        new THREE.Vector3(side * (0.24 + lane), -0.04, 0.56),
+        new THREE.Vector3(side * (0.20 + lane * 0.7), -0.38, 0.58),
+        new THREE.Vector3(side * (0.12 + lane * 0.4), -0.76, 0.46),
+        new THREE.Vector3(side * 0.035, -1.12, 0.28),
       ]);
-      const tearGeo = track(new THREE.TubeGeometry(tearCurve, 18, 0.017, 6, false));
+      const tearGeo = track(new THREE.TubeGeometry(tearCurve, 18, 0.02, 6, false));
       maskRig.add(new THREE.Mesh(tearGeo, tearRivuletMat));
     }
     for (let b = 0; b < 6; b++) {
@@ -892,12 +897,12 @@ export function createSkymournModel(): SkymournModelInstance {
     const side = i < 3 ? -1 : i < 6 ? 1 : 0;
     const lane = i < 6 ? (i % 3) - 1 : i - 6.5;
     m.position.set(
-      side === 0 ? lane * 0.14 : side * (0.275 + lane * 0.05),
-      side === 0 ? -0.92 : -0.02,
-      side === 0 ? 0.22 : 0.3,
+      side === 0 ? lane * 0.14 : side * (0.25 + lane * 0.05),
+      side === 0 ? -0.98 : -0.02,
+      side === 0 ? 0.36 : 0.56,
     );
     m.rotation.y = side * 0.25 + lane * 0.18;
-    m.scale.set(side === 0 ? 1.35 : 0.9, 0.85 + (i % 3) * 0.24, 1);
+    m.scale.set(side === 0 ? 1.45 : 1.05, 0.95 + (i % 3) * 0.28, 1);
     headGroup.add(m);
     eyeStreams.push(m);
   }

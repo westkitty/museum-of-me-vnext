@@ -170,9 +170,9 @@
   "vault": {
     "shellRadius": 120,
     "shellVerticalRadius": 124,
-    "causewayWidth": 8,
+    "causewayWidth": 5.6,
     "platformRadius": 18,
-    "parapetHeight": 1.05,
+    "parapetHeight": 0.62,
     "safetyWallHeight": 4.5,
     "plinth": {
       "radius": 0.9,
