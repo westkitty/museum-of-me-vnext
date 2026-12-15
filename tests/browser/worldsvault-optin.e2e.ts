@@ -9,10 +9,10 @@ import { enterMuseumInterior, installWorldsVaultDriver, standBeforeNeDoor } from
  */
 test.setTimeout(240_000);
 
-test('default session: no WorldsVault, solid NE face', async ({ page }) => {
+test('opt-out session: ?worldsvault=0 has no WorldsVault, solid NE face', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?qa=1', { waitUntil: 'commit' });
+  await page.goto('/?qa=1&worldsvault=0', { waitUntil: 'commit' });
   await enterMuseumInterior(page);
   const state = await page.evaluate(async () => {
     const app = window.__museum!;

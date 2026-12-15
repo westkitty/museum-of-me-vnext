@@ -283,33 +283,29 @@ export class InteriorWorld {
    * load can never leave an open doorway onto an unbuilt descent.
    */
   private async attachWorldsVault(): Promise<void> {
-    // A static development guard: production builds drop this whole block,
-    // so no WorldsVault chunk is emitted or requested.
-    if (import.meta.env.DEV) {
-      const { entryGateWall } = await import('./worldsvault/vaultCollision');
-      this.built.collision.setDynamicWall('worldsvault:gate', entryGateWall());
-      try {
-        const { WorldsVaultContext } = await import('./worldsvault/WorldsVaultContext');
-        if (this.scope.isDisposed) return;
-        const app = this.app;
-        this.worldsVault = new WorldsVaultContext({
-          collision: this.built.collision,
-          parent: this.root,
-          player: app.player,
-          register: (id, control) => app.interaction.register(id, control),
-          announce: (message) => { app.ui?.hud.announce(message); app.ui?.mirror.announce(message); },
-          reducedMotion: () => app.preferences.reducedMotion,
-          yieldFrame: () => (app.loop.isRunning
-            ? app.renderer.waitForNextFrame(() => app.loop.isRunning && !this.scope.isDisposed)
-            : yieldToEventLoop()),
-          warm: (object) => { void app.renderer.prewarmObject(object); },
-          qualityTier: () => app.renderer.quality.tier,
-          renderer: app.renderer.renderer,
-        });
-      } catch (error) {
-        // The gate stays closed; the museum is unaffected.
-        console.error('[WorldsVault] development context failed to load', error);
-      }
+    const { entryGateWall } = await import('./worldsvault/vaultCollision');
+    this.built.collision.setDynamicWall('worldsvault:gate', entryGateWall());
+    try {
+      const { WorldsVaultContext } = await import('./worldsvault/WorldsVaultContext');
+      if (this.scope.isDisposed) return;
+      const app = this.app;
+      this.worldsVault = new WorldsVaultContext({
+        collision: this.built.collision,
+        parent: this.root,
+        player: app.player,
+        register: (id, control) => app.interaction.register(id, control),
+        announce: (message) => { app.ui?.hud.announce(message); app.ui?.mirror.announce(message); },
+        reducedMotion: () => app.preferences.reducedMotion,
+        yieldFrame: () => (app.loop.isRunning
+          ? app.renderer.waitForNextFrame(() => app.loop.isRunning && !this.scope.isDisposed)
+          : yieldToEventLoop()),
+        warm: (object) => { void app.renderer.prewarmObject(object); },
+        qualityTier: () => app.renderer.quality.tier,
+        renderer: app.renderer.renderer,
+      });
+    } catch (error) {
+      // The gate stays closed; the museum is unaffected.
+      console.error('[WorldsVault] context failed to load', error);
     }
   }
 

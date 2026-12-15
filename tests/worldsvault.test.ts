@@ -258,13 +258,13 @@ describe('default OFF: the ordinary museum is unchanged', () => {
     expect(c.supportHeight(ne[0] * 30, ne[2] * 30, 0, 0.55)).toBe(-0.5);
   });
 
-  it('opts in only in development with ?worldsvault=1', () => {
-    expect(worldsVaultOptIn('', true)).toBe(false);
-    expect(worldsVaultOptIn('?qa=1', true)).toBe(false);
+  it('is live by default and opts out with ?worldsvault=0 or ?worldsvault=off', () => {
+    expect(worldsVaultOptIn('', true)).toBe(true);
+    expect(worldsVaultOptIn('?qa=1', true)).toBe(true);
     expect(worldsVaultOptIn('?worldsvault=1', true)).toBe(true);
-    expect(worldsVaultOptIn('?qa=1&worldsvault=1', true)).toBe(true);
-    expect(worldsVaultOptIn('?worldsvault=1', false)).toBe(false);
+    expect(worldsVaultOptIn('?qa=1&worldsvault=1', false)).toBe(true);
     expect(worldsVaultOptIn('?worldsvault=0', true)).toBe(false);
+    expect(worldsVaultOptIn('?worldsvault=off', false)).toBe(false);
   });
 });
 
