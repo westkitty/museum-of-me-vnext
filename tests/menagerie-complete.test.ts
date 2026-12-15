@@ -224,4 +224,37 @@ describe('Drakken Menagerie — Authoritative Rooftop Layout & Safety Invariants
     // Threshold gate cleanly connects Upper Bridge to Arrival Deck
     expect(MENAGERIE_WAYPOINTS.thresholdGate[2]).toBe(WEST_UPPER_BRIDGE_LANDING.minZ);
   });
+
+  it('builds themed habitat environments, bespoke apparatus, and blood-ring atmosphere in Node with clean disposal', async () => {
+    const THREE = await import('three');
+    const { ResourceScope } = await import('../src/assets/ResourceScope');
+    const { HabitatBatchBuilder, buildBespokeEnrichmentApparatus, buildThemedHabitatEnvironment } = await import('../src/world/menagerie/habitatEnvironments');
+    const { buildMenagerieAtmosphere } = await import('../src/world/menagerie/menagerieAtmosphere');
+
+    const scope = new ResourceScope('test:menagerie-env');
+    const root = new THREE.Group();
+    const batch = new HabitatBatchBuilder();
+    const mat = scope.track(new THREE.MeshStandardMaterial({ color: 0x3b2d22 }));
+    const mats = { bronze: mat, brass: mat, darkSteel: mat, nurseryIvory: mat, mossMat: mat };
+
+    for (const hab of MENAGERIE_HABITATS) {
+      const env = buildThemedHabitatEnvironment(hab, root, batch, scope, mats);
+      env.update(1.2, 0.016, false, 0.4);
+      const app = buildBespokeEnrichmentApparatus(hab, scope, mats);
+      app.trigger('responded');
+      app.update(0.016, 1.2, false);
+      root.add(app.group);
+    }
+
+    batch.flush(root, scope, {
+      bronze: mat, darkSteel: mat, brass: mat, slate: mat, basalt: mat,
+      concrete: mat, ivory: mat, paving: mat, glass: mat, railGlass: mat,
+    });
+    const atmo = buildMenagerieAtmosphere(root, scope, mats);
+    atmo.update(2.5, false);
+
+    expect(scope.size).toBeGreaterThan(20);
+    scope.dispose();
+    expect(scope.size).toBe(0);
+  });
 });

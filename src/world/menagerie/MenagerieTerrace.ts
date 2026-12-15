@@ -12,6 +12,17 @@ import {
   type DeckRect,
 } from '../exterior/rooftopLayout';
 import {
+  HabitatBatchBuilder,
+  buildBespokeEnrichmentApparatus,
+  buildThemedHabitatEnvironment,
+  type BespokeApparatusHandle,
+  type ThemedHabitatEnvHandle,
+} from './habitatEnvironments';
+import {
+  buildMenagerieAtmosphere,
+  type MenagerieAtmosphereHandle,
+} from './menagerieAtmosphere';
+import {
   MENAGERIE_ARRIVAL_DECK,
   MENAGERIE_BELVEDERE,
   MENAGERIE_DECK_Y,
@@ -59,13 +70,12 @@ export interface MenagerieTerraceHandle {
 interface HabitatRuntime {
   readonly spec: MenagerieHabitatSpec;
   readonly controller: MenagerieSpecimenController;
-  readonly apparatusKnob: THREE.Object3D;
-  readonly statusBeaconMat: THREE.MeshStandardMaterial;
+  readonly envHandle: ThemedHabitatEnvHandle;
+  readonly apparatusHandle: BespokeApparatusHandle;
   readonly updateCtx: SpecimenUpdateContext;
   readonly observerLocal: [number, number, number];
   accumulatedDt: number;
   frameCounter: number;
-  knobAngle: number;
 }
 
 function createController(id: MenagerieSpecimenId): MenagerieSpecimenController {
@@ -113,17 +123,23 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
   private readonly pierTransforms: THREE.Matrix4[] = [];
   private readonly postTransforms: THREE.Matrix4[] = [];
   private readonly scratchObj = new THREE.Object3D();
+  private readonly batch = new HabitatBatchBuilder();
 
   private readonly deckStoneMat: THREE.MeshStandardMaterial;
   private readonly pavingTrimMat: THREE.MeshStandardMaterial;
   private readonly bronzeMat: THREE.MeshStandardMaterial;
   private readonly brassMat: THREE.MeshStandardMaterial;
   private readonly darkSlateMat: THREE.MeshStandardMaterial;
+  private readonly darkSteelMat: THREE.MeshStandardMaterial;
+  private readonly basaltMat: THREE.MeshStandardMaterial;
+  private readonly concreteMat: THREE.MeshStandardMaterial;
   private readonly nurseryIvoryMat: THREE.MeshStandardMaterial;
+  private readonly mossMat: THREE.MeshStandardMaterial;
   private readonly glassMat: THREE.MeshStandardMaterial;
   private readonly railGlassMat: THREE.MeshStandardMaterial;
   private readonly accentGlowMat: THREE.MeshStandardMaterial;
 
+  private atmosphere!: MenagerieAtmosphereHandle;
   private elapsed = 0;
   private interactionStep = 0;
   private disposed = false;
@@ -144,6 +160,9 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
     this.bronzeMat = s.track(new THREE.MeshStandardMaterial({ color: 0x3b2d22, roughness: 0.42, metalness: 0.76 }));
     this.brassMat = s.track(new THREE.MeshStandardMaterial({ color: 0xc9a24f, roughness: 0.3, metalness: 0.86 }));
     this.darkSlateMat = s.track(new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.72, metalness: 0.25 }));
+    this.darkSteelMat = s.track(new THREE.MeshStandardMaterial({ color: 0x1f252d, roughness: 0.52, metalness: 0.62 }));
+    this.basaltMat = s.track(new THREE.MeshStandardMaterial({ color: 0x201d1c, roughness: 0.9, metalness: 0.08 }));
+    this.concreteMat = s.track(new THREE.MeshStandardMaterial({ color: 0x585d64, roughness: 0.84, metalness: 0.08 }));
     this.nurseryIvoryMat = s.track(new THREE.MeshStandardMaterial({
       color: 0xd9d4c8,
       emissive: 0x2c2822,
@@ -151,23 +170,24 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
       roughness: 0.62,
       metalness: 0.06,
     }));
+    this.mossMat = s.track(new THREE.MeshStandardMaterial({ color: 0x2c4b2d, roughness: 0.9, metalness: 0.04 }));
     this.glassMat = s.track(new THREE.MeshStandardMaterial({
-      color: 0xaadce6,
-      emissive: 0x0b222a,
-      emissiveIntensity: 0.14,
-      roughness: 0.14,
-      metalness: 0.1,
+      color: 0xc4e6f0,
+      emissive: 0x091d24,
+      emissiveIntensity: 0.04,
+      roughness: 0.10,
+      metalness: 0.12,
       transparent: true,
-      opacity: 0.24,
+      opacity: 0.11,
       depthWrite: false,
       side: THREE.DoubleSide,
     }));
     this.railGlassMat = s.track(new THREE.MeshStandardMaterial({
       color: 0x90c4d4,
-      roughness: 0.18,
+      roughness: 0.16,
       metalness: 0.1,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.22,
       depthWrite: false,
       side: THREE.DoubleSide,
     }));
@@ -182,7 +202,12 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
     this.buildGuardrailsAndArch();
     this.buildBelvedere();
     this.buildAllHabitats();
-    this.flushInstancedSupports();
+    this.flushInstancedGeometry();
+    this.atmosphere = buildMenagerieAtmosphere(this.root, this.scope, {
+      bronze: this.bronzeMat,
+      brass: this.brassMat,
+      darkSteel: this.darkSteelMat,
+    });
 
     this.app.exteriorWorld.rooftop.setMenagerieGateOpen(true);
     this.app.exteriorWorld.root.add(this.root);
@@ -249,7 +274,7 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
     this.addDeck('menagerie-arrival-deck', MENAGERIE_ARRIVAL_DECK);
     this.addDeck('menagerie-main-deck', MENAGERIE_MAIN_DECK);
 
-    // Central promenade runner & threshold trim
+    // Central promenade runner & subtle bronze promenade curbing
     this.box(
       this.root,
       'menagerie-promenade-runner',
@@ -258,6 +283,13 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
       this.pavingTrimMat,
       false,
     );
+    for (const side of [-1, 1]) {
+      this.batch.addBox('bronze', [-13.0 + side * 3.15, MENAGERIE_DECK_Y + 0.03, -55.0], [0.14, 0.06, 62.0]);
+    }
+    // Subtle cross-axis visitor plaza inlays linking West & East habitats
+    for (const z of [-28.5, -48.0, -67.2]) {
+      this.batch.addBox('paving', [-13.0, MENAGERIE_DECK_Y + 0.012, z], [15.5, 0.016, 2.2]);
+    }
 
     // Grounded support piers seated on West Barrel Roof (X <= -12.1) or Central Spine (Y = 11.5)
     for (const x of [-36.5, -25.5, -15.5, -5.0, 5.0, 10.5]) {
@@ -288,15 +320,12 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
     const sz = alongX ? MENAGERIE_RAIL_THICKNESS : length;
     const y = MENAGERIE_DECK_Y;
 
-    this.box(this.root, `${id}-top`, [sx, 0.08, sz], [cx, y + MENAGERIE_RAIL_HEIGHT - 0.04, cz], this.bronzeMat);
-    this.box(this.root, `${id}-mid`, [sx * (alongX ? 1 : 0.45), 0.04, sz * (alongX ? 0.45 : 1)], [cx, y + 0.54, cz], this.bronzeMat, false);
-    this.box(
-      this.root,
-      `${id}-glass`,
-      [alongX ? Math.max(0.05, length - 0.08) : 0.03, MENAGERIE_RAIL_HEIGHT - 0.22, alongX ? 0.03 : Math.max(0.05, length - 0.08)],
+    this.batch.addBox('bronze', [cx, y + MENAGERIE_RAIL_HEIGHT - 0.04, cz], [sx, 0.08, sz]);
+    this.batch.addBox('bronze', [cx, y + 0.54, cz], [sx * (alongX ? 1 : 0.45), 0.04, sz * (alongX ? 0.45 : 1)]);
+    this.batch.addBox(
+      'railGlass',
       [cx, y + 0.56, cz],
-      this.railGlassMat,
-      false,
+      [alongX ? Math.max(0.05, length - 0.08) : 0.03, MENAGERIE_RAIL_HEIGHT - 0.22, alongX ? 0.03 : Math.max(0.05, length - 0.08)],
     );
 
     const posts = Math.max(2, Math.ceil(length / 5.0) + 1);
@@ -321,12 +350,10 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
     const A = MENAGERIE_ARRIVAL_DECK;
     const M = MENAGERIE_MAIN_DECK;
 
-    // Arrival neck rails (open at north gate X in [-39.5..-35.0] at Z = -10.0, and open into Main at Z = -20.0)
     this.addRail('menagerie-rail-arr-south-e', MENAGERIE_NORTH_GATE.maxX, A.maxZ - h, A.maxX, A.maxZ - h);
     this.addRail('menagerie-rail-arr-west', A.minX - h, A.minZ, A.minX - h, A.maxZ);
     this.addRail('menagerie-rail-arr-east', A.maxX + h, A.minZ, A.maxX + h, A.maxZ);
 
-    // Main terrace perimeter
     this.addRail('menagerie-rail-main-south-e', A.maxX, M.maxZ + h, M.maxX, M.maxZ + h);
     this.addRail('menagerie-rail-main-west', M.minX - h, M.minZ, M.minX - h, M.maxZ);
     this.addRail('menagerie-rail-main-east', M.maxX + h, M.minZ, M.maxX + h, M.maxZ);
@@ -336,9 +363,10 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
     const archGroup = new THREE.Group();
     archGroup.name = 'menagerie-arrival-arch';
     const gx = (MENAGERIE_NORTH_GATE.minX + MENAGERIE_NORTH_GATE.maxX) / 2;
-    this.box(archGroup, 'arch-pillar-w', [0.55, 4.4, 0.55], [MENAGERIE_NORTH_GATE.minX - 0.25, MENAGERIE_DECK_Y + 2.2, -10.0], this.bronzeMat);
-    this.box(archGroup, 'arch-pillar-e', [0.55, 4.4, 0.55], [MENAGERIE_NORTH_GATE.maxX + 0.25, MENAGERIE_DECK_Y + 2.2, -10.0], this.bronzeMat);
-    this.box(archGroup, 'arch-lintel', [5.6, 0.75, 0.65], [gx, MENAGERIE_DECK_Y + 4.45, -10.0], this.bronzeMat);
+    this.batch.addBox('bronze', [MENAGERIE_NORTH_GATE.minX - 0.25, MENAGERIE_DECK_Y + 2.2, -10.0], [0.55, 4.4, 0.55]);
+    this.batch.addBox('bronze', [MENAGERIE_NORTH_GATE.maxX + 0.25, MENAGERIE_DECK_Y + 2.2, -10.0], [0.55, 4.4, 0.55]);
+    this.batch.addBox('bronze', [gx, MENAGERIE_DECK_Y + 4.45, -10.0], [5.6, 0.75, 0.65]);
+    this.batch.addBox('brass', [gx, MENAGERIE_DECK_Y + 4.86, -10.0], [5.7, 0.08, 0.70]);
     const titleTex = canRenderText()
       ? createTextTexture(this.scope, ['THE DRAKKEN MENAGERIE'], {
           width: 640,
@@ -359,7 +387,8 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
     const [bx, by, bz] = MENAGERIE_BELVEDERE.center;
     const belv = new THREE.Group();
     belv.name = 'menagerie-shared-belvedere';
-    this.box(belv, 'belvedere-plinth', [4.2, 0.14, 2.2], [bx, by + 0.07, bz], this.pavingTrimMat, false);
+    this.batch.addBox('paving', [bx, by + 0.07, bz], [4.6, 0.14, 2.4]);
+    this.batch.addBox('bronze', [bx, by + 0.16, bz], [4.72, 0.06, 2.52]);
     const podium = this.box(belv, 'belvedere-podium', [0.85, 1.05, 0.5], [bx, by + 0.52, bz - 0.85], this.bronzeMat);
     this.root.add(belv);
 
@@ -377,102 +406,31 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
     );
   }
 
-  private buildHabitatArchitecture(spec: MenagerieHabitatSpec): THREE.Group {
-    const g = new THREE.Group();
-    g.name = `menagerie-habitat-${spec.specimenId}`;
-    const [cx, cy, cz] = spec.center;
-    const [w, h, d] = spec.size;
-
-    // Base plinth + containment collar
-    const baseMat = spec.specimenId === 'cradle-exe' ? this.nurseryIvoryMat : this.darkSlateMat;
-    this.box(g, `${spec.specimenId}-plinth`, [w, 0.42, d], [cx, cy + 0.21, cz], baseMat);
-
-    // Corner structural bronze/metal piers + perimeter glass containment barriers
-    const halfX = w / 2 - 0.25;
-    const halfZ = d / 2 - 0.25;
-    for (const sx of [-1, 1]) {
-      for (const sz of [-1, 1]) {
-        const px = cx + sx * halfX;
-        const pz = cz + sz * halfZ;
-        const pillarW = spec.specimenId === 'skymourn' ? 0.55 : 0.34;
-        this.box(g, `${spec.specimenId}-pier-${sx}-${sz}`, [pillarW, h, pillarW], [px, cy + h / 2, pz], this.bronzeMat);
-      }
-    }
-
-    // Perimeter containment glass (clear viewing panes on all 4 sides)
-    const glassH = Math.min(h - 0.6, spec.specimenId === 'magma-pleuron' ? 2.4 : h * 0.72);
-    const glassY = cy + 0.42 + glassH / 2;
-    this.box(g, `${spec.specimenId}-glass-n`, [w - 0.5, glassH, 0.06], [cx, glassY, cz - halfZ], this.glassMat, false);
-    this.box(g, `${spec.specimenId}-glass-s`, [w - 0.5, glassH, 0.06], [cx, glassY, cz + halfZ], this.glassMat, false);
-    this.box(g, `${spec.specimenId}-glass-w`, [0.06, glassH, d - 0.5], [cx - halfX, glassY, cz], this.glassMat, false);
-    this.box(g, `${spec.specimenId}-glass-e`, [0.06, glassH, d - 0.5], [cx + halfX, glassY, cz], this.glassMat, false);
-
-    // Habitat-specific architectural crown / identity elements
-    if (spec.specimenId === 'feralseed') {
-      const ring = new THREE.Mesh(this.scope.track(new THREE.TorusGeometry(w * 0.38, 0.16, 8, 28)), this.bronzeMat);
-      ring.rotation.x = Math.PI * 0.5;
-      ring.position.set(cx, cy + h - 0.35, cz);
-      g.add(ring);
-    } else if (spec.specimenId === 'magma-pleuron') {
-      this.box(g, 'tectonic-rim', [w + 0.3, 0.22, d + 0.3], [cx, cy + 0.52, cz], this.pavingTrimMat);
-    } else if (spec.specimenId === 'foldhowl') {
-      // Staggered contradictory open portal frames inside the kennel (never occlude East/West sightlines)
-      for (let i = 0; i < 3; i++) {
-        const rx = cx + (i - 1) * 1.9;
-        const rz = cz + (i === 1 ? 0.35 : -0.25);
-        const halfFrameD = d * 0.36;
-        const topBeam = this.box(g, `kennel-rib-top-${i}`, [0.18, 0.18, d * 0.76], [rx, cy + h * 0.74, rz], this.bronzeMat, false);
-        const postN = this.box(g, `kennel-rib-n-${i}`, [0.18, h * 0.72, 0.18], [rx, cy + h * 0.38, rz - halfFrameD], this.bronzeMat, false);
-        const postS = this.box(g, `kennel-rib-s-${i}`, [0.18, h * 0.72, 0.18], [rx, cy + h * 0.38, rz + halfFrameD], this.bronzeMat, false);
-        const yaw = (i - 1) * 0.14;
-        topBeam.rotation.y = yaw;
-        postN.rotation.y = yaw;
-        postS.rotation.y = yaw;
-      }
-    } else if (spec.specimenId === 'lyriboris') {
-      // Curved acoustic bronze canopy ribs
-      for (let i = -2; i <= 2; i++) {
-        this.box(g, `acoustic-rib-${i}`, [0.22, 0.24, d], [cx + i * 2.4, cy + h, cz], this.bronzeMat);
-      }
-    } else if (spec.specimenId === 'gridsaint') {
-      // Stacked open perimeter pylon crossbars
-      for (const tierY of [cy + h * 0.45, cy + h * 0.78, cy + h]) {
-        this.box(g, `gridsaint-tier-n-${tierY}`, [w, 0.22, 0.32], [cx, tierY, cz - halfZ], this.bronzeMat);
-        this.box(g, `gridsaint-tier-s-${tierY}`, [w, 0.22, 0.32], [cx, tierY, cz + halfZ], this.bronzeMat);
-        this.box(g, `gridsaint-tier-w-${tierY}`, [0.32, 0.22, d], [cx - halfX, tierY, cz], this.bronzeMat);
-        this.box(g, `gridsaint-tier-e-${tierY}`, [0.32, 0.22, d], [cx + halfX, tierY, cz], this.bronzeMat);
-      }
-    } else if (spec.specimenId === 'cradle-exe') {
-      // Immaculate institutional nursery open perimeter cornice
-      this.box(g, 'nursery-cornice-n', [w + 0.2, 0.42, 0.48], [cx, cy + h, cz - halfZ], this.nurseryIvoryMat);
-      this.box(g, 'nursery-cornice-s', [w + 0.2, 0.42, 0.48], [cx, cy + h, cz + halfZ], this.nurseryIvoryMat);
-      this.box(g, 'nursery-cornice-w', [0.48, 0.42, d + 0.2], [cx - halfX, cy + h, cz], this.nurseryIvoryMat);
-      this.box(g, 'nursery-cornice-e', [0.48, 0.42, d + 0.2], [cx + halfX, cy + h, cz], this.nurseryIvoryMat);
-    } else if (spec.specimenId === 'skymourn') {
-      // Monumental octagonal sky-frame ribs framing the weeping bone-white mask
-      const crown = new THREE.Mesh(this.scope.track(new THREE.TorusGeometry(w * 0.44, 0.28, 8, 8)), this.bronzeMat);
-      crown.rotation.x = Math.PI * 0.5;
-      crown.position.set(cx, cy + h, cz);
-      g.add(crown);
-    }
-
-    // Solid enclosure collider (keeps visitors safely outside glass barriers)
-    this.addDynamicWall(
-      `menagerie-enclosure-${spec.specimenId}`,
-      [cx, cy + h / 2, cz],
-      [w / 2, h / 2, d / 2],
-    );
-
-    return g;
-  }
-
   private buildAllHabitats(): void {
     for (const spec of MENAGERIE_HABITATS) {
       const rec = MENAGERIE_BY_ID.get(spec.specimenId)!;
-      const habitatGroup = this.buildHabitatArchitecture(spec);
+      const habitatGroup = new THREE.Group();
+      habitatGroup.name = `menagerie-habitat-${spec.specimenId}`;
+      const [cx, cy, cz] = spec.center;
+      const [w, h, d] = spec.size;
+
+      const envHandle = buildThemedHabitatEnvironment(spec, habitatGroup, this.batch, this.scope, {
+        bronze: this.bronzeMat,
+        brass: this.brassMat,
+        darkSteel: this.darkSteelMat,
+        nurseryIvory: this.nurseryIvoryMat,
+        mossMat: this.mossMat,
+      });
+
+      // Solid enclosure collider (keeps visitors safely outside glass barriers)
+      this.addDynamicWall(
+        `menagerie-enclosure-${spec.specimenId}`,
+        [cx, cy + h / 2, cz],
+        [w / 2, h / 2, d / 2],
+      );
       this.root.add(habitatGroup);
 
-      // Mount specimen controller
+      // Mount enlarged specimen controller
       const controller = createController(spec.specimenId);
       controller.root.position.set(spec.center[0], spec.center[1] + spec.modelOffsetY, spec.center[2]);
       controller.root.scale.setScalar(spec.modelScale);
@@ -480,31 +438,27 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
       this.root.add(controller.root);
       this.scope.track(controller);
 
-      // Physical enrichment apparatus pedestal
+      // Bespoke physical enrichment apparatus console facing visitorSpot
+      const apparatusHandle = buildBespokeEnrichmentApparatus(spec, this.scope, {
+        bronze: this.bronzeMat,
+        brass: this.brassMat,
+        darkSteel: this.darkSteelMat,
+        nurseryIvory: this.nurseryIvoryMat,
+      });
+      this.root.add(apparatusHandle.group);
       const [ax, ay, az] = spec.apparatusPos;
-      const appGroup = new THREE.Group();
-      appGroup.name = `menagerie-apparatus-${spec.specimenId}`;
-      this.box(appGroup, `${spec.specimenId}-pedestal`, [0.72, 1.05, 0.72], [ax, ay + 0.525, az], this.bronzeMat);
-      const knob = new THREE.Mesh(this.scope.track(new THREE.CylinderGeometry(0.18, 0.22, 0.22, 12)), this.brassMat);
-      knob.position.set(ax, ay + 1.15, az);
-      knob.name = `${spec.specimenId}-apparatus-knob`;
-      const beaconMat = this.scope.track(new THREE.MeshStandardMaterial({
-        color: 0x6ce2ff,
-        emissive: 0x26a8cc,
-        emissiveIntensity: 0.75,
-        roughness: 0.25,
-      }));
-      const beacon = new THREE.Mesh(this.scope.track(new THREE.BoxGeometry(0.38, 0.08, 0.14)), beaconMat);
-      beacon.position.set(ax, ay + 1.09, az + 0.24);
-      appGroup.add(knob, beacon);
-      this.root.add(appGroup);
       this.addDynamicWall(`menagerie-apparatus-col-${spec.specimenId}`, [ax, ay + 0.6, az], [0.42, 0.6, 0.42]);
 
-      // Physical two-layer bronze interpretive plaque
+      // Physical two-layer bronze interpretive plaque oriented toward visitorSpot
       const [px, py, pz] = spec.plaquePos;
+      const [vx, , vz] = spec.visitorSpot;
       const plaqueGroup = new THREE.Group();
       plaqueGroup.name = `menagerie-plaque-${spec.specimenId}`;
-      const plaqueStand = this.box(plaqueGroup, `${spec.specimenId}-plaque-stand`, [0.95, 1.15, 0.18], [px, py + 0.575, pz], this.bronzeMat);
+      plaqueGroup.position.set(px, py, pz);
+      plaqueGroup.rotation.y = Math.atan2(vx - px, vz - pz);
+      const plaqueStand = this.box(plaqueGroup, `${spec.specimenId}-plaque-stand`, [0.95, 1.15, 0.18], [0, 0.575, 0], this.bronzeMat);
+      const plaqueTrim = this.box(plaqueGroup, `${spec.specimenId}-plaque-trim`, [0.98, 0.48, 0.21], [0, 0.9, 0], this.brassMat, false);
+      plaqueTrim.scale.set(1, 1, 0.96);
       const plaqueText = canRenderText()
         ? createTextTexture(
             this.scope,
@@ -523,7 +477,7 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
         this.scope.track(new THREE.PlaneGeometry(0.88, 0.42)),
         this.scope.track(new THREE.MeshBasicMaterial({ map: plaqueText })),
       );
-      plaqueFace.position.set(px, py + 0.9, pz + 0.1);
+      plaqueFace.position.set(0, 0.9, 0.11);
       plaqueGroup.add(plaqueFace);
       this.root.add(plaqueGroup);
       this.addDynamicWall(`menagerie-plaque-col-${spec.specimenId}`, [px, py + 0.6, pz], [0.5, 0.6, 0.16]);
@@ -531,8 +485,8 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
       const runtime: HabitatRuntime = {
         spec,
         controller,
-        apparatusKnob: knob,
-        statusBeaconMat: beaconMat,
+        envHandle,
+        apparatusHandle,
         updateCtx: {
           elapsed: 0,
           reducedMotion: false,
@@ -543,13 +497,12 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
         observerLocal: [0, 0, 10],
         accumulatedDt: 0,
         frameCounter: 0,
-        knobAngle: 0,
       };
       this.habitats.set(spec.specimenId, runtime);
 
       this.unregisterFns.push(
         this.app.interaction.register(`menagerie-enrich:${spec.specimenId}`, {
-          object: appGroup,
+          object: apparatusHandle.group,
           label: `Use ${spec.apparatusLabel} (${rec.displayName})`,
           description: rec.interpretive.enrichmentPrompt,
           activate: () => {
@@ -576,7 +529,20 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
     }
   }
 
-  private flushInstancedSupports(): void {
+  private flushInstancedGeometry(): void {
+    this.batch.flush(this.root, this.scope, {
+      bronze: this.bronzeMat,
+      darkSteel: this.darkSteelMat,
+      brass: this.brassMat,
+      slate: this.darkSlateMat,
+      basalt: this.basaltMat,
+      concrete: this.concreteMat,
+      ivory: this.nurseryIvoryMat,
+      paving: this.pavingTrimMat,
+      glass: this.glassMat,
+      railGlass: this.railGlassMat,
+    });
+
     if (this.pierTransforms.length > 0) {
       const pierGeo = this.scope.track(new THREE.BoxGeometry(1, 1, 1));
       const piers = new THREE.InstancedMesh(pierGeo, this.bronzeMat, this.pierTransforms.length);
@@ -605,12 +571,9 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
     const rt = this.habitats.get(id);
     if (!rt) return null;
     this.interactionStep += 1;
-    rt.knobAngle += 0.9;
-    rt.apparatusKnob.rotation.y = rt.knobAngle;
     const outcome = rt.controller.triggerEnrichment(input ?? defaultEnrichmentInput(id, this.interactionStep));
-    rt.statusBeaconMat.emissive.setHex(
-      outcome.decision === 'refused' ? 0xe05848 : outcome.decision === 'responded' ? 0x5eead4 : 0x8ea4b5,
-    );
+    rt.apparatusHandle.trigger(outcome.decision);
+    rt.envHandle.onEnrichment(outcome);
     return outcome;
   }
 
@@ -639,20 +602,26 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
   update(dt: number): void {
     if (this.disposed) return;
     if (!this.syncVisibility()) return;
-    this.elapsed += Math.min(dt, 0.1);
+    const safeDt = Math.min(dt, 0.1);
+    this.elapsed += safeDt;
     const camPos = this.app.camera.position;
     const tier = this.qualityTier();
     const reduced = this.app.preferences.reducedMotion;
 
-    // Restrained day/night architectural emissive balance (no neon light show)
     const nightBias = this.app.sky.horizon.r < 0.25 ? 1.0 : 0.45;
     this.accentGlowMat.emissiveIntensity = 0.42 + nightBias * 0.45;
+
+    this.atmosphere.update(this.elapsed, reduced);
 
     for (const rt of this.habitats.values()) {
       const dx = camPos.x - rt.spec.center[0];
       const dy = camPos.y - (rt.spec.center[1] + rt.spec.modelOffsetY);
       const dz = camPos.z - rt.spec.center[2];
       const dist = Math.hypot(dx, dy, dz);
+
+      rt.apparatusHandle.update(safeDt, this.elapsed, reduced);
+      const az = Math.atan2(dz, dx);
+      rt.envHandle.update(this.elapsed, safeDt, reduced, az);
 
       // Distance-aware throttling for distant specimens (> 48 m)
       rt.frameCounter += 1;
