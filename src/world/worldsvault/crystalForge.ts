@@ -367,6 +367,10 @@ export class CrystalSoup {
     ];
     if (test) {
       for (const f of solid.faces) for (const p of f.v) { const q = tx(p); if (!test(q[0], q[1], q[2])) return false; }
+      for (const s of [0.25, 0.5, 0.75]) {
+        const m = solid.height * s;
+        if (!test(o[0] + Y[0] * m, o[1] + Y[1] * m, o[2] + Y[2] * m)) return false;
+      }
     }
     const seed = (this.crystals * 0.618034) % 1;
     for (const f of solid.faces) {

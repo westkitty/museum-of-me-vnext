@@ -220,7 +220,7 @@ export const MENAGERIE_SPECIMEN_REGISTRY: readonly SpecimenRegistryRecord[] = [
     sourceModel: 'SkymournModel.ts (reconstructed from controlling owner screenshots 01..04)',
     generationEntryPoint: 'src/world/menagerie/specimens/SkymournModel.ts',
     runtimeAssetIdentity: 'src/world/menagerie/specimens/SkymournModel.ts',
-    runtimeAssetHash: '9e941b8197ef9dea68a0a105996fa1d3a4eb409bb7ca0e7017bd70e6a33d736a',
+    runtimeAssetHash: 'd0c07317d4fa0858e79a6b27cf0daae389d545dae16da71eba97b5f2e9283e13',
     referenceAuthority: 'Controlling Owner Screenshots (skymourn-owner-01..04.webp) + S4 Folio drk-014',
     modelBounds: { min: [-4.6, -6.2, -4.6], max: [4.6, 6.8, 4.6], size: [9.2, 13.0, 9.2], center: [0, 0.3, 0] },
     motionBounds: { min: [-5.0, -6.6, -5.0], max: [5.0, 7.2, 5.0], size: [10.0, 13.8, 10.0], center: [0, 0.3, 0] },

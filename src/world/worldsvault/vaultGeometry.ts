@@ -5,7 +5,7 @@ import {
   type RouteSample, type V3,
 } from './routeSpec';
 import {
-  CrystalSoup, TINT, forgeRng, fracturedMass, growColony, quartzSolid,
+  CrystalSoup, TINT, forgeRng, growColony, quartzSolid,
   type Flow, type TintClass, type Vec,
 } from './crystalForge';
 import type { VaultLook } from './vaultLook';
@@ -281,19 +281,21 @@ export function growTunnelCrystals(soup: CrystalSoup, s0: number, s1: number, de
       const solid = quartzSolid(rng, { radius: 0.025 + rng() * 0.03, length: 0.12 + rng() * 0.12, termination: 'point', sink: 0.04 });
       soup.add(solid, { origin: surf.pos, axis: tilt(surf.inward, rng, 0.5), spin: rng() * 6.28, tint: rng() < 0.5 ? TINT.clear : TINT.smoky, glow: 0.25 }, test);
     }
-    // Fractured outcrops at the foot of the walls through the middle descent.
+    // Crystal clusters at the foot of the walls through the descent (keep portal mouth clear).
     const bell = Math.exp(-(((m - 0.38) / 0.24) ** 2));
-    if (rng() < 0.11 * bell * density) {
+    if (s > 18 && s < WORLDSVAULT_ROUTE.length - 25 && rng() < 0.20 * (bell + 0.35) * density) {
       const side = rng() < 0.5 ? 0.02 + rng() * 0.05 : 0.93 + rng() * 0.05;
       const surf = tunnelSurface(s + rng(), side);
-      const solid = fracturedMass(rng, { width: 0.6 + rng() * 0.9, height: 0.5 + rng() * 0.9, depth: 0.5 + rng() * 0.6, rough: 0.6, sink: 0.3 });
-      const axis = normalize3([surf.inward[0] * 0.4, 1, surf.inward[2] * 0.4]);
-      soup.add(solid, { origin: surf.pos, axis, spin: rng() * 6.28, tint: TINT.obsidian, glow: 0.12 + m * 0.2 }, test);
+      const axis = normalize3([surf.inward[0] * 0.45, 1, surf.inward[2] * 0.45]);
+      growColony(soup, rng, surf.pos, axis, {
+        size: 0.95 + rng() * 1.1, shards: 2 + Math.floor(rng() * 2), rubble: 0,
+        spread: 0.75, tilt: 0.45, slender: 2.8 + rng() * 1.4,
+        tint: () => (rng() < 0.55 ? TINT.sapphire : rng() < 0.8 ? TINT.clear : TINT.violet), glow: 0.35 + m * 0.35, broken: 0.2,
+      }, test);
     }
     // Colonies in walls and ceiling, thickening with the mineral and at the threshold.
-    // Druse patches: colonies gather where the mineral has pooled; darkness between them.
-    const patch = 0.3 + 1.7 * Math.max(0, Math.min(1, (noise2(s * 0.07, 3.3) - 0.42) / 0.25));
-    const pCol = (0.03 + 1.3 * Math.pow(m, 1.5) * patch + threshold * 0.9) * density;
+    const patch = 0.45 + 1.7 * Math.max(0, Math.min(1, (noise2(s * 0.07, 3.3) - 0.34) / 0.25));
+    const pCol = (0.08 + 1.5 * Math.pow(m, 1.4) * patch + threshold * 1.0) * density;
     let tries = pCol;
     while (tries > 0) {
       const here = Math.min(1, tries);
@@ -301,8 +303,8 @@ export function growTunnelCrystals(soup: CrystalSoup, s0: number, s1: number, de
       if (rng() >= here) continue;
       const r = rng();
       const t = r < 0.42 ? 0.36 + rng() * 0.28 : r < 0.84 ? (rng() < 0.5 ? 0.17 + rng() * 0.15 : 0.68 + rng() * 0.15) : (rng() < 0.5 ? 0.02 + rng() * 0.06 : 0.92 + rng() * 0.06);
-      // No foot-band growth where the tunnel meets the causeway parapets.
-      if ((t < 0.1 || t > 0.9) && s > L - 3) continue;
+      // Keep the portal mouth clear where the tunnel meets the causeway.
+      if (s > L - 3) continue;
       const surf = tunnelSurface(s + rng(), t);
       const grand = t > 0.3 && t < 0.7 && rng() < 0.12 * m;
       const size = (0.22 + 1.35 * m + threshold * 0.6) * (0.7 + rng() * 0.6) * (grand ? 1.9 : t > 0.3 && t < 0.7 ? 1.2 : 1);
@@ -694,16 +696,16 @@ export function cavernGuards(facets: readonly FacetSpec[]) {
     const dir: V3 = [f.center[0] / dist, f.center[1] / dist, f.center[2] / dist];
     let maxR = 0;
     for (const v of f.vertices) maxR = Math.max(maxR, Math.hypot(v[0] - f.center[0], v[1] - f.center[1], v[2] - f.center[2]));
-    return { dir, dist, cos: Math.cos(Math.atan(maxR / dist) * 1.1 + 0.035) };
+    return { dir, dist, cos: Math.cos(Math.atan(maxR / dist) * 1.12 + 0.06) };
   });
   /** Inside the causeway corridor (deck, parapets, a visitor's reach and sightline) or the platform. */
   const walkable = (x: number, y: number, z: number): boolean => {
     // Along the causeway from the centre toward the portal.
     const along = x * pdx + z * pdz;
     const lat = Math.abs(-x * pdz + z * pdx);
-    if (along > -2 && along < R + 6 && lat < halfW + 7 && y > -7 && y < 10) return true;
+    if (along > -2 && along < R + 6 && lat < halfW + 9 && y > -10 && y < 12) return true;
     const rh = Math.hypot(x, z);
-    if (rh < vault.platformRadius + 9 && y > -3 && y < 12) return true;
+    if (rh < vault.platformRadius + 11 && y > -6 && y < 13) return true;
     return false;
   };
   const portalMouth = (x: number, y: number, z: number): boolean => {
@@ -717,7 +719,7 @@ export function cavernGuards(facets: readonly FacetSpec[]) {
     for (let i = 0; i < cones.length; i++) {
       if (i === ignore) continue;
       const c = cones[i];
-      if (d < c.dist - 0.5 && (x * c.dir[0] + y * c.dir[1] + z * c.dir[2]) / d > c.cos) return true;
+      if (d < c.dist + 0.5 && (x * c.dir[0] + y * c.dir[1] + z * c.dir[2]) / d > c.cos) return true;
     }
     return false;
   };
@@ -936,91 +938,91 @@ function* buildCavernSteps(scope: ResourceScope, mats: CavernMats, facets: reado
     return TINT.sapphire;
   };
 
-  // 1. Monumental quartz integrated into the shell walls (mid latitudes).
-  const monuments = Math.round(34 * look.distantDetail);
+  // 1. Monumental quartz integrated into the shell walls (mid latitudes, larger full-coverage spires).
+  const monuments = Math.round(38 * look.distantDetail);
   for (let i = 0, tries = 0; i < monuments && tries < monuments * 14; tries++) {
     const dir = randomDir(rng, -0.55, 0.62);
     const base = shellPoint(dir, -3);
     const inward = normalize3([-dir[0], -dir[1] * 0.6, -dir[2]]);
     const axis = tilt(normalize3([inward[0], inward[1] + 0.35 + rng() * 0.3, inward[2]]), rng, 0.5);
-    const radius = 3.5 + rng() * 6;
+    const radius = 5.5 + rng() * 8.0;
     const solid = quartzSolid(rng, {
-      radius, length: radius * (5 + rng() * 3.5), taper: 0.03 + rng() * 0.05, asymmetry: 0.5 + rng() * 0.5,
+      radius, length: radius * (4.8 + rng() * 3.2), taper: 0.03 + rng() * 0.05, asymmetry: 0.5 + rng() * 0.5,
       termination: rng() < 0.22 ? 'broken' : 'point', chips: rng() < 0.5 ? 1 : 0, bevel: 0.02, sink: radius * 2,
     });
     const tint = tintMix([5, 2, 1.2, 2.5, 0.3])(rng);
     const flow = couple(base, 40, 1.0, 1);
-    if (field.add(solid, { origin: base, axis, spin: rng() * 6.28, tint, glow: 0.45 + rng() * 0.4, flow }, guards.clear)) {
+    if (field.add(solid, { origin: base, axis, spin: rng() * 6.28, tint, glow: 0.5 + rng() * 0.4, flow }, guards.clear)) {
       i++;
       if (flow && flow.weight > 0.5) sparkSources.push({ pos: [base[0] + axis[0] * solid.height, base[1] + axis[1] * solid.height, base[2] + axis[2] * solid.height], dir: axis, id: flow.id, x: flow.x0 + solid.height * flow.rise });
-      // Subordinate growths at its foot: the monument reads as grown, not placed.
       growColony(field, rng, shellPoint(normalize3([dir[0] + (rng() - 0.5) * 0.12, dir[1] + (rng() - 0.5) * 0.12, dir[2] + (rng() - 0.5) * 0.12]), 0.5), inward, {
-        size: radius * (1.1 + rng() * 0.8), shards: 3 + Math.floor(rng() * 4), rubble: 2, spread: 0.9, tilt: 0.6, slender: 3.6,
-        tint: tintMix([5, 2, 1, 2, 0.3]), glow: 0.4, bevel: 0.03, flow: flow ? { ...flow, weight: flow.weight * 0.8 } : undefined,
+        size: radius * (1.2 + rng() * 0.8), shards: 3 + Math.floor(rng() * 2), rubble: 1, spread: 0.9, tilt: 0.6, slender: 3.2,
+        tint: tintMix([5, 2, 1, 2, 0.3]), glow: 0.45, bevel: 0.03, flow: flow ? { ...flow, weight: flow.weight * 0.8 } : undefined,
       }, guards.clear);
     }
     if (slice()) yield;
   }
 
-  // 2. The abyss: enormous spires rising from the floor of the Geode into darkness,
-  //    with fractured blocks at their feet. Tops stay far below the platform.
-  const spires = Math.round(18 * look.distantDetail);
+  // 2. The abyss: colossal crystalline spires blanketing the Geode floor (zero bare rock patches).
+  const spires = Math.round(24 * look.distantDetail);
   const bottomY = -vault.shellVerticalRadius;
   for (let i = 0, tries = 0; i < spires && tries < spires * 12; tries++) {
-    const dir = randomDir(rng, -1, -0.55);
+    const dir = randomDir(rng, -1, -0.52);
     const base = shellPoint(dir, -2);
     const rh = Math.hypot(base[0], base[2]);
-    const topMax = rh < 50 ? -52 : -34;
+    const topMax = rh < 50 ? -48 : -30;
     const axis = tilt(normalize3([-base[0] * 0.004, 1, -base[2] * 0.004]), rng, 0.45);
-    const radius = 5 + rng() * 10;
-    const want = radius * (4 + rng() * 4);
+    const radius = 8.0 + rng() * 13.0;
+    const want = radius * (4.2 + rng() * 4.2);
     const length = Math.min(want, (topMax - base[1]) / Math.max(axis[1], 0.2));
-    if (length < radius * 2.2) continue;
-    const solid = quartzSolid(rng, { radius, length, taper: 0.06, asymmetry: 0.7, termination: rng() < 0.3 ? 'broken' : 'point', chips: 3, bevel: 0.03, sink: radius * 2 });
-    const tint = tintMix([3, 2, 0.6, 4, 0.4])(rng);
-    // Energy descends through the spires into the abyss.
+    if (length < radius * 2.0) continue;
+    const solid = quartzSolid(rng, { radius, length, taper: 0.05, asymmetry: 0.7, termination: rng() < 0.25 ? 'broken' : 'point', chips: 3, bevel: 0.03, sink: radius * 2 });
+    const tint = tintMix([4, 2.5, 0.8, 4.5, 0.4])(rng);
     const flow = couple([base[0] + axis[0] * length, base[1] + axis[1] * length, base[2] + axis[2] * length], 60, -1.0, 1, solid.height);
-    if (field.add(solid, { origin: base, axis, spin: rng() * 6.28, tint, glow: 0.55 + rng() * 0.35, flow }, guards.clear)) i++;
+    if (field.add(solid, { origin: base, axis, spin: rng() * 6.28, tint, glow: 0.6 + rng() * 0.35, flow }, guards.clear)) i++;
     if (slice()) yield;
   }
-  const blocks = Math.round(10 * look.distantDetail);
-  for (let i = 0; i < blocks; i++) {
-    const dir = randomDir(rng, -1, -0.7);
-    const base = shellPoint(dir, -1);
-    const solid = fracturedMass(rng, { width: 16 + rng() * 22, height: 10 + rng() * 18, depth: 14 + rng() * 18, rough: 0.7, bevel: 0.02, sink: 6 });
-    field.add(solid, { origin: base, axis: tilt([0, 1, 0], rng, 0.5), spin: rng() * 6.28, tint: TINT.obsidian, glow: 0.2 }, guards.clear);
+  const abyssColonies = Math.round(16 * look.distantDetail);
+  for (let i = 0; i < abyssColonies; i++) {
+    const dir = randomDir(rng, -1, -0.62);
+    const base = shellPoint(dir, 0.5);
+    const inward = normalize3([-dir[0], -dir[1], -dir[2]]);
+    growColony(field, rng, base, inward, {
+      size: 9.0 + rng() * 11.0, shards: 3 + Math.floor(rng() * 2), rubble: 1, spread: 0.9, tilt: 0.5, slender: 2.6,
+      tint: tintMix([5, 2.5, 1.2, 3.2, 0.3]), glow: 0.55 + rng() * 0.3, flow: couple(base, 40, -1.0, 0.9),
+    }, guards.clear);
   }
   void bottomY;
   if (slice()) yield;
 
-  // 3. Ceiling: inverted crystals hanging into the dark, bottoms well above the platform.
-  const hanging = Math.round(12 * look.distantDetail);
+  // 3. Ceiling: colossal inverted crystal stalactites hanging into the dark, bottoms well above the platform.
+  const hanging = Math.round(18 * look.distantDetail);
   for (let i = 0, tries = 0; i < hanging && tries < hanging * 12; tries++) {
-    const dir = randomDir(rng, 0.62, 0.97);
+    const dir = randomDir(rng, 0.58, 0.97);
     const base = shellPoint(dir, -2);
     const axis = tilt([0, -1, 0], rng, 0.5);
-    const radius = 3 + rng() * 7;
-    const length = Math.min(radius * (3.5 + rng() * 3), (base[1] - 42) / Math.max(-axis[1], 0.2));
+    const radius = 5.5 + rng() * 9.0;
+    const length = Math.min(radius * (3.8 + rng() * 3.2), (base[1] - 42) / Math.max(-axis[1], 0.2));
     if (length < radius * 2) continue;
     const solid = quartzSolid(rng, { radius, length, taper: 0.05, asymmetry: 0.6, termination: 'point', chips: 2, bevel: 0.03, sink: radius * 2 });
     const flow = couple(base, 45, 1.0, 1);
-    if (field.add(solid, { origin: base, axis, spin: rng() * 6.28, tint: tintMix([4, 2, 1, 2, 0.5])(rng), glow: 0.5, flow }, guards.clear)) {
+    if (field.add(solid, { origin: base, axis, spin: rng() * 6.28, tint: tintMix([4, 2, 1, 2, 0.5])(rng), glow: 0.55, flow }, guards.clear)) {
       i++;
       if (flow && flow.weight > 0.5) sparkSources.push({ pos: [base[0] + axis[0] * solid.height, base[1] + axis[1] * solid.height, base[2] + axis[2] * solid.height], dir: axis, id: flow.id, x: flow.x0 + solid.height });
     }
     if (slice()) yield;
   }
 
-  // 4. Druse colonies lining the shell everywhere else.
+  // 4. Dense full-coverage druse colonies blanketing the shell everywhere else.
   const colonies = Math.round(240 * distant);
   for (let i = 0; i < colonies; i++) {
     const dir = randomDir(rng);
     const anchor = shellPoint(dir, 1.5);
     const inward = normalize3([-dir[0], -dir[1], -dir[2]]);
-    const size = 2 + rng() * 5.5;
+    const size = 3.8 + rng() * 4.2;
     growColony(soupFor(anchor), rng, anchor, inward, {
-      size, shards: 3 + Math.floor(rng() * 5), rubble: 1 + Math.floor(rng() * 2), spread: 0.85, tilt: 0.55, slender: 3 + rng() * 2.5,
-      tint: tintMix([5, 2.2, 1.6, 1.5, 0.25]), glow: 0.3 + rng() * 0.45, broken: 0.15, flow: couple(anchor, 22, 1.5, 0.85),
+      size, shards: 3 + Math.floor(rng() * 3), rubble: 1, spread: 0.9, tilt: 0.55, slender: 2.5 + rng() * 1.8,
+      tint: tintMix([5, 2.2, 1.6, 1.8, 0.25]), glow: 0.35 + rng() * 0.45, broken: 0.12, flow: couple(anchor, 22, 1.5, 0.85),
     }, guards.clear);
     if (slice()) yield;
   }
