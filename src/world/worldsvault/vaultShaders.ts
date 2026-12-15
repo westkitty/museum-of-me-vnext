@@ -559,6 +559,8 @@ void main() {
   vec3 stone = mix(uStoneDark, uStoneLight, clamp(layerTone * 0.45 + grain * 0.35 + cellTone * 0.2 + vRock.y * 0.15, 0.0, 1.0));
   stone *= mix(0.65, 1.0, seam) * (1.0 - crack * 0.38);
   vec3 mineral = uMineral * (0.75 + grain * 0.35 + cellTone * 0.3) * (1.0 - crack * 0.4);
+  vec3 geodeCrystal = vec3(0.05, 0.13, 0.32) * (0.65 + cellTone * 0.55 + grain * 0.2);
+  mineral = mix(mineral, geodeCrystal, uSpace * 0.72);
   vec3 albedo = mix(stone, mineral, smoothstep(0.0, 1.0, m));
   if (floorKind > 0.5) albedo = mix(albedo * 1.2, uDeck * 1.3, m * 0.6) * (0.9 + grain * 0.2);
 
@@ -570,7 +572,7 @@ void main() {
   N = normalize(mix(N, flatN, 0.2 + 0.7 * m));
   // Each fracture-bounded cell is its own slightly tilted plate in mineral rock.
   vec3 plate = (vec3(h31(vec3(cellTone * 91.0)), h31(vec3(cellTone * 57.0 + 3.0)), h31(vec3(cellTone * 33.0 + 7.0))) - 0.5);
-  N = normalize(N + plate * 0.35 * m);
+  N = normalize(N + plate * mix(0.35, 0.68, uSpace) * m);
   float hgt = grain * 0.5 + (1.0 - seam) * 0.6 + crack * 0.3;
   vec3 dpx = dFdx(vWorld);
   vec3 dpy = dFdy(vWorld);
@@ -585,7 +587,7 @@ void main() {
   float NdV = max(dot(N, V), 0.0);
   float F = 0.03 + 0.97 * pow(1.0 - NdV, 5.0);
   col += lightSpec(N, V, vWorld, mix(14.0, 110.0, m), 0.03) * mix(0.15, 1.0, m);
-  col += vaultEnv(reflect(-V, N)) * F * m * 0.6;
+  col += vaultEnv(reflect(-V, N)) * F * m * mix(0.6, 1.35, uSpace);
   // Druse glitter: sparse tiny crystal points on mineral surfaces (faded before they alias).
   vec3 gp = p * mix(5.0, 1.8, uSpace);
   vec3 gc = floor(gp);
@@ -596,7 +598,7 @@ void main() {
   // Each glint is a small point within its cell (never the cell's square).
   vec3 jit = vec3(h31(gc + 1.7), h31(gc + 2.9), h31(gc + 4.1)) * 0.6 + 0.2;
   float spot = 1.0 - smoothstep(0.06, 0.12, length(fract(gp) - jit));
-  float glit = pow(max(dot(reflect(-V, gn), toL), 0.0), 180.0) * step(0.8, gh) * spot * smoothstep(1.5, 5.0, gpx) * m;
+  float glit = pow(max(dot(reflect(-V, gn), toL), 0.0), 180.0) * step(mix(0.8, 0.42, uSpace), gh) * spot * smoothstep(1.5, 5.0, gpx) * m;
   col += mix(LANTERN_COLOR, CENTRE_COLOR, uSpace) * glit * (lanternAt(vWorld) * 2.0 + centreAt(vWorld) * 4.0 + uSpace * waveAt(vWorld) * 0.4);
   // Luminous mineral fractures: regional, faint in rock, stronger as it turns crystalline.
   float region = smoothstep(0.62, 0.82, vnoise(p * 0.11 * scale + 5.0));
