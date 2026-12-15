@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-12-14T23:52:03.249Z",
+  "verifiedAt": "2026-12-15T03:06:37.089Z",
   "results": {
     "magma-pleuron": {
       "specimenId": "magma-pleuron",
@@ -13,28 +13,28 @@
       "scopeSize": 1,
       "bounds": {
         "min": [
-          -4.014,
+          -4.052,
           418.58,
           -423.889
         ],
         "max": [
           4.349,
           422.144,
-          -416.261
+          -415.924
         ],
         "size": [
-          8.364,
+          8.401,
           3.564,
-          7.628
+          7.965
         ],
         "center": [
-          0.167,
+          0.149,
           420.362,
-          -420.075
+          -419.907
         ]
       },
       "lastInteractionSummary": "Magma Pleuron sealed the upper faultline and let the valve stream cool unused.",
-      "cooldownRemaining": 1
+      "cooldownRemaining": 0.9834000000000015
     },
     "lyriboris": {
       "specimenId": "lyriboris",
@@ -48,28 +48,28 @@
       "scopeSize": 1,
       "bounds": {
         "min": [
-          -6.189,
-          418.031,
-          -422.097
+          -6.352,
+          417.355,
+          -423.346
         ],
         "max": [
-          4.76,
+          4.85,
           422.363,
-          -418.013
+          -418.261
         ],
         "size": [
-          10.948,
-          4.332,
-          4.084
+          11.202,
+          5.008,
+          5.084
         ],
         "center": [
-          -0.715,
-          420.197,
-          -420.055
+          -0.751,
+          419.859,
+          -420.804
         ]
       },
       "lastInteractionSummary": "Keys struck (C4–Eb4–G4–Ab4); Lyriboris dampened its ridges and refused.",
-      "cooldownRemaining": 1
+      "cooldownRemaining": 0.9833999999999996
     },
     "feralseed": {
       "specimenId": "feralseed",
@@ -88,23 +88,23 @@
           -422.626
         ],
         "max": [
-          2.474,
+          2.456,
           421.83,
           -417.462
         ],
         "size": [
-          5.011,
+          4.993,
           3.14,
           5.164
         ],
         "center": [
-          -0.032,
+          -0.041,
           420.26,
           -420.044
         ]
       },
       "lastInteractionSummary": "Feralseed folded its petals closed and declined to rewrite the introduced sample.",
-      "cooldownRemaining": 1
+      "cooldownRemaining": 0.9834000000000015
     },
     "foldhowl": {
       "specimenId": "foldhowl",
@@ -123,23 +123,23 @@
           -421.2
         ],
         "max": [
-          1.985,
-          421.612,
+          2.015,
+          421.618,
           -418.824
         ],
         "size": [
-          4.435,
-          2.879,
+          4.465,
+          2.886,
           2.376
         ],
         "center": [
-          -0.233,
-          420.172,
+          -0.218,
+          420.175,
           -420.012
         ]
       },
       "lastInteractionSummary": "Foldhowl refused the geometric toy, locking its seams flat.",
-      "cooldownRemaining": 1
+      "cooldownRemaining": 0.9832999999999993
     },
     "gridsaint": {
       "specimenId": "gridsaint",
@@ -159,17 +159,17 @@
         ],
         "max": [
           2.75,
-          422.985,
+          422.894,
           -417.25
         ],
         "size": [
           5.5,
-          4.745,
+          4.654,
           5.5
         ],
         "center": [
           0,
-          420.612,
+          420.567,
           -420
         ]
       },
@@ -194,17 +194,17 @@
         ],
         "max": [
           1.841,
-          422.234,
+          422.229,
           -417.992
         ],
         "size": [
           3.843,
-          4.189,
+          4.184,
           4.007
         ],
         "center": [
           -0.08,
-          420.139,
+          420.137,
           -419.996
         ]
       },
@@ -223,24 +223,24 @@
       "scopeSize": 1,
       "bounds": {
         "min": [
-          -5.797,
-          406.719,
-          -425.75
+          -5.57,
+          406.825,
+          -425.745
         ],
         "max": [
-          6.529,
-          430.978,
-          -413.89
+          6.61,
+          430.827,
+          -413.699
         ],
         "size": [
-          12.326,
-          24.259,
-          11.861
+          12.18,
+          24.002,
+          12.046
         ],
         "center": [
-          0.366,
-          418.848,
-          -419.82
+          0.52,
+          418.826,
+          -419.722
         ]
       },
       "lastInteractionSummary": "Thermal dial turned (Cooler); Skymourn turned its mask away and refused.",
@@ -274,17 +274,17 @@
           -422.626
         ],
         "max": [
-          2.482,
+          2.456,
           421.83,
           -417.462
         ],
         "size": [
-          5.02,
+          4.993,
           3.14,
           5.164
         ],
         "center": [
-          -0.028,
+          -0.041,
           420.26,
           -420.044
         ]

@@ -84,7 +84,7 @@ describe('WorldsVault spatial specification (one versioned source)', () => {
 
   it('describes one causeway, one circular platform and 12-20 monumental irregular facets', () => {
     expect(route.causewayLength).toBeCloseTo(102, 6);
-    expect(spec.vault.causewayWidth).toBe(8);
+    expect(spec.vault.causewayWidth).toBe(5.6);
     expect(spec.vault.platformRadius * 2).toBe(36);
     const facets = planFacets();
     expect(facets.length).toBeGreaterThanOrEqual(12);

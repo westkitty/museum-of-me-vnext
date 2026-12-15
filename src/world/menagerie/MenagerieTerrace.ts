@@ -13,6 +13,7 @@ import {
 } from '../exterior/rooftopLayout';
 import {
   HabitatBatchBuilder,
+  SPECIMEN_THEME_PALETTE,
   buildBespokeEnrichmentApparatus,
   buildThemedHabitatEnvironment,
   type BespokeApparatusHandle,
@@ -122,6 +123,7 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
   private readonly dynamicWallIds: string[] = [];
   private readonly pierTransforms: THREE.Matrix4[] = [];
   private readonly postTransforms: THREE.Matrix4[] = [];
+  private readonly conduitTransforms: { matrix: THREE.Matrix4; color: number }[] = [];
   private readonly scratchObj = new THREE.Object3D();
   private readonly batch = new HabitatBatchBuilder();
 
@@ -275,28 +277,64 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
     this.addDeck('menagerie-arrival-deck', MENAGERIE_ARRIVAL_DECK);
     this.addDeck('menagerie-main-deck', MENAGERIE_MAIN_DECK);
 
-    // Central promenade runner & subtle bronze promenade curbing
+    // Central promenade runner & bronze curbing + color-coded grid pattern from entrance to all 7 exhibits
     this.box(
       this.root,
       'menagerie-promenade-runner',
       [6.2, 0.02, 71.0],
-      [-13.0, MENAGERIE_DECK_Y + 0.008, -58.5],
+      [-13.0, MENAGERIE_DECK_Y + 0.008, -55.5],
       this.pavingTrimMat,
       false,
     );
     for (const side of [-1, 1]) {
-      this.batch.addBox('bronze', [-13.0 + side * 3.15, MENAGERIE_DECK_Y + 0.03, -55.0], [0.14, 0.06, 62.0]);
+      this.batch.addBox('bronze', [-13.0 + side * 3.15, MENAGERIE_DECK_Y + 0.03, -50.0], [0.14, 0.06, 62.0]);
     }
-    // Subtle cross-axis visitor plaza inlays linking West & East habitats
-    for (const z of [-28.5, -48.0, -67.2]) {
-      this.batch.addBox('paving', [-13.0, MENAGERIE_DECK_Y + 0.012, z], [15.5, 0.016, 2.2]);
+    // Cross-axis visitor plaza inlays & dark grid ribs linking West & East habitats
+    for (const z of [-27.0, -30.0, -46.0, -50.0, -66.0, -68.5, -77.5]) {
+      this.batch.addBox('paving', [-13.0, MENAGERIE_DECK_Y + 0.012, z], [15.5, 0.016, 1.8]);
+    }
+    for (let z = -12; z >= -78; z -= 6) {
+      this.batch.addBox('darkSteel', [-13.0, MENAGERIE_DECK_Y + 0.016, z], [6.0, 0.012, 0.09]);
+    }
+
+    // Glowing color-coded promenade grid conduits leading from entrance (-37.25, -10) -> central spine (-13) -> each exhibit
+    const addConduitSeg = (x0: number, z0: number, x1: number, z1: number, color: number, width = 0.085) => {
+      const len = Math.hypot(x1 - x0, z1 - z0);
+      if (len < 0.05) return;
+      this.scratchObj.position.set((x0 + x1) * 0.5, MENAGERIE_DECK_Y + 0.024, (z0 + z1) * 0.5);
+      this.scratchObj.rotation.set(0, Math.atan2(x1 - x0, z1 - z0), 0);
+      this.scratchObj.scale.set(width, 0.014, len);
+      this.scratchObj.updateMatrix();
+      this.conduitTransforms.push({ matrix: this.scratchObj.matrix.clone(), color });
+    };
+    // Arrival threshold collector trunk feeding into central promenade grid
+    addConduitSeg(-37.25, -10.5, -37.25, -16.0, 0x64d2ff, 0.12);
+    addConduitSeg(-37.25, -16.0, -13.0, -16.0, 0x64d2ff, 0.12);
+    addConduitSeg(-13.0, -16.0, -13.0, -81.5, 0x64d2ff, 0.11);
+
+    const spineLaneOffsets: Record<string, number> = {
+      feralseed: -1.65,
+      'magma-pleuron': -1.15,
+      foldhowl: -0.65,
+      lyriboris: 0.65,
+      gridsaint: 1.15,
+      'cradle-exe': 1.65,
+      skymourn: 0.0,
+    };
+    for (const hab of MENAGERIE_HABITATS) {
+      const color = SPECIMEN_THEME_PALETTE[hab.specimenId].primary;
+      const laneX = -13.0 + (spineLaneOffsets[hab.specimenId] ?? 0);
+      const [ax, , az] = hab.apparatusPos;
+      addConduitSeg(laneX, -16.0, laneX, az, color, 0.085);
+      addConduitSeg(laneX, az, ax, az, color, 0.085);
+      addConduitSeg(ax, az, hab.center[0], hab.center[2], color, 0.075);
     }
 
     // Grounded support piers seated on West Barrel Roof (X <= -12.1) or Central Spine (Y = 11.5)
     for (const x of [-36.5, -25.5, -15.5, -5.0, 5.0, 10.5]) {
       const barrelY = westBarrelPeakAtX(x);
       const yBottom = barrelY !== null ? barrelY - 0.04 : CENTRAL_SPINE_TOP_Y;
-      for (const z of [-16, -28, -42, -56, -70, -84, -95]) {
+      for (const z of [-16, -28, -42, -56, -70, -84, -95, -102]) {
         if (z > -20 && x > -17) continue;
         const h = ROOF_DECK_UNDERSIDE_Y - yBottom;
         if (h <= 0.15) continue;
@@ -566,6 +604,21 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
       posts.computeBoundingSphere();
       this.root.add(posts);
     }
+    if (this.conduitTransforms.length > 0) {
+      const conduitGeo = this.scope.track(new THREE.BoxGeometry(1, 1, 1));
+      const conduitMat = this.scope.track(new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      const conduits = new THREE.InstancedMesh(conduitGeo, conduitMat, this.conduitTransforms.length);
+      conduits.name = 'menagerie-promenade-grid-conduits';
+      const col = new THREE.Color();
+      for (let i = 0; i < this.conduitTransforms.length; i++) {
+        conduits.setMatrixAt(i, this.conduitTransforms[i].matrix);
+        conduits.setColorAt(i, col.setHex(this.conduitTransforms[i].color));
+      }
+      conduits.instanceMatrix.needsUpdate = true;
+      if (conduits.instanceColor) conduits.instanceColor.needsUpdate = true;
+      conduits.computeBoundingSphere();
+      this.root.add(conduits);
+    }
   }
 
   triggerEnrichment(id: MenagerieSpecimenId, input?: EnrichmentInput): EnrichmentOutcome | null {
@@ -574,7 +627,7 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
     this.interactionStep += 1;
     const outcome = rt.controller.triggerEnrichment(input ?? defaultEnrichmentInput(id, this.interactionStep));
     rt.apparatusHandle.trigger(outcome.decision);
-    rt.envHandle.onEnrichment(outcome);
+    rt.envHandle.onEnrichment(outcome, rt.controller);
     return outcome;
   }
 
@@ -605,7 +658,7 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
 
       rt.apparatusHandle.update(safeDt, this.elapsed, reduced);
       const az = Math.atan2(dz, dx);
-      rt.envHandle.update(this.elapsed, safeDt, reduced, az);
+      rt.envHandle.update(this.elapsed, safeDt, reduced, az, rt.controller);
 
       // Distance-aware throttling for distant specimens (> 48 m)
       rt.frameCounter += 1;

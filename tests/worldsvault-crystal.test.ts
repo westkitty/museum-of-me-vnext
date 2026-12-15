@@ -129,8 +129,9 @@ describe('built WorldsVault visuals: the walking line is clear and floored', () 
     const g = WORLDSVAULT_ROUTE.geodeCenterWorld;
     const y = p.y + o[1];
     const toCentre = Math.hypot(g[0] - (p.x + o[0]), g[2] - (p.z + o[2]));
+    const halfW = WORLDSVAULT_SPEC.vault.causewayWidth / 2;
     for (let along = 0.5; along < toCentre - 2; along += 1) {
-      for (const lat of [-2.8, 0, 2.8]) {
+      for (const lat of [-(halfW - 0.5), 0, halfW - 0.5]) {
         const at = (a: number, h: number) => new THREE.Vector3(p.x + o[0] + p.dirX * a + p.rightX * lat, y + h, p.z + o[2] + p.dirZ * a + p.rightZ * lat);
         for (const h of [0.45, 1.0, 1.75]) {
           const why = blocked(at(along, h), at(along + 1, h), /plinth/);

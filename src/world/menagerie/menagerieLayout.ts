@@ -46,7 +46,7 @@ export const MENAGERIE_ARRIVAL_DECK: DeckRect = {
 export const MENAGERIE_MAIN_DECK: DeckRect = {
   minX: -39.5,
   maxX: 12.0,
-  minZ: -97.0,
+  minZ: -104.2,
   maxZ: -20.0,
   y: MENAGERIE_DECK_Y,
 };
@@ -59,7 +59,7 @@ export const ALL_MENAGERIE_DECKS: readonly DeckRect[] = [
 /** Panoramic observation bay overlooking all seven habitats as a single skyline. */
 export const MENAGERIE_BELVEDERE = {
   center: [-13.0, MENAGERIE_DECK_Y, -22.5] as Vec3,
-  viewTarget: [-13.0, MENAGERIE_DECK_Y + 3.5, -72.0] as Vec3,
+  viewTarget: [-13.0, MENAGERIE_DECK_Y + 6.0, -91.5] as Vec3,
   size: [7.0, 4.0] as const,
 } as const;
 
@@ -167,15 +167,15 @@ export const MENAGERIE_HABITATS: readonly MenagerieHabitatSpec[] = [
     specimenId: 'skymourn',
     habitatTitle: 'The Monument to Contained Grief',
     enclosureClass: 'monumental',
-    center: [-13.0, MENAGERIE_DECK_Y, -86.5],
-    size: [15.0, 18.0, 15.0],
-    modelOffsetY: 8.75,
-    modelScale: 1.24,
+    center: [-13.0, MENAGERIE_DECK_Y, -91.5],
+    size: [26.0, 26.0, 20.0],
+    modelOffsetY: 12.6,
+    modelScale: 1.55,
     facingYaw: 0,
-    apparatusPos: [-13.0, MENAGERIE_DECK_Y, -77.6],
+    apparatusPos: [-13.0, MENAGERIE_DECK_Y, -79.8],
     apparatusLabel: 'Institutional Thermal Dial',
-    plaquePos: [-10.0, MENAGERIE_DECK_Y, -77.6],
-    visitorSpot: [-13.0, MENAGERIE_DECK_Y, -75.4],
+    plaquePos: [-9.8, MENAGERIE_DECK_Y, -79.8],
+    visitorSpot: [-13.0, MENAGERIE_DECK_Y, -77.6],
   },
 ];
 
@@ -188,7 +188,7 @@ export const MENAGERIE_WAYPOINTS = {
   arrivalPlaza: [-28.0, MENAGERIE_DECK_Y, -16.0] as Vec3,
   belvedere: MENAGERIE_BELVEDERE.center,
   centralPromenadeMid: [-13.0, MENAGERIE_DECK_Y, -48.0] as Vec3,
-  centralPromenadeNorth: [-13.0, MENAGERIE_DECK_Y, -72.0] as Vec3,
+  centralPromenadeNorth: [-13.0, MENAGERIE_DECK_Y, -75.0] as Vec3,
   foldhowlWalkWest: [-35.5, MENAGERIE_DECK_Y, -66.0] as Vec3,
   foldhowlWalkNorth: [-28.0, MENAGERIE_DECK_Y, -73.5] as Vec3,
   foldhowlWalkEast: [-20.5, MENAGERIE_DECK_Y, -66.0] as Vec3,
