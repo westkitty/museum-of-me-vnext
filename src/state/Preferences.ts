@@ -30,6 +30,7 @@ export interface VisitorPreferences {
   reducedTransparency: boolean;
   showTooltips: boolean;
   interfaceDensity: InterfaceDensity;
+  fullscreen: boolean;
 }
 
 export interface PreferencesLoadResult {
@@ -53,9 +54,10 @@ export const DEFAULT_PREFERENCES: VisitorPreferences = {
   highContrast: false,
   uiScale: 1,
   subtitles: true,
-  masterVolume: 0,
+  // Owner decision 2026-12-04: music and narration are on by default; a visitor can turn sound down to 0.
+  masterVolume: 0.8,
   ambienceVolume: 0,
-  musicVolume: 0,
+  musicVolume: 0.6,
   mouseSensitivity: 1,
   touchSensitivity: 1,
   invertY: false,
@@ -69,6 +71,7 @@ export const DEFAULT_PREFERENCES: VisitorPreferences = {
   reducedTransparency: false,
   showTooltips: true,
   interfaceDensity: 'comfortable',
+  fullscreen: true,
 };
 
 function systemPrefersReducedMotion(): boolean {
@@ -98,14 +101,14 @@ export function sanitizePreferences(value: unknown): VisitorPreferences {
     raw.motion === 'reduce' || raw.motion === 'full' || raw.motion === 'system'
       ? raw.motion
       : DEFAULT_PREFERENCES.motion;
-  const reducedMotion = raw.reducedMotion === true || motion === 'reduce';
+  const reducedMotion = raw.reducedMotion === true || (raw.reducedMotion !== false && motion === 'reduce');
   const density = raw.interfaceDensity;
   const cap = String((raw as { frameCap?: string }).frameCap ?? DEFAULT_PREFERENCES.frameCap);
   return {
     version: PREFERENCES_VERSION,
     quality: qualityFromSource(raw.quality),
     reducedMotion,
-    motion: reducedMotion && motion === 'system' ? 'reduce' : motion,
+    motion: reducedMotion ? 'reduce' : (motion === 'reduce' ? 'full' : motion),
     highContrast: raw.highContrast === true,
     uiScale: finite(raw.uiScale, 1, 0.85, 1.6),
     subtitles: raw.subtitles !== false,
@@ -125,6 +128,7 @@ export function sanitizePreferences(value: unknown): VisitorPreferences {
     reducedTransparency: raw.reducedTransparency === true,
     showTooltips: raw.showTooltips !== false,
     interfaceDensity: density === 'compact' || density === 'comfortable' ? density : 'comfortable',
+    fullscreen: raw.fullscreen !== false,
   };
 }
 
@@ -169,8 +173,9 @@ export function loadPreferencesResult(storage: Storage | null = safeStorage()): 
     if (!raw) return null;
     return JSON.parse(raw);
   };
+  let current: string | null = null;
   try {
-    const current = storage.getItem(PREFERENCES_KEY) ?? storage.getItem(PREFERENCES_LEGACY_KEY);
+    current = storage.getItem(PREFERENCES_KEY) ?? storage.getItem(PREFERENCES_LEGACY_KEY);
     if (!current) return { preferences: applySafeModeOverlay(base), migrated: false, quarantined: false, notice: null };
     const parsed = tryParse(current);
     if (typeof parsed !== 'object' || parsed === null) {
@@ -203,8 +208,7 @@ export function loadPreferencesResult(storage: Storage | null = safeStorage()): 
       notice: migrated ? 'Visitor preferences were migrated to the current schema. The previous payload is backed up.' : null,
     };
   } catch {
-    const raw = storage.getItem(PREFERENCES_KEY) ?? storage.getItem(PREFERENCES_LEGACY_KEY) ?? '';
-    if (raw) quarantine(storage, raw, 'malformed-json');
+    if (current) quarantine(storage, current, 'malformed-json');
     return { preferences: applySafeModeOverlay(base), migrated: false, quarantined: true, notice: 'Preferences JSON was corrupt and has been quarantined. Defaults are in use.' };
   }
 }
@@ -216,20 +220,24 @@ export function loadPreferences(storage: Storage | null = safeStorage()): Visito
 export function savePreferences(prefs: VisitorPreferences, storage: Storage | null = safeStorage()): void {
   if (!storage) return;
   const incoming = sanitizePreferences(prefs);
-  const stored = isSafeMode()
-    ? sanitizePreferences({
+  const stored = (() => {
+    if (!isSafeMode()) return incoming;
+    const base = loadStoredBase(storage);
+    return sanitizePreferences({
       ...incoming,
-      quality: loadStoredBase(storage).quality ?? DEFAULT_PREFERENCES.quality,
-      motion: loadStoredBase(storage).motion ?? DEFAULT_PREFERENCES.motion,
-      reducedMotion: loadStoredBase(storage).reducedMotion ?? DEFAULT_PREFERENCES.reducedMotion,
-      frameCap: loadStoredBase(storage).frameCap ?? DEFAULT_PREFERENCES.frameCap,
-      wakeLock: loadStoredBase(storage).wakeLock ?? DEFAULT_PREFERENCES.wakeLock,
-      showStats: loadStoredBase(storage).showStats ?? DEFAULT_PREFERENCES.showStats,
-    })
-    : incoming;
+      quality: base.quality ?? DEFAULT_PREFERENCES.quality,
+      motion: base.motion ?? DEFAULT_PREFERENCES.motion,
+      reducedMotion: base.reducedMotion ?? DEFAULT_PREFERENCES.reducedMotion,
+      frameCap: base.frameCap ?? DEFAULT_PREFERENCES.frameCap,
+      wakeLock: base.wakeLock ?? DEFAULT_PREFERENCES.wakeLock,
+      showStats: base.showStats ?? DEFAULT_PREFERENCES.showStats,
+    });
+  })();
   try {
     const previous = storage.getItem(PREFERENCES_KEY);
-    if (previous) storage.setItem(BACKUP_KEY, previous);
+    if (previous) {
+      try { storage.setItem(BACKUP_KEY, previous); } catch { /* best-effort backup */ }
+    }
     storage.setItem(PREFERENCES_KEY, JSON.stringify(stored));
     storage.setItem(PREFERENCES_LEGACY_KEY, JSON.stringify(stored));
     persistenceHealth.saved('preferences');
@@ -258,9 +266,9 @@ export function preferencesForExport(runtime: VisitorPreferences, storage: Stora
 
 export function restorePreviousPreferences(storage: Storage | null = safeStorage()): VisitorPreferences | null {
   if (!storage) return null;
-  const raw = storage.getItem(BACKUP_KEY);
-  if (!raw) return null;
   try {
+    const raw = storage.getItem(BACKUP_KEY);
+    if (!raw) return null;
     const sanitized = sanitizePreferences(JSON.parse(raw));
     savePreferences(sanitized, storage);
     return applySafeModeOverlay(sanitized);

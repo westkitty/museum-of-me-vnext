@@ -1,12 +1,11 @@
 /**
- * WorldsVault development opt-in.
+ * WorldsVault opt-in on Museum Pages (`pages-preview`).
  *
- * OFF by default, and always OFF in production builds: `import.meta.env.DEV`
- * is a build-time constant, so a production bundle never enables it and its
- * lazy chunk is never requested. In `npm run dev`, add `?worldsvault=1` to
- * the museum URL (combine with `qa=1` to start holding a ticket).
+ * WorldsVault is LIVE by default alongside the rooftop Drakken Menagerie.
+ * Append `?worldsvault=0` or `?worldsvault=off` to disable it.
  */
-export function worldsVaultOptIn(search: string, dev: boolean = import.meta.env.DEV): boolean {
-  if (!dev) return false;
-  return new URLSearchParams(search).get('worldsvault') === '1';
+export function worldsVaultOptIn(search: string, _dev: boolean = import.meta.env.DEV): boolean {
+  const value = new URLSearchParams(search).get('worldsvault');
+  if (value === '0' || value === 'off') return false;
+  return true;
 }

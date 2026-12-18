@@ -87,7 +87,7 @@ export class VisitThreadPanel extends Panel {
         oninput: (event: Event) => { this.topic = (event.target as HTMLInputElement).value; },
       })),
       el('label', {}, el('span', { text: 'Optional wing' }), el('select', {
-        onchange: (event: Event) => { this.onlyWing = ((event.target as HTMLSelectElement).value || null) as WingId | null; },
+        onchange: (event: Event) => { this.onlyWing = ((event.target as HTMLSelectElement).value || null) as WingId | null; this.render(); },
       },
         (() => { const option = el('option', { value: '', text: 'Use the whole museum' }); option.selected = this.onlyWing === null; return option; })(),
         ...COLLECTION.wings.map((wing) => { const option = el('option', { value: wing.id, text: wing.name }); option.selected = this.onlyWing === wing.id; return option; }),
@@ -96,11 +96,11 @@ export class VisitThreadPanel extends Panel {
 
     const controls = el('div', { class: 'thread-options' },
       el('label', { class: 'field--check' },
-        el('input', { type: 'checkbox', checked: this.avoidVisited, onchange: (event: Event) => { this.avoidVisited = (event.target as HTMLInputElement).checked; } }),
+        el('input', { type: 'checkbox', checked: this.avoidVisited, onchange: (event: Event) => { this.avoidVisited = (event.target as HTMLInputElement).checked; this.render(); } }),
         el('span', { text: 'Prefer things I have not opened yet' }),
       ),
       el('label', { class: 'field--check' },
-        el('input', { type: 'checkbox', checked: this.preferBookmarks, onchange: (event: Event) => { this.preferBookmarks = (event.target as HTMLInputElement).checked; } }),
+        el('input', { type: 'checkbox', checked: this.preferBookmarks, onchange: (event: Event) => { this.preferBookmarks = (event.target as HTMLInputElement).checked; this.render(); } }),
         el('span', { text: 'Give my bookmarks extra weight' }),
       ),
     );
@@ -313,7 +313,7 @@ export class VisitThreadPanel extends Panel {
     link.href = url;
     link.download = `museum-visit-thread-${Date.now()}.json`;
     link.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     this.importMessage = 'Visit Thread exported.';
     this.render();
   }

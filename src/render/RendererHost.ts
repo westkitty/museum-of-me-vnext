@@ -51,8 +51,14 @@ export class RendererHost {
   private readonly onContextRestored = () => {
     this.contextLost = false;
     console.warn('[RendererHost] WebGL context restored');
+    this.releaseEnvironments();
+    this.scene.environment = null;
+    this.environmentReady = false;
+    this.environmentWarmupStarted = false;
+    this.environmentWarmupPromise = null;
     this.applyShadowSettings();
     this.resize();
+    void this.warmEnvironment();
   };
 
   constructor(canvas: HTMLCanvasElement, tier: QualityTier) {
@@ -122,19 +128,24 @@ export class RendererHost {
 
   /** Pixel budget can change without changing simulation, geometry or assets. */
   setResolutionScale(scale: number): void {
-    const next = Math.max(0.75, Math.min(1, Number.isFinite(scale) ? scale : 1));
-    if (Math.abs(next - this.resolutionScale) < 0.025) return;
+    const next = Math.max(0.5, Math.min(1, Number.isFinite(scale) ? scale : 1));
+    if (Math.abs(next - this.resolutionScale) < 0.01) return;
     this.resolutionScale = next;
     this.resize();
   }
 
   /** Device pixel ratio after the quality cap, before adaptive scaling. */
   get basePixelRatio(): number {
-    return Math.min(window.devicePixelRatio || 1, this.settings.maxPixelRatio);
+    const raw = Math.min(window.devicePixelRatio || 1, this.settings.maxPixelRatio);
+    if ((this.settings.tier === 'medium' || this.settings.tier === 'high') && typeof window !== 'undefined') {
+      const area = (window.innerWidth || 1) * (window.innerHeight || 1);
+      if (area > 1280 * 800) return Math.min(raw, this.settings.tier === 'high' ? 1.5 : 1.25);
+    }
+    return raw;
   }
 
   get effectivePixelRatio(): number {
-    return Math.min(window.devicePixelRatio || 1, this.settings.maxPixelRatio) * this.resolutionScale;
+    return this.basePixelRatio * this.resolutionScale;
   }
 
   private applyShadowSettings(): void {
@@ -169,7 +180,7 @@ export class RendererHost {
         // short slices first, with the environment set only around each compile
         // call, so visible frames keep their existing programs until then.
         await this.precompileWithEnvironment(target.texture);
-        if (this.disposed) return;
+        if (this.disposed || this.contextLost) return;
         this.environmentReady = true;
         this.applyEnvironment();
       } catch (error) {
@@ -236,6 +247,7 @@ export class RendererHost {
       if (performance.now() - sliceStart > this.warmSliceMs) { await this.nextFrame(); sliceStart = performance.now(); }
     }
     for (let frames = 0; frames < 600; frames++) {
+      if (this.disposed || this.contextLost) return;
       const programs = (this.renderer.info.programs ?? []) as unknown as { isReady?: () => boolean }[];
       if (programs.every((program) => program.isReady?.() !== false)) break;
       await this.nextFrame();
@@ -339,6 +351,7 @@ export class RendererHost {
 
     let sliceStart = performance.now();
     for (const texture of textures) {
+      if (this.disposed || this.contextLost) return;
       if (!texture.image) continue;
       this.renderer.initTexture(texture);
       if (performance.now() - sliceStart > this.warmSliceMs) { await this.nextFrame(); sliceStart = performance.now(); }
@@ -357,6 +370,7 @@ export class RendererHost {
     // Wait, a frame at a time, until the driver reports every program linked.
     // (A final compileAsync(root) would re-walk the whole world in one task.)
     for (let frames = 0; frames < 600; frames++) {
+      if (this.disposed || this.contextLost) return;
       const programs = (this.renderer.info.programs ?? []) as unknown as { isReady?: () => boolean }[];
       if (programs.every((program) => program.isReady?.() !== false)) break;
       await this.nextFrame();
@@ -442,13 +456,24 @@ export class RendererHost {
     }
   }
 
+  private lastResizeW = 0;
+  private lastResizeH = 0;
+  private lastResizeDpr = 0;
+
   resize(): void {
     // A hidden or not-yet-laid-out surface can report zero, which would produce
     // a zero-size drawing buffer and a NaN aspect ratio. Hold the last good
     // size instead of rendering into nothing.
     const w = Math.max(1, window.innerWidth || this.canvas.clientWidth || 1);
     const h = Math.max(1, window.innerHeight || this.canvas.clientHeight || 1);
-    this.renderer.setPixelRatio(this.effectivePixelRatio);
+    const dpr = this.effectivePixelRatio;
+    if (w === this.lastResizeW && h === this.lastResizeH && Math.abs(dpr - this.lastResizeDpr) < 0.001) {
+      return;
+    }
+    this.lastResizeW = w;
+    this.lastResizeH = h;
+    this.lastResizeDpr = dpr;
+    this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
@@ -489,6 +514,7 @@ export class RendererHost {
   }
 
   private nextFrame(): Promise<void> {
+    if (this.disposed) return Promise.resolve();
     const waitStarted = performance.now();
     return new Promise<void>((resolve) => this.frameWaiters.push(resolve)).then(() => {
       this.warmSliceMs = this.warmWaits.observe(performance.now() - waitStarted);
@@ -529,7 +555,15 @@ export class RendererHost {
   }
 }
 
-const ENVIRONMENT_INTENSITY: Readonly<Record<EnvironmentKind, number>> = { gallery: 0.58, night: 0.72 };
+const ENVIRONMENT_INTENSITY: Readonly<Record<EnvironmentKind, number>> = {
+  gallery: 0.58,
+  night: 0.72,
+  ocean: 0.72,
+  brass: 0.68,
+  neon: 0.78,
+  conservatory: 0.66,
+  alpine: 0.74,
+};
 
 const UPLOAD_BYTES_PER_FRAME = 400_000;
 

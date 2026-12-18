@@ -52,11 +52,13 @@ describe('subtractive east lagoon', () => {
     const water = root.getObjectByName('east-sheltered-lagoon') as THREE.Mesh;
     const bed = root.getObjectByName('east-lagoon-bed') as THREE.Mesh;
     const wall = root.getObjectByName('east-lagoon-basin-wall') as THREE.Mesh;
-    const bank = root.getObjectByName('east-lagoon-rock-bank') as THREE.Mesh;
+    const bank = root.getObjectByName('east-lagoon-rock-bank');
+    const tufts = root.getObjectByName('east-lagoon-shore-tufts') as THREE.InstancedMesh;
     expect(water).toBeTruthy();
     expect(bed).toBeTruthy();
     expect(wall).toBeTruthy();
-    expect(bank).toBeTruthy();
+    expect(bank).toBeUndefined();
+    expect(tufts).toBeTruthy();
     // Lower water has its own outline-derived polygon so the preexisting
     // sloped bank is visible; the mineral bed keeps the original polygon.
     expect(water.geometry).not.toBe(bed.geometry);
@@ -79,7 +81,7 @@ describe('subtractive east lagoon', () => {
       expect(wallPositions.getX(i * 4 + 1)).toBeCloseTo(bx, 5);
       expect(wallPositions.getZ(i * 4 + 1)).toBeCloseTo(bz, 5);
     }
-    expect((bank.geometry as THREE.TubeGeometry).parameters.path).toBeInstanceOf(THREE.CurvePath);
+    expect(tufts.count).toBe(36);
     scope.dispose();
     expect(scope.size).toBe(0);
   });

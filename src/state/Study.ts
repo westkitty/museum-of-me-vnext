@@ -151,8 +151,9 @@ export class Study {
 
   private read(): StudyState {
     if (!this.storage) return { ...STUDY_DEFAULT, writerId: this.writerId };
+    let raw: string | null = null;
     try {
-      const raw = this.storage.getItem(STUDY_KEY);
+      raw = this.storage.getItem(STUDY_KEY);
       if (!raw) return { ...STUDY_DEFAULT, writerId: this.writerId };
       if (raw.length > STUDY_IMPORT_MAX_BYTES) {
         this.quarantine(raw, 'size-limit');
@@ -174,7 +175,6 @@ export class Study {
       }
       return sanitizeStudy(body, this.known());
     } catch {
-      const raw = this.storage.getItem(STUDY_KEY) ?? '';
       if (raw) this.quarantine(raw, 'malformed-json');
       this.recoveryNotice = 'Study JSON was corrupt and has been quarantined.';
       return { ...STUDY_DEFAULT, writerId: this.writerId };
@@ -188,7 +188,9 @@ export class Study {
     if (!this.storage) return;
     try {
       const previous = this.storage.getItem(STUDY_KEY);
-      if (previous) this.storage.setItem(STUDY_BACKUP_KEY, previous);
+      if (previous) {
+        try { this.storage.setItem(STUDY_BACKUP_KEY, previous); } catch { /* best-effort backup */ }
+      }
       const envelope = attachIntegrity(sanitizeStudy(this.state, this.known()));
       this.storage.setItem(STUDY_KEY, JSON.stringify(envelope));
       persistenceHealth.saved('study');

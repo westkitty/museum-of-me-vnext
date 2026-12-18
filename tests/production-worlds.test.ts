@@ -14,13 +14,23 @@ import { rehearsalPrefixFromSearch, startPocketRehearsal } from '../src/world/po
 const noStamps = { earnedCount: 0, canEnterW10: () => false };
 
 describe('production pocket-world activation', () => {
-  it('keeps every production destination dormant by default', () => {
-    expect(PRODUCTION_ACTIVE_WORLDS).toEqual([]);
+  it('keeps every destination dormant when the production prefix is empty', () => {
     const registry = new PocketWorldRegistry();
-    expect(activateProductionWorlds(registry)).toEqual([]);
+    expect(activateProductionWorlds(registry, [])).toEqual([]);
     for (const def of registry.list()) {
       expect(def.readiness).toBe('dormant');
       expect(def.load).toBeUndefined();
+    }
+  });
+
+  it('uses only the configured ordered production prefix by default', () => {
+    expect(() => assertPromotionPrefix(PRODUCTION_ACTIVE_WORLDS)).not.toThrow();
+    const registry = new PocketWorldRegistry();
+    expect(activateProductionWorlds(registry)).toEqual(PRODUCTION_ACTIVE_WORLDS);
+    for (const def of registry.list()) {
+      const active = PRODUCTION_ACTIVE_WORLDS.includes(def.id);
+      expect(def.readiness).toBe(active ? 'verified' : 'dormant');
+      expect(typeof def.load).toBe(active ? 'function' : 'undefined');
     }
   });
 

@@ -7,7 +7,7 @@ import type { InteractionManager } from '../../interaction/InteractionManager';
 import type { InputManager } from '../../player/Input';
 import type { PlayerController } from '../../player/PlayerController';
 import type { QualitySettings } from '../../render/QualityTiers';
-import type { Passport } from '../../state/Passport';
+import type { Passport, PassportExitOutcome } from '../../state/Passport';
 import type { WorldDirector } from '../../app/WorldDirector';
 import { CollisionWorld } from '../CollisionWorld';
 import type { ZoneId } from '../layout';
@@ -16,6 +16,7 @@ import type {
   CameraRigMode,
   HostWorldId,
   PocketExitOptions,
+  PocketNarrationClip,
   PocketWorldContext,
   PocketWorldDefinition,
   PocketWorldId,
@@ -53,7 +54,11 @@ export interface PocketHostAdapter {
   readonly sky: { readonly mesh: THREE.Object3D; follow(camera: THREE.Camera): void };
   readonly lighting: { readonly group: THREE.Object3D };
   getMuseumPlacementsRoot(): THREE.Object3D | null;
-  readonly exteriorWorld: { readonly root: THREE.Object3D; readonly collision: CollisionWorld };
+  readonly exteriorWorld: {
+    readonly root: THREE.Object3D;
+    readonly collision: CollisionWorld;
+    setLagoonDiveAvailable?(available: boolean): void;
+  };
   getInteriorWorld(): {
     readonly root: THREE.Object3D;
     readonly collision: CollisionWorld;
@@ -73,6 +78,8 @@ export interface PocketHostAdapter {
   announce(message: string, seconds?: number): void;
   getTransitionController?(): PocketTransitionController | null;
   onPocketStateChange?(): void;
+  sayNarration?(clip: PocketNarrationClip): void;
+  onEarnedReturn?(outcome: PassportExitOutcome): void;
 }
 
 export interface DormantAnchorOptions {
@@ -141,7 +148,16 @@ export class PocketWorldHost {
   private queuedEntryGeneration = 0;
   private disposed = false;
 
-  constructor(private readonly host: PocketHostAdapter) {}
+  constructor(private readonly host: PocketHostAdapter) {
+    if (host.exteriorWorld.setLagoonDiveAvailable) {
+      host.player.setExteriorLagoonGate(host.exteriorWorld.collision, () => {
+        const playable = !this.disposed && !host.isContextLost()
+          && host.canEnter?.() !== false && host.registry.isPlayable('W01', host.passport);
+        host.exteriorWorld.setLagoonDiveAvailable?.(playable);
+        return playable;
+      });
+    }
+  }
 
   get isActive(): boolean {
     return this.activeSession !== null;
@@ -487,6 +503,11 @@ export class PocketWorldHost {
           void this.exit({ viaVhsRewind: true, reason: 'back', ...opts });
         }
       },
+      sayNarration: (clip) => {
+        if (this.activeSession?.abortController === abortController) {
+          this.host.sayNarration?.(clip);
+        }
+      },
     };
 
     let instance: PocketWorldInstance;
@@ -572,6 +593,7 @@ export class PocketWorldHost {
       activateControls.clear();
       this.host.worldDirector.commitPocket(id);
       this.host.onPocketStateChange?.();
+      instance.onEnter?.();
       return true;
     } finally {
       releaseFreeze();
@@ -681,9 +703,14 @@ export class PocketWorldHost {
       }
 
       this.host.onPocketStateChange?.();
+      if (opts.reason !== 'abort' && (outcome.stampEarned || outcome.bonusCompleted)) {
+        this.host.onEarnedReturn?.(outcome);
+      }
       if (opts.reason !== 'abort') {
         if (snap.focusedElement?.isConnected) snap.focusedElement.focus({ preventScroll: true });
-        if (snap.pointerLocked) this.host.input.requestPointerLock();
+        if (snap.pointerLocked && !this.host.isContextLost() && (typeof document === 'undefined' || !document.hidden)) {
+          this.host.input.requestPointerLock();
+        }
       }
       return true;
     } finally {

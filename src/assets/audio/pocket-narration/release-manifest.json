@@ -1,0 +1,55 @@
+{
+  "schema": "museum-pocket-voice/1",
+  "clips": [
+    {
+      "world": "W01",
+      "file": "w01-01.m4a",
+      "sha256": "2faf31575b2327be06f934b55945ff420c2847d70560fa455fa405f7d8b32092"
+    },
+    {
+      "world": "W01",
+      "file": "w01-02.m4a",
+      "sha256": "638b43ec0e478a82b6caf05fbb6736cbe139cf117033e5a6cc73b21921bd0631"
+    },
+    {
+      "world": "W01",
+      "file": "w01-03.m4a",
+      "sha256": "783315a22ace24a14d1f5ff575c9046046828b5ea30680e4c767c6b4e5138fe2"
+    },
+    {
+      "world": "W01",
+      "file": "w01-04.m4a",
+      "sha256": "4e239974464f564dd2c5c0740f9c55057a6a2946ceb8f5a84df4c7f8f1418e22"
+    },
+    {
+      "world": "W02",
+      "file": "w02-01.m4a",
+      "sha256": "37b91cf2e61f79a2cdd739d4673686f542dae2508e1083589f45902b359234d5"
+    },
+    {
+      "world": "W02",
+      "file": "w02-02.m4a",
+      "sha256": "19088cb4970f0f58b21ac44d29c7cd9a12ea5ddda34e643159e3f009b4ef8a51"
+    },
+    {
+      "world": "W02",
+      "file": "w02-03.m4a",
+      "sha256": "0cd48079c9ddec43817c293cd426f0603bc193cd5ddcc2e8e334b0d6ddc6ed16"
+    },
+    {
+      "world": "W09",
+      "file": "w09-01.m4a",
+      "sha256": "054b25a7e2c7ef6d9febaf58d4a310425f24abafd48f8ab5a53adbc310d27b47"
+    },
+    {
+      "world": "W09",
+      "file": "w09-02.m4a",
+      "sha256": "f263fa9b5ad4fefdac8ac26c9afafeedd1187426d2cb0b398a50c3b2156599fb"
+    },
+    {
+      "world": "W09",
+      "file": "w09-03.m4a",
+      "sha256": "9d1bce35f11e9e3902cae53a2f497d59e35b5af43ce47ffe1e2406e923191c31"
+    }
+  ]
+}

@@ -53,12 +53,14 @@ export function loadYouTubeIframeApi(timeoutMs = 15_000): Promise<YTNamespace> {
     const script = document.createElement('script');
     const fail = (error: Error) => {
       clearTimeout(timer);
+      window.onYouTubeIframeAPIReady = previous;
       script.remove();
       apiPromise = null;
       reject(error);
     };
     window.onYouTubeIframeAPIReady = () => {
       clearTimeout(timer);
+      window.onYouTubeIframeAPIReady = previous;
       previous?.();
       if (window.YT?.Player) resolve(window.YT);
       else fail(new Error('API loaded without a player'));
@@ -174,8 +176,9 @@ export class YouTubePlayback {
     this.holder = holder;
     const origin = this.options.origin?.() ?? (typeof location !== 'undefined' ? location.origin : '');
     const ready = new Promise<boolean>((resolve) => {
-      const timer = setTimeout(() => resolve(false), this.options.readyTimeoutMs ?? 20_000);
-      const done = (ok: boolean) => { clearTimeout(timer); resolve(ok); };
+      const timer = setTimeout(() => { this.cancelLoad = null; resolve(false); }, this.options.readyTimeoutMs ?? 20_000);
+      const done = (ok: boolean) => { clearTimeout(timer); this.cancelLoad = null; resolve(ok); };
+      this.cancelLoad = () => done(false);
       try {
         this.player = new api.Player(holder, {
           host: PLAYER_HOST,
@@ -297,13 +300,19 @@ export class YouTubePlayback {
     if (this.sinceEmit < 0.25) return;
     this.sinceEmit = 0;
     this.time = this.readTime();
-    const duration = Number(this.player.getDuration());
-    if (duration > 0) this.duration = duration;
+    try {
+      const duration = Number(this.player.getDuration());
+      if (duration > 0) this.duration = duration;
+    } catch { /* iframe torn down */ }
     this.emit();
   }
 
+  private cancelLoad: (() => void) | null = null;
+
   release(): void {
     this.loadToken++;
+    this.cancelLoad?.();
+    this.cancelLoad = null;
     const hadFilm = this.currentFilm !== null || this.status !== 'empty';
     try { this.player?.destroy(); } catch { /* already gone */ }
     this.player = null;

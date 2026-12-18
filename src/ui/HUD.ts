@@ -142,9 +142,13 @@ export class HUD {
         onRequestLock(false);
       },
     }) as HTMLButtonElement;
+    // The museum tools, for touch and desktop alike. It stays on screen while
+    // the visitor walks and gets focus back when its menu closes, so it owns
+    // only Enter and Space (data-game-keys="pass"); WASD still moves.
     this.visitorMenu = el('button', {
       class: 'hud__visitor-menu', type: 'button', hidden: true,
       'aria-haspopup': 'dialog', 'aria-controls': 'panel-visitor-menu',
+      'data-game-keys': 'pass',
       text: 'Museum', onclick: onVisitorMenu,
     });
     this.lockPrompt = el(
@@ -184,8 +188,7 @@ export class HUD {
       this.thresholdPanel,
       this.ticketCard,
       this.lockPrompt,
-      this.resumeLook,
-      this.visitorMenu,
+      el('div', { class: 'hud__corner-actions' }, this.visitorMenu, this.resumeLook),
     );
     this.setLocation('plaza');
   }
@@ -226,7 +229,7 @@ export class HUD {
       || this.cinematicArrivalActive;
     this.resumeLook.hidden = !this.arrivalEntered || locked || this.touchMode || this.buildModeActive;
     this.reticle.style.display = locked || this.touchMode ? '' : 'none';
-    this.visitorMenu.hidden = !this.arrivalEntered || !this.touchMode || this.buildModeActive;
+    this.visitorMenu.hidden = !this.arrivalEntered || this.buildModeActive;
     // The bottom-right action button and the key hints share a corner: lift
     // the hints clear of the button instead of letting it cover them.
     this.root.classList.toggle('hud--corner-action', !this.resumeLook.hidden || !this.visitorMenu.hidden);
@@ -297,7 +300,7 @@ export class HUD {
     }
     const passportHint = this.passportVisible ? ' · <b>P</b> passport' : '';
     this.hints.innerHTML =
-      `<div><b>M</b> map · <b>J</b> journal · <b>C</b> curator${passportHint}</div>`
+      `<div><b>M</b> map · <b>J</b> journal · <b>C</b> curator${passportHint} · <b>L</b> narrator again</div>`
       + '<div><b>Y</b> study · <b>T</b> thread · <b>Ctrl+K</b> command · <b>H</b> contents · <b>O</b> settings</div>';
   }
 

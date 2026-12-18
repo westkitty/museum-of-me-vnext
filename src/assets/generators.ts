@@ -79,6 +79,7 @@ export function instanced(
   mesh.instanceMatrix.needsUpdate = true;
   scope.track(geometry);
   scope.track(material);
+  scope.track(mesh);
   return mesh;
 }
 

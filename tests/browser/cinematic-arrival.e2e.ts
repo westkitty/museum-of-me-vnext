@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-test('first visitor title is a non-modal welcome with no Enter button; walking dismisses it', async ({ page }) => {
+test('first visitor title is non-modal; a sound-off visitor can dismiss it by walking', async ({ page }) => {
+  // Walking keeps the sound-readiness gate for sound-on visitors; this test
+  // isolates the non-modal navigation contract from audio readiness.
+  await page.addInitScript(() => localStorage.setItem('museum-of-me:preferences:v2',
+    JSON.stringify({ version: 4, masterVolume: 0, musicVolume: 0, fullscreen: false })));
   await page.goto('/', { waitUntil: 'commit' });
   await page.waitForFunction(() => Boolean(window.__museum), null, { timeout: 30_000 });
   const intro = page.getByRole('region', { name: 'Welcome to the Museum of Me' });

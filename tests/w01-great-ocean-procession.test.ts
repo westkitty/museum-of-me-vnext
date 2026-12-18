@@ -61,6 +61,7 @@ function makeHostEnv() {
   const passport = new Passport();
   const registry = new PocketWorldRegistry();
   const announcements: string[] = [];
+  const earnedReturns = vi.fn();
 
   let currentZone = 'plaza' as const;
   let reducedMotion = false;
@@ -92,6 +93,7 @@ function makeHostEnv() {
     setCurrentZone: (z) => { currentZone = z as 'plaza'; },
     reducedMotion: () => reducedMotion,
     announce: (msg) => { announcements.push(msg); },
+    onEarnedReturn: earnedReturns,
   });
 
   if (typeof HTMLElement === 'undefined') {
@@ -110,6 +112,7 @@ function makeHostEnv() {
     host,
     director,
     announcements,
+    earnedReturns,
     setReducedMotion: (v: boolean) => { reducedMotion = v; },
     dispose: () => {
       host.dispose();
@@ -220,6 +223,7 @@ describe('W01: The Great Ocean Procession', () => {
 
       // Stamp awarded ONLY when conducting finale
       expect(env.passport.hasStamp('W01')).toBe(false);
+      expect(env.earnedReturns).not.toHaveBeenCalled();
       expect(w01.conductFinale()).toBe(true);
       expect(env.passport.hasStamp('W01')).toBe(true);
       expect(env.passport.earnedCount).toBe(1);
@@ -227,6 +231,8 @@ describe('W01: The Great Ocean Procession', () => {
       expect(env.player.position.toArray()).toEqual([53.5, -0.5, 4]);
       expect(env.player.yaw).toBeCloseTo(-Math.PI / 2, 5);
       expect(env.player.pitch).toBeCloseTo(0.05, 5);
+      expect(env.earnedReturns).toHaveBeenCalledTimes(1);
+      expect(env.earnedReturns).toHaveBeenCalledWith(expect.objectContaining({ stampEarned: true, bonusCompleted: false }));
 
       // 10 repeated visits with reducedMotion & clean disposal
       env.setReducedMotion(true);
@@ -237,6 +243,7 @@ describe('W01: The Great Ocean Procession', () => {
         expect(env.host.exit({ viaVhsRewind: false })).toBe(true);
       }
       expect(env.passport.earnedCount).toBe(1);
+      expect(env.earnedReturns).toHaveBeenCalledTimes(1);
       expect(env.scene.children.filter((c) => c.name.startsWith('pocket-world:'))).toHaveLength(0);
     } finally {
       env.dispose();
@@ -272,6 +279,7 @@ describe('Pocket host instance-buffer ownership', () => {
       expect(meshDispose).toHaveBeenCalledOnce();
       expect(materialDispose).toHaveBeenCalledOnce();
       expect(borrowedDispose).not.toHaveBeenCalled();
+      expect(env.earnedReturns).not.toHaveBeenCalled();
       expect(env.scene.children.filter((c) => c.name.startsWith('pocket-world:'))).toHaveLength(0);
     } finally {
       env.dispose();
@@ -300,6 +308,7 @@ describe('Pocket host instance-buffer ownership', () => {
       resume();
       await vi.waitFor(() => expect(disposed).toHaveBeenCalledOnce());
       expect(env.host.isActive).toBe(false);
+      expect(env.earnedReturns).not.toHaveBeenCalled();
       expect(env.scene.children.filter((c) => c.name.startsWith('pocket-world:'))).toHaveLength(0);
     } finally {
       resume?.();

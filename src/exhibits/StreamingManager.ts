@@ -313,11 +313,15 @@ export class StreamingManager {
     void host
       .preload()
       .then(() => {
+        if (this.disposed) return;
         this.telemetry.lastLoadMs = performance.now() - started;
         this.enqueueMount(id, priority || this.prewarmTargets.has(id));
       })
-      .catch((err) => console.error(`[Streaming] preload failed for ${id}`, err))
+      .catch((err) => {
+        if (!this.disposed) console.error(`[Streaming] preload failed for ${id}`, err);
+      })
       .finally(() => {
+        if (this.disposed) return;
         this.loading.delete(id);
         this.updatePrewarmTelemetry();
       });

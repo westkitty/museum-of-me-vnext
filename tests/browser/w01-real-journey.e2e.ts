@@ -5,7 +5,8 @@ import {
   placeInMuseum, pose, snapshot, waitForSnapshot, walkTo, type Pose, type WalkOptions,
 } from './helpers/world-journey';
 import { TouchVisitor } from './helpers/touch-journey';
-import { expectTouchAffordances } from './helpers/visitor';
+import { APPROACHES, expectAtPierStart, walkToEntrance } from './helpers/natural-approach';
+import { expectTouchAffordances, keyboardVisitor } from './helpers/visitor';
 
 /** The visitor's input: the same journey runs with the keyboard or with touch. */
 interface Visitor {
@@ -58,12 +59,17 @@ async function visitReef(page: Page, v: Visitor, reef: Reef, number: number): Pr
   await waitForSnapshot<W01StateSnapshot>(page, 'W01', 'station', 'central', 20_000);
 }
 
-async function journey(page: Page, makeVisitor: (page: Page) => Promise<Visitor>): Promise<void> {
+async function journey(page: Page, makeVisitor: (page: Page) => Promise<Visitor>, naturalApproach = false): Promise<void> {
   const errors = await bootPreview(page, 'w01');
   const v = await makeVisitor(page);
   const passportBefore = await persistentPassportRaw(page);
-  await placeInMuseum(page, [53.5, -0.5, 4], -Math.PI / 2, -0.15);
-  await v.aimAt([56, 0.5, 4], 'pocket-portal:w01');
+  if (naturalApproach) {
+    await expectAtPierStart(page);
+    await walkToEntrance(keyboardVisitor(page), 'W01');
+  } else {
+    await placeInMuseum(page, [53.5, -0.5, 4], -Math.PI / 2, -0.15);
+    await v.aimAt([56, 0.5, 4], 'pocket-portal:w01');
+  }
   await page.screenshot({ path: `${DIR}/01-lagoon-pearl.png` });
   await v.enterFromAnchor(/Lagoon Depths/i, 'W01');
   expect((await snapshot<W01StateSnapshot>(page, 'W01')).station).toBe('central');
@@ -83,14 +89,29 @@ async function journey(page: Page, makeVisitor: (page: Page) => Promise<Visitor>
   await useControl(v, [0, 7.75, -48], 'w01-conductor-podium');
   await expect.poll(() => page.evaluate(() => window.__museum!.activeWorld), { timeout: 20_000 }).toBe('exterior');
   await page.screenshot({ path: `${DIR}/07-return-to-lagoon.png` });
+  if (naturalApproach) {
+    const returned = await pose(page);
+    expect(Math.hypot(returned.x - 53.5, returned.z - 4)).toBeLessThan(2);
+    for (const round of [1, 2]) {
+      await v.aimAt(APPROACHES.W01.aim, APPROACHES.W01.anchorId);
+      await v.enterFromAnchor(APPROACHES.W01.title, 'W01');
+      expect((await snapshot<W01StateSnapshot>(page, 'W01')).station).toBe('central');
+      if (round === 1) await page.screenshot({ path: `${DIR}/08-repeat-entry.png` });
+      await page.getByRole('button', { name: 'Back to Museum' }).click();
+      await expect.poll(() => page.evaluate(() => window.__museum!.activeWorld), { timeout: 30_000 }).toBe('exterior');
+      await expect.poll(() => page.evaluate(() => window.__museum!.audio.activeMusicSessionCount)).toBe(0);
+      expect(await page.evaluate(() => window.__museum!.player.isFrozen || window.__museum!.input.uiCaptured)).toBe(false);
+    }
+    await page.screenshot({ path: `${DIR}/09-repeat-return.png` });
+  }
   expect(await page.evaluate(() => window.__museum!.passport.hasStamp('W01'))).toBe(true);
   expect(await persistentPassportRaw(page)).toBe(passportBefore);
   expect(errors).toEqual([]);
 }
 
 test('W01 continuous keyboard journey: lagoon pearl, three reefs, cathedral, conductor, museum return', async ({ page }) => {
-  test.setTimeout(360_000);
-  await journey(page, async (p) => keyboard(p));
+  test.setTimeout(600_000);
+  await journey(page, async (p) => keyboard(p), true);
 });
 
 test.describe('touch', () => {

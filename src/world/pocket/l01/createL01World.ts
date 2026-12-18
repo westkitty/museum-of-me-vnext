@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
-import { addLightRig, addPlatform, addRail, gradientSkyDome, type PocketPreviewHandle } from '../kit/worldKit';
+import { addLightRig, addPlatform, addPocketVistaRing, addRail, gradientSkyDome, type PocketPreviewHandle } from '../kit/worldKit';
+import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
+import { buildSettingProps } from '../../props/SettingPropKit';
+import { addVolumetricShaft } from '../../../render/SoftLight';
 
 export interface L01Snapshot {
   readonly beamAngle: number;
@@ -29,11 +32,55 @@ export function createL01WorldFactory(onReady?: (handle: L01PreviewHandle) => vo
     const ghostMat = scope.track(new THREE.MeshBasicMaterial({ color: 0x8cb7c9, transparent: true, opacity: 0.18, depthWrite: false }));
     gradientSkyDome(ctx, { zenith: 0x14233b, horizon: 0x51677a, nadir: 0x0f273c }, 420);
     addLightRig(ctx, { sky: 0xb4c8d8, ground: 0x274052, hemiIntensity: 1.2, sun: 0xe4cfaa, sunIntensity: 1.1, sunPosition: [40, 60, -30] });
+    addPocketVistaRing(ctx, { color: 0x294456, accentColor: 0xffe8a2, kind: 'monolith', minRadius: 62, maxRadius: 94, minY: -8, maxY: 12 });
+    if (ctx.quality.tier === 'high') {
+      addVolumetricShaft(ctx.scope, root, { position: [22, 12, -33], color: 0xffe8a2, opacity: 0.13, height: 18, bottomRadius: 3.8 });
+    }
     const fog = new THREE.FogExp2(0x506475, 0.008);
 
-    // The sea has no collision. Every traversable stone and light path does.
-    const sea = new THREE.Mesh(scope.track(new THREE.PlaneGeometry(500, 500)), scope.track(new THREE.MeshStandardMaterial({ color: 0x173e57, metalness: 0.2, roughness: 0.35, transparent: true, opacity: 0.92 })));
+    // The sea has no collision. Distant swell + dielectric Fresnel + storm mist fade.
+    const seaTime = { value: 0 };
+    const seaMat = scope.track(new THREE.ShaderMaterial({
+      uniforms: { uTime: seaTime },
+      transparent: true,
+      depthWrite: true,
+      vertexShader: /* glsl */ `
+        uniform float uTime;
+        varying vec3 vWorldPos;
+        varying float vSwell;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          float w = sin(wp.x * 0.06 + uTime * 0.85) * 0.32 + cos(wp.z * 0.05 - uTime * 0.65) * 0.28;
+          wp.y += w;
+          vSwell = w;
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        varying vec3 vWorldPos;
+        varying float vSwell;
+        void main() {
+          vec3 V = normalize(cameraPosition - vWorldPos);
+          float rx = cos(vWorldPos.x * 0.06 + uTime * 0.85) * 0.03;
+          float rz = -sin(vWorldPos.z * 0.05 - uTime * 0.65) * 0.03;
+          vec3 N = normalize(vec3(-rx, 1.0, -rz));
+          float fresnel = 0.02 + 0.98 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
+          vec3 deep = vec3(0.06, 0.16, 0.25);
+          vec3 horizon = vec3(0.32, 0.42, 0.50);
+          vec3 col = mix(deep, horizon, clamp(fresnel * 0.85 + smoothstep(0.2, 0.6, vSwell) * 0.15, 0.0, 1.0));
+          float dist = length(vWorldPos.xz);
+          float alpha = mix(0.95, 0.65, smoothstep(140.0, 245.0, dist));
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
+    }));
+    const sea = new THREE.Mesh(scope.track(new THREE.PlaneGeometry(500, 500, 48, 48)), seaMat);
     sea.rotation.x = -Math.PI / 2; sea.position.y = -7; sea.raycast = () => {}; root.add(sea);
+    const natureWildlife = new NaturePocketWildlife(scope, 'lighthouse', SPAWN);
+    root.add(natureWildlife.group);
+    root.add(buildSettingProps(scope, 'L01'));
     const islands = [
       { minX: -7, maxX: 7, minZ: 16, maxZ: 34 },
       { minX: -6, maxX: 6, minZ: -7, maxZ: 5 },
@@ -120,7 +167,7 @@ export function createL01WorldFactory(onReady?: (handle: L01PreviewHandle) => vo
     const revealed = [false, false, false];
     const checkpoints: string[] = [];
     let stage = 0, optionalFound = false, beaconRestored = false, panoramaProgress = 0, completeRequested = false, arrivalAnnounced = false, eligible = false;
-    const checkpoint = (id: string) => { if (!checkpoints.includes(id)) { checkpoints.push(id); ctx.saveCheckpoint(); } };
+    const checkpoint = (id: string) => { if (!checkpoints.includes(id) && ctx.saveCheckpoint()) checkpoints.push(id); };
     const reveal = (i: number) => {
       revealed[i] = true; bridgeMeshes[i].mesh.visible = true; bridgeMeshes[i].ghost.visible = false;
       const r = paths[i]; collision.setDynamicFloor(`l01-light-path-${i}`, { kind: 'floor', minX: r.minX, maxX: r.maxX, minZ: r.minZ, maxZ: r.maxZ, y: 0 });
@@ -164,7 +211,9 @@ export function createL01WorldFactory(onReady?: (handle: L01PreviewHandle) => vo
           if (panoramaProgress >= 1 && !eligible) { eligible = true; ctx.markCompletionEligible(); ctx.announce('The entire coast is visible. The return light waits behind the beacon.', 7); }
         }
       },
-      variableUpdate() {
+      variableUpdate(dt) {
+        if (!ctx.reducedMotion()) seaTime.value = (seaTime.value + Math.max(0, Math.min(dt, 0.1))) % 4096;
+        natureWildlife.update(dt, ctx.reducedMotion());
         beamPivot.rotation.y = -beamAngle;
         lens.scale.setScalar(1 + panoramaProgress * 0.25);
         beaconBase.scale.y = 1 + panoramaProgress * 0.05;

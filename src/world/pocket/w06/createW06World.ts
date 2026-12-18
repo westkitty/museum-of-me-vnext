@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
-import { seededRandom, tierCount, type PocketPreviewHandle } from '../kit/worldKit';
+import { addPocketVistaRing, seededRandom, tierCount, type PocketPreviewHandle } from '../kit/worldKit';
+import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
+import { buildSettingProps } from '../../props/SettingPropKit';
 import { buildIsland, buildUpdraftVisual } from './w06Islands';
 import { buildW06Scenery } from './w06Scenery';
 import { buildWind } from './w06Wind';
@@ -63,6 +65,10 @@ export function createW06WorldFactory(onReady?: (handle: W06PreviewHandle) => vo
     const { scope, root, collision } = ctx;
     const fog = new THREE.FogExp2(0xd6e8f4, 0.0055);
     const scenery = buildW06Scenery(ctx, fog);
+    const natureWildlife = new NaturePocketWildlife(scope, 'skyborne', SPAWN);
+    root.add(natureWildlife.group);
+    root.add(buildSettingProps(scope, 'W06'));
+    addPocketVistaRing(ctx, { color: 0x7ca2b8, accentColor: 0xffe4ee, kind: 'orb', minRadius: 72, maxRadius: 112, minY: 6, maxY: 36 });
     const glow = (hex: number, intensity = 1) => scope.track(new THREE.MeshStandardMaterial({ color: 0x1a1410, emissive: hex, emissiveIntensity: intensity }));
     const ground = scope.track(new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9 }));
     const rock = scope.track(new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.95, flatShading: true }));
@@ -309,6 +315,7 @@ export function createW06WorldFactory(onReady?: (handle: W06PreviewHandle) => vo
     });
     onReady?.({ getSnapshot: snapshot });
 
+    let lastFlowerSwell = -1;
     return {
       spawnPosition: SPAWN,
       spawnYaw: 0,
@@ -334,8 +341,8 @@ export function createW06WorldFactory(onReady?: (handle: W06PreviewHandle) => vo
         wind.fixedUpdate(reduced());
         for (const island of ROUTE_CHECKPOINTS) {
           if (checkpoints.includes(island.id) || !onLanding(island)) continue;
+          if (!ctx.saveCheckpoint()) continue;
           checkpoints.push(island.id);
-          ctx.saveCheckpoint();
           if (island.id === 'cloud-orchard') ctx.announce('The Cloud Orchard. Step into the rising petals: the updraft will lift you.', 7);
           if (island.id === 'wind-terrace') ctx.announce('The Wind Terrace. Another updraft rises to the north.', 6);
           if (island.id === 'sky-pavilion') ctx.announce('The Sky Pavilion. Glide off the north lip into the Great Thermal.', 7);
@@ -358,6 +365,7 @@ export function createW06WorldFactory(onReady?: (handle: W06PreviewHandle) => vo
         const f = finaleProgress;
         const ef = f * f * (3 - 2 * f);
         scenery.update(time, ef, r);
+        natureWildlife.update(dt, r);
         draftVisuals.forEach((d) => d.update(time, r));
         garland.visible = !lipOpen();
         cairnSeedMat.emissiveIntensity = summitReached && !finaleStarted ? 0.9 + (r ? 0 : 0.3 * Math.sin(time * 2)) : 0.4;
@@ -367,13 +375,16 @@ export function createW06WorldFactory(onReady?: (handle: W06PreviewHandle) => vo
         // Flowers swell as the gardens bloom in the finale.
         if (finaleStarted) {
           const swell = 1 + ef * 0.6;
-          swellM.makeScale(swell, swell, swell);
-          flowerSets.forEach(({ flowers, flowerBase }) => {
-            flowerBase.forEach((base, k) => {
-              flowers.setMatrixAt(k, mtx.copy(base).multiply(swellM));
+          if (Math.abs(swell - lastFlowerSwell) > 1e-4) {
+            lastFlowerSwell = swell;
+            swellM.makeScale(swell, swell, swell);
+            flowerSets.forEach(({ flowers, flowerBase }) => {
+              flowerBase.forEach((base, k) => {
+                flowers.setMatrixAt(k, mtx.copy(base).multiply(swellM));
+              });
+              flowers.instanceMatrix.needsUpdate = true;
             });
-            flowers.instanceMatrix.needsUpdate = true;
-          });
+          }
         }
 
         // The Great Migration.

@@ -168,8 +168,12 @@ export class ArrivalGarden {
           colour = mix(colour, foamColour, crest * 0.065);
 
           // Fade into atmospheric distance instead of exposing a hard disk edge.
+          // Beer-Lambert linear depth proxy keeps pier/coastal shallows clear while deep water attenuates.
           float outerFade = 1.0 - smoothstep(236.0, 329.0, radius);
-          gl_FragColor = vec4(colour, (0.90 + fresnel * 0.075) * outerFade);
+          float depthProxy = smoothstep(166.0, 232.0, radius) * 3.8;
+          float transmittance = exp(-0.62 * depthProxy);
+          float baseAlpha = mix(0.90 + fresnel * 0.075, 0.46 + fresnel * 0.16, transmittance);
+          gl_FragColor = vec4(colour, baseAlpha * outerFade);
           #include <fog_fragment>
         }
       `,
@@ -565,7 +569,8 @@ export class ArrivalGarden {
             ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
           distance = Math.min(distance, Math.hypot(x - (ax + t * dx), z - (az + t * dz)));
         }
-        const shallow = Math.exp(-distance / 7);
+        const shallow = Math.exp(-0.18 * distance);
+        const foam = Math.exp(-distance / 1.15) * (0.45 + 0.55 * smoothNoise(x * 0.45, z * 0.45));
         const slow = smoothNoise(x * 0.075, z * 0.094);
         const fine = smoothNoise(x * 0.23 + 3.7, z * 0.29 - 9.2);
         const ripples = Math.sin(x * 0.24 + z * 0.17 + slow * 6.4)
@@ -573,9 +578,9 @@ export class ArrivalGarden {
         const caustics = Math.pow(Math.max(0,
           Math.sin(x * 0.33 + z * 0.20 + fine * 3.0)), 8);
         const offset = (ty * texSize + tx) * 4;
-        texels[offset] = Math.round(26 + 16 * shallow + 5 * ripples + 5 * caustics + slow * 5);
-        texels[offset + 1] = Math.round(75 + 30 * shallow + 8 * ripples + 7 * caustics + slow * 8);
-        texels[offset + 2] = Math.round(108 + 27 * shallow + 9 * ripples + 8 * caustics + fine * 6);
+        texels[offset] = Math.min(255, Math.round(14 + 30 * shallow + 52 * foam + 5 * ripples + 6 * caustics + slow * 5));
+        texels[offset + 1] = Math.min(255, Math.round(52 + 64 * shallow + 58 * foam + 9 * ripples + 9 * caustics + slow * 8));
+        texels[offset + 2] = Math.min(255, Math.round(92 + 54 * shallow + 44 * foam + 10 * ripples + 10 * caustics + fine * 6));
         texels[offset + 3] = 255;
       }
     }
@@ -602,10 +607,34 @@ export class ArrivalGarden {
     // Preserve fountain materials; the lagoon has its own subtly textured
     // water surface, no broad glossy strip or uniform emissive blue plate.
     const lagoonMaterial = this.scope.track(new THREE.MeshStandardMaterial({
-      map: lagoonTexture, color: 0xffffff, roughness: 0.52, metalness: 0.04,
+      map: lagoonTexture, color: 0xffffff, roughness: 0.45, metalness: 0.04,
       emissive: 0x0c2838, emissiveIntensity: 0.08,
-      transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide,
+      transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide,
     }));
+    lagoonMaterial.onBeforeCompile = (shader) => {
+      shader.uniforms.uLagoonTime = this.waterTime;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vLagoonWorldPos;')
+        .replace(
+          '#include <worldpos_vertex>',
+          '#include <worldpos_vertex>\nvec4 lagoonWp = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nlagoonWp = instanceMatrix * lagoonWp;\n#endif\nvLagoonWorldPos = (modelMatrix * lagoonWp).xyz;',
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uLagoonTime;\nvarying vec3 vLagoonWorldPos;')
+        .replace(
+          '#include <dithering_fragment>',
+          `
+            vec3 lView = normalize(cameraPosition - vLagoonWorldPos);
+            float lRipple = sin(vLagoonWorldPos.x * 1.45 + uLagoonTime * 1.1) * cos(vLagoonWorldPos.z * 1.65 - uLagoonTime * 0.85) * 0.045;
+            vec3 lNorm = normalize(vec3(lRipple, 1.0, -lRipple * 0.8));
+            float lFresnel = 0.02 + 0.98 * pow(1.0 - max(dot(lNorm, lView), 0.0), 5.0);
+            vec3 lSky = vec3(0.085, 0.21, 0.34);
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, lSky, clamp(lFresnel * 0.65, 0.0, 0.55));
+            gl_FragColor.a = clamp(gl_FragColor.a + lFresnel * 0.28, 0.34, 0.78);
+            #include <dithering_fragment>
+          `,
+        );
+    };
     const lagoon = new THREE.Mesh(lagoonSurfaceGeometry, lagoonMaterial);
     lagoon.name = 'east-sheltered-lagoon';
     lagoon.rotation.x = -Math.PI / 2;
@@ -645,21 +674,42 @@ export class ArrivalGarden {
     wall.receiveShadow = true;
     this.group.add(wall);
 
-    // Keep the named original perimeter bank, but follow the literal outline.
-    const lagoonCurve = new THREE.CurvePath<THREE.Vector3>();
-    for (let i = 0; i < LAGOON_OUTLINE.length; i++) {
-      const [ax, az] = LAGOON_OUTLINE[i];
-      const [bx, bz] = LAGOON_OUTLINE[(i + 1) % LAGOON_OUTLINE.length];
-      lagoonCurve.add(new THREE.LineCurve3(
-        new THREE.Vector3(ax, GROUND_Y - 0.36, az),
-        new THREE.Vector3(bx, GROUND_Y - 0.36, bz),
-      ));
+    // Sparse low-profile grass tufts along the lagoon rim; no solid bank or wall.
+    const tuftCount = 36;
+    const tuftGeo = this.scope.track(new THREE.ConeGeometry(0.11, 0.2, 4));
+    tuftGeo.translate(0, 0.1, 0);
+    const tuftMat = this.scope.track(new THREE.MeshStandardMaterial({
+      color: 0x2f5a3e,
+      roughness: 0.92,
+      flatShading: true,
+    }));
+    const tufts = this.scope.track(new THREE.InstancedMesh(tuftGeo, tuftMat, tuftCount));
+    tufts.name = 'east-lagoon-shore-tufts';
+    tufts.castShadow = false;
+    tufts.receiveShadow = false;
+    tufts.raycast = () => {};
+    const tuftDummy = new THREE.Object3D();
+    for (let t = 0; t < tuftCount; t++) {
+      const edgeIdx = t % LAGOON_OUTLINE.length;
+      const frac = ((t * 0.6180339887) % 1);
+      const [ax, az] = LAGOON_OUTLINE[edgeIdx];
+      const [bx, bz] = LAGOON_OUTLINE[(edgeIdx + 1) % LAGOON_OUTLINE.length];
+      const px = ax + (bx - ax) * frac;
+      const pz = az + (bz - az) * frac;
+      // Nudge slightly onto the shore side away from the lagoon center.
+      const dx = px - centerX;
+      const dz = pz - centerZ;
+      const len = Math.hypot(dx, dz) || 1;
+      tuftDummy.position.set(px + (dx / len) * 0.25, GROUND_Y - 0.48, pz + (dz / len) * 0.25);
+      tuftDummy.rotation.set(0, t * 2.1, 0);
+      const scaleH = 0.7 + ((t * 7) % 5) * 0.125;
+      tuftDummy.scale.set(0.85 + (t % 3) * 0.15, scaleH, 0.85 + ((t + 1) % 3) * 0.15);
+      tuftDummy.updateMatrix();
+      tufts.setMatrixAt(t, tuftDummy.matrix);
     }
-    const lagoonBank = new THREE.Mesh(this.scope.track(new THREE.TubeGeometry(
-      lagoonCurve, 96, 0.58, 6, true,
-    )), this.shoreline);
-    lagoonBank.name = 'east-lagoon-rock-bank';
-    this.group.add(lagoonBank);
+    tufts.instanceMatrix.needsUpdate = true;
+    tufts.computeBoundingSphere();
+    this.group.add(tufts);
   }
 
   /** Called from the existing variable-step loop. Reduced motion keeps the

@@ -127,11 +127,11 @@ export class HeliocideObservatory extends ExhibitBase {
       this.starSizes.push(0.46 + random() * 1.45);
     }
 
-    this.stars = new THREE.InstancedMesh(
+    this.stars = scope.track(new THREE.InstancedMesh(
       scope.track(new THREE.IcosahedronGeometry(0.05, 0)),
       this.emissive(0xe0e9ff, 1.24),
       points.length,
-    );
+    ));
     this.stars.name = 'observatory-starfield-instanced';
     this.stars.frustumCulled = false;
     this.sky.add(this.stars);

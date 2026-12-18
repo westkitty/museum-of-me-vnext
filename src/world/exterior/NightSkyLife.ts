@@ -100,7 +100,7 @@ export class NightSkyLife {
           float blink = pow(max(0.0, sin(t * 0.9)), 4.0);
           vGlow = mix(0.8, 0.35 + 0.65 * blink, m);
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
-          gl_PointSize = clamp(260.0 / -mv.z, 2.5, 16.0);
+          gl_PointSize = clamp(260.0 / max(0.2, -mv.z), 2.5, 16.0);
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: /* glsl */ `
@@ -157,6 +157,10 @@ export class NightSkyLife {
 
   get fireflyCount(): number { return this.fireflies.geometry.drawRange.count; }
   get starActive(): boolean { return this.shootingStar.visible; }
+  /** Where the current shooting star started, while one is crossing the sky (for the narrator's "seen" check). */
+  get starPosition(): readonly [number, number, number] | null {
+    return this.shootingStar.visible ? [this.start.x, this.start.y, this.start.z] : null;
+  }
 
   update(dt: number, eye: readonly [number, number, number], reducedMotion: boolean): void {
     this.time += dt;

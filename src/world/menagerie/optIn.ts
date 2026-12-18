@@ -1,18 +1,15 @@
 /**
- * Drakken Menagerie development opt-in.
+ * Drakken Menagerie opt-in on Museum Pages (`pages-preview`).
  *
- * OFF by default, and always OFF in production builds (`import.meta.env.DEV === false`).
- * In `npm run dev`:
- * - `?menagerie=chamber` opens the standalone Qualification Chamber.
- * - `?menagerie=1`, `?menagerie=terrace`, or `?menagerie=rooftop` mounts the
- *   complete seven-specimen rooftop Menagerie terrace beyond the conservatory.
+ * The complete seven-specimen rooftop exhibition (`terrace`) is LIVE by default
+ * on Pages. Append `?menagerie=0` or `?menagerie=off` to disable it, or
+ * `?menagerie=chamber` to open the standalone Qualification Chamber.
  */
 export type MenagerieMode = 'off' | 'chamber' | 'terrace';
 
-export function menagerieOptIn(search: string, dev: boolean = import.meta.env.DEV): MenagerieMode {
-  if (!dev) return 'off';
+export function menagerieOptIn(search: string, _dev: boolean = import.meta.env.DEV): MenagerieMode {
   const value = new URLSearchParams(search).get('menagerie');
+  if (value === '0' || value === 'off') return 'off';
   if (value === 'chamber') return 'chamber';
-  if (value === '1' || value === 'terrace' || value === 'rooftop') return 'terrace';
-  return 'off';
+  return 'terrace';
 }

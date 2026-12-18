@@ -18,8 +18,9 @@ async function bootMuseum(page: Page, path = '/?qa=1'): Promise<string[]> {
   return errors;
 }
 
-test('music and master preferences start muted, respond to keyboard Settings, migrate v3, and persist across reload', async ({ page }) => {
+test('music and master preferences use sound-on defaults, respond to keyboard Settings, migrate v3, and persist across reload', async ({ page }) => {
   const errors = await bootMuseum(page);
+  expect(await page.evaluate(() => window.__museum!.audio.isRunning)).toBe(false);
 
   await page.keyboard.press('o');
   const settings = page.getByRole('dialog', { name: 'Settings' });
@@ -29,24 +30,23 @@ test('music and master preferences start muted, respond to keyboard Settings, mi
   const ambienceSlider = settings.getByRole('slider', { name: 'Ambience' });
   const musicSlider = settings.getByRole('slider', { name: 'Music' });
 
-  await expect(masterSlider).toHaveValue('0');
+  await expect(masterSlider).toHaveValue('0.8');
   await expect(ambienceSlider).toHaveValue('0');
-  await expect(musicSlider).toHaveValue('0');
-  expect(await page.evaluate(() => window.__museum!.audio.isRunning)).toBe(false);
+  await expect(musicSlider).toHaveValue('0.6');
 
   // Keyboard-operate Music volume slider via ArrowRight (step = 0.05).
   await musicSlider.focus();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
-  await expect(musicSlider).toHaveValue('0.15');
-  await expect(musicSlider).toHaveAttribute('aria-valuetext', '15%');
+  await expect(musicSlider).toHaveValue('0.75');
+  await expect(musicSlider).toHaveAttribute('aria-valuetext', '75%');
 
   // Raise Overall volume via keyboard -> updates AudioManager buses & unlocks Web Audio cleanly.
   await masterSlider.focus();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
-  await expect(masterSlider).toHaveValue('0.1');
+  await expect(masterSlider).toHaveValue('0.9');
 
   const volumesBeforeReload = await page.evaluate(() => ({
     prefs: window.__museum!.preferences,
@@ -58,10 +58,10 @@ test('music and master preferences start muted, respond to keyboard Settings, mi
       && window.__museum!.audio.buses.music,
     ),
   }));
-  expect(volumesBeforeReload.prefs.masterVolume).toBeCloseTo(0.1, 5);
-  expect(volumesBeforeReload.prefs.musicVolume).toBeCloseTo(0.15, 5);
-  expect(volumesBeforeReload.volumes.master).toBeCloseTo(0.1, 5);
-  expect(volumesBeforeReload.volumes.music).toBeCloseTo(0.15, 5);
+  expect(volumesBeforeReload.prefs.masterVolume).toBeCloseTo(0.9, 5);
+  expect(volumesBeforeReload.prefs.musicVolume).toBeCloseTo(0.75, 5);
+  expect(volumesBeforeReload.volumes.master).toBeCloseTo(0.9, 5);
+  expect(volumesBeforeReload.volumes.music).toBeCloseTo(0.75, 5);
   expect(volumesBeforeReload.volumes.sfx).toBe(1);
   expect(volumesBeforeReload.hasBuses).toBe(true);
 
@@ -78,9 +78,9 @@ test('music and master preferences start muted, respond to keyboard Settings, mi
     isRunning: window.__museum!.audio.isRunning,
   }));
   expect(afterReload).toEqual({
-    master: 0.1,
+    master: 0.9,
     ambience: 0,
-    music: 0.15,
+    music: 0.75,
     version: 4,
     isRunning: false,
   });
@@ -89,9 +89,9 @@ test('music and master preferences start muted, respond to keyboard Settings, mi
   await page.keyboard.press('o');
   await settings.getByRole('button', { name: 'Restore default settings' }).click();
   await expect(settings.locator('p[role="status"]')).toContainText('Settings restored to their defaults.');
-  expect(await page.evaluate(() => window.__museum!.preferences.musicVolume)).toBe(0);
+  expect(await page.evaluate(() => window.__museum!.preferences.musicVolume)).toBeCloseTo(0.6);
   await settings.getByRole('button', { name: 'Undo restore' }).click();
-  await expect(settings.getByRole('slider', { name: 'Music' })).toHaveValue('0.15');
+  await expect(settings.getByRole('slider', { name: 'Music' })).toHaveValue('0.75');
 
   // Verify v3 -> v4 migration preserves v3 master/ambience opt-ins and keeps musicVolume muted at 0.
   await page.evaluate(() => {
@@ -231,8 +231,8 @@ test('pocket-world music sessions clean up across enter/exit cycles, abort durin
     const mod = await import(/* @vite-ignore */ fixtureUrl) as typeof import('../fixtures/music-w01-example');
     const cleanup = mod.installTestW01AudioFixture(app.audio);
 
-    // Ensure all 11 canonical pocket worlds start dormant before test fixture binds W05.
-    const dormantBefore = app.pocketRegistry.list().every((w) => w.readiness === 'dormant' && !w.load);
+    // Registering a world must not enter it or construct a music session.
+    const exteriorBefore = app.activeWorld === 'exterior' && !app.pocketHost.isActive;
 
     const gallery = mod.buildTestMuseumCrossfadeCueSheets();
     const compact = mod.buildTestW01CompactCueSheet();
@@ -240,6 +240,12 @@ test('pocket-world music sessions clean up across enter/exit cycles, abort durin
     // Raise master + music via Settings applyPreferences path so audio buses & loader engage if running.
     app.ui.applyPreferences({ masterVolume: 0.7, musicVolume: 0.8, ambienceVolume: 0.4 });
     app.audio.start();
+    // The independently owned museum score stays allocated across pocket
+    // visits. Measure only resources added by the pocket-world fixture.
+    if (!await app.museumScore.prepare()) throw new Error('Museum score did not preload for the baseline');
+    const baselineSessions = app.audio.activeMusicSessionCount;
+    const baselineBuffers = app.audio.assetLoader.cachedBufferCount;
+    const baselineLeases = app.audio.assetLoader.activeLeaseCount;
 
     let scopeRef: import('../../src/assets/ResourceScope').ResourceScope | null = null;
     const readScope = () => scopeRef;
@@ -265,15 +271,15 @@ test('pocket-world music sessions clean up across enter/exit cycles, abort durin
     for (let i = 0; i < 4; i++) {
       const entered = await app.pocketHost.enter('W05');
       app.variableUpdate(0.5);
-      const activeDuring = app.audio.activeMusicSessionCount;
+      const activeDuring = app.audio.activeMusicSessionCount - baselineSessions;
       app.pocketHost.exit({ viaVhsRewind: false, reason: 'back' });
       const scope = readScope();
       cycleStats.push({
         entered,
         activeDuring,
-        activeAfter: app.audio.activeMusicSessionCount,
-        cachedAfter: app.audio.assetLoader.cachedBufferCount,
-        leasesAfter: app.audio.assetLoader.activeLeaseCount,
+        activeAfter: app.audio.activeMusicSessionCount - baselineSessions,
+        cachedAfter: app.audio.assetLoader.cachedBufferCount - baselineBuffers,
+        leasesAfter: app.audio.assetLoader.activeLeaseCount - baselineLeases,
         scopeDisposed: scope?.isDisposed ?? false,
         scopeSize: scope?.size ?? -1,
       });
@@ -293,9 +299,9 @@ test('pocket-world music sessions clean up across enter/exit cycles, abort durin
     const abortedResult = await pendingEnter;
     const afterAbort = {
       abortedResult,
-      activeSessions: app.audio.activeMusicSessionCount,
-      cachedBuffers: app.audio.assetLoader.cachedBufferCount,
-      leases: app.audio.assetLoader.activeLeaseCount,
+      activeSessions: app.audio.activeMusicSessionCount - baselineSessions,
+      cachedBuffers: app.audio.assetLoader.cachedBufferCount - baselineBuffers,
+      leases: app.audio.assetLoader.activeLeaseCount - baselineLeases,
     };
 
     // Context loss while pocket world + music session active.
@@ -318,9 +324,9 @@ test('pocket-world music sessions clean up across enter/exit cycles, abort durin
     const lostScope = readScope();
     const afterContextLoss = {
       world: app.activeWorld,
-      activeSessions: app.audio.activeMusicSessionCount,
-      cachedBuffers: app.audio.assetLoader.cachedBufferCount,
-      leases: app.audio.assetLoader.activeLeaseCount,
+      activeSessions: app.audio.activeMusicSessionCount - baselineSessions,
+      cachedBuffers: app.audio.assetLoader.cachedBufferCount - baselineBuffers,
+      leases: app.audio.assetLoader.activeLeaseCount - baselineLeases,
       scopeDisposed: lostScope?.isDisposed ?? false,
       scopeSize: lostScope?.size ?? -1,
       illegal: app.worldDirector.illegalTransitions,
@@ -328,10 +334,10 @@ test('pocket-world music sessions clean up across enter/exit cycles, abort durin
 
     app.pocketRegistry.resetWorld('W05');
     cleanup();
-    return { dormantBefore, cycleStats, afterAbort, afterContextLoss };
+    return { exteriorBefore, cycleStats, afterAbort, afterContextLoss };
   });
 
-  expect(report.dormantBefore).toBe(true);
+  expect(report.exteriorBefore).toBe(true);
   for (const cycle of report.cycleStats) {
     expect(cycle).toEqual({
       entered: true,

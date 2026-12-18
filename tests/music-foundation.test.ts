@@ -309,9 +309,10 @@ describe('Museum-Wide Music & Synchronization Foundation', () => {
     const ctor = vi.fn(() => env.ctx);
     setWindowAudioContext(ctor);
 
-    expect(DEFAULT_PREFERENCES.masterVolume).toBe(0);
+    // Owner decision: music and narration on by default (ambience stays opt-in).
+    expect(DEFAULT_PREFERENCES.masterVolume).toBe(0.8);
     expect(DEFAULT_PREFERENCES.ambienceVolume).toBe(0);
-    expect(DEFAULT_PREFERENCES.musicVolume).toBe(0);
+    expect(DEFAULT_PREFERENCES.musicVolume).toBe(0.6);
 
     const audio = new AudioManager();
     expect(ctor).not.toHaveBeenCalled();

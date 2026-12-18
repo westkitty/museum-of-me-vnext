@@ -321,6 +321,51 @@ export function planVisitorRoute(world: GuideWorld, from: Vec3, id: string, coll
   return route.length ? [...exit.slice(0, -1), ...route] : route;
 }
 
+/** Surveyed, ground-level viewpoints at existing footpath nodes. No roof,
+ * hillside shortcut, lagoon, or pocket passage may become a tour destination. */
+export const EXTERIOR_RETURN_STOPS = [
+  { id: 'W01', label: 'East Lagoon overlook', at: [47, LAND_SUPPORT_Y, 4] },
+  { id: 'W02', label: 'Western Fern Ravine trail', at: [-145, LAND_SUPPORT_Y, 8] },
+  { id: 'W03', label: 'Sundial footpath', at: [-44, LAND_SUPPORT_Y, 118] },
+] as const satisfies readonly { id: string; label: string; at: Vec3 }[];
+
+export function exteriorReturnTourDestination(id: string): Vec3 | undefined {
+  return EXTERIOR_RETURN_STOPS.find((stop) => stop.id === id)?.at;
+}
+
+/** Fail closed if the current capsule cannot use an authored ground route. */
+export function planExteriorReturnTourRoute(from: Vec3, id: string, collision: CollisionWorld): Vec3[] {
+  const goal = exteriorReturnTourDestination(id);
+  if (!goal || !from.every(Number.isFinite)) return [];
+  const support = collision.supportHeight(from[0], from[2], from[1]);
+  if (support === null || Math.abs(support - from[1]) > 0.55) return [];
+  const route = outside.route(from, goal, (a, b) =>
+    canJoinExterior(a, b) && shortcutIsClear(collision, a, b, 0.55));
+  return route.every((point, index) => index === 0 || shortcutIsClear(collision, route[index - 1], point, 0.55))
+    ? route : [];
+}
+
+/** Join only a nearby clear part of this already-validated route; never
+ * re-run the collision graph in the render loop or draw a long shortcut. */
+export function followPlannedExteriorReturnTour(
+  from: Vec3, route: readonly Vec3[], collision: CollisionWorld,
+): Vec3[] {
+  let nearest: { at: Vec3; end: number; gap: number } | undefined;
+  for (let i = 1; i < route.length; i++) {
+    const a = route[i - 1], b = route[i];
+    const lx = b[0] - a[0], ly = b[1] - a[1], lz = b[2] - a[2];
+    const ls = lx * lx + ly * ly + lz * lz;
+    if (ls < 0.00001) continue;
+    const t = Math.max(0, Math.min(1,
+      ((from[0] - a[0]) * lx + (from[1] - a[1]) * ly + (from[2] - a[2]) * lz) / ls));
+    const at = interpolate(a, b, t);
+    const gap = distance(from, at);
+    if (gap > 2.8 || (nearest && nearest.gap < gap) || !shortcutIsClear(collision, from, at, 0.55)) continue;
+    nearest = { at, end: i, gap };
+  }
+  return nearest ? [from, nearest.at, ...route.slice(nearest.end)] : [];
+}
+
 export function visitorRouteDistance(points: readonly Vec3[]): number {
   return points.slice(1).reduce((total, point, index) => total + distance(points[index], point), 0);
 }

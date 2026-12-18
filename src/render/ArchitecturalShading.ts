@@ -185,8 +185,8 @@ Finish finishSurface() {
     f.tint *= 1.0 - 0.5 * reveal;
     f.bump.y += finBevel(height - 1.12, 0.05, px.y) * 0.5;
 
-    f.occlusion *= 1.0 - 0.42 * finOccluded(height, 0.42) - 0.16 * finOccluded(height, 1.9);
-    f.occlusion *= 1.0 - 0.34 * finOccluded(roomHeight - height, 0.55);
+    f.occlusion *= 1.0 - 0.5 * finOccluded(height, 0.42) - 0.16 * finOccluded(height, 1.9);
+    f.occlusion *= 1.0 - 0.38 * finOccluded(roomHeight - height, 0.55);
     if (inBay) {
       bool facesAlong = abs(dot(n.xz, finAxis)) > 0.7;
       float corner = facesAlong

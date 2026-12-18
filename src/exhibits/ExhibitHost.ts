@@ -116,11 +116,14 @@ export class ExhibitHost {
     if (this.preloadPromise) return this.preloadPromise;
     if (this.scope.isDisposed) this.scope = new ResourceScope(this.record.id);
     this.context = this.makeContext();
+    const generation = this.mountGeneration;
     const started = performance.now();
     this.preloadPromise = this.module
       .preload(this.context)
       .then(() => {
-        this.state = 'loaded';
+        if (generation === this.mountGeneration && !this.scope.isDisposed) {
+          this.state = 'loaded';
+        }
       })
       .finally(() => {
         this.timing.preloadMs = performance.now() - started;

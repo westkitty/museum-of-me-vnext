@@ -2,7 +2,12 @@ import * as THREE from 'three';
 import type { ResourceScope } from '../assets/ResourceScope';
 import type { CollisionWorld } from './CollisionWorld';
 import { ENTRANCE_DOOR, STAIRS, stairArcParameter, type Vec3 } from './layout';
-import { guideDestination, isGuideTarget, MUSEUM_ENTRANCE_TARGET, planVisitorRoute, type GuideWorld } from './visitorRoute';
+import {
+  exteriorReturnTourDestination, followPlannedExteriorReturnTour, guideDestination, isGuideTarget,
+  MUSEUM_ENTRANCE_TARGET, planVisitorRoute, type GuideWorld,
+} from './visitorRoute';
+
+export const RETURN_TOUR_TARGET_PREFIX = 'return-tour:';
 
 export { MUSEUM_ENTRANCE_TARGET } from './visitorRoute';
 
@@ -37,6 +42,7 @@ export class Wayfinding {
   readonly group = new THREE.Group();
   private readonly markers: THREE.Mesh[] = [];
   private target: string | null = null;
+  private tour: { id: string; destination: Vec3; route: readonly Vec3[] } | null = null;
   private world: GuideWorld | null = null;
   private route: Vec3[] = [];
   private origin: Vec3 | null = null;
@@ -61,16 +67,26 @@ export class Wayfinding {
   }
 
   get currentTarget(): string | null {
-    return this.target;
+    return this.tour ? RETURN_TOUR_TARGET_PREFIX + this.tour.id : this.target;
   }
 
   setTarget(id: string | null): void {
     const next = id && isGuideTarget(id) ? id : null;
-    if (next === this.target) return;
+    if (next === this.target && !this.tour) return;
+    this.tour = null;
     this.target = next;
     this.route = [];
     this.origin = null;
     this.group.visible = false;
+  }
+
+  followExteriorTour(id: string, route: readonly Vec3[]): boolean {
+    const destination = exteriorReturnTourDestination(id);
+    const last = route.at(-1);
+    if (!destination || !last || destination.some((value, i) => value !== last[i])) return false;
+    this.setTarget(null);
+    this.tour = { id, destination, route };
+    return true;
   }
 
   update(dt: number, from: Vec3, reducedMotion: boolean, world?: GuideWorld, collision?: CollisionWorld): void {
@@ -82,9 +98,15 @@ export class Wayfinding {
     world: GuideWorld = z > ENTRANCE_DOOR[2] ? 'exterior' : 'interior',
     collision?: CollisionWorld,
   ): void {
-    if (!this.target) return;
-    const destination = guideDestination(world, this.target)!;
-    const isFinal = world === 'interior' || this.target === MUSEUM_ENTRANCE_TARGET;
+    const tour = this.tour;
+    if (!this.target && !tour) return;
+    if (tour && (world !== 'exterior' || !collision)) {
+      this.group.visible = false;
+      this.origin = null;
+      return;
+    }
+    const destination = tour?.destination ?? guideDestination(world, this.target!)!;
+    const isFinal = Boolean(tour) || world === 'interior' || this.target === MUSEUM_ENTRANCE_TARGET;
     const arrivalRadius = this.target === MUSEUM_ENTRANCE_TARGET ? 1.6 : 2.6;
     if (isFinal && Math.abs(y - destination[1]) < 1.25
       && Math.hypot(x - destination[0], z - destination[2]) < arrivalRadius) {
@@ -97,7 +119,9 @@ export class Wayfinding {
     const origin = this.origin;
     if (world !== this.world || !origin || Math.hypot(x - origin[0], y - origin[1], z - origin[2]) >= 1.1) {
       this.origin = [x, y, z];
-      this.route = planVisitorRoute(world, this.origin, this.target, collision);
+      this.route = tour
+        ? followPlannedExteriorReturnTour(this.origin, tour.route, collision!)
+        : planVisitorRoute(world, this.origin, this.target!, collision);
       this.world = world;
     }
     this.group.visible = this.route.length >= 2;
@@ -136,6 +160,7 @@ export class Wayfinding {
     this.group.removeFromParent();
     this.group.clear();
     this.markers.length = 0;
+    this.tour = null;
     this.route = [];
   }
 }

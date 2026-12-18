@@ -14,15 +14,17 @@ async function drive(page: Page, ticks: number, target: readonly [number, number
   return page.evaluate(({ ticks, target }) => {
     const app = window.__museum!;
     const out: { t: number; x: number; y: number; z: number; grounded: boolean }[] = [];
-    let rescues = 0, minY = Infinity, lastY = app.player.position.y;
+    let rescues = 0, minY = Infinity;
     for (let t = 0; t < ticks; t++) {
       const p = app.player.position;
       if (target) app.player.yaw = Math.atan2(-(target[0] - p.x), -(target[1] - p.z));
+      const before = p.clone();
       app.fixedUpdate(1 / 60);
       app.variableUpdate(1 / 60);
-      if (p.y > lastY + 5) rescues++;
+      // A shallow rescue moves the visitor horizontally onto real support.
+      // Normal walking never moves two metres in a single physics tick.
+      if (app.player.grounded && (p.y > before.y + 5 || Math.hypot(p.x - before.x, p.z - before.z) > 2)) rescues++;
       minY = Math.min(minY, p.y);
-      lastY = p.y;
       if (t % 30 === 0) out.push({ t: t / 60, x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), grounded: app.player.grounded });
     }
     const p = app.player.position;
@@ -78,6 +80,8 @@ test('a visitor who still lands over the water is returned once to dry land and 
   expect(fall.end[2]).toBeCloseTo(8, 0);
   expect(fall.end[1]).toBeCloseTo(-0.5, 2);
   expect(fall.grounded).toBe(true);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__museum!.activeWorld)).toBe('exterior');
   // The way back: walk west to the island loop path on foot.
   await page.keyboard.down('w');
   const back = await drive(page, 240, [30, 8]);
@@ -85,4 +89,27 @@ test('a visitor who still lands over the water is returned once to dry land and 
   expect(back.rescues).toBe(0);
   expect(back.end[0]).toBeLessThan(40);
   expect(back.grounded).toBe(true);
+});
+
+test('a playable W01 opens a deliberate dive offer instead of retaining the safety rail', async ({ page }) => {
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.cinematic-arrival')).toHaveCount(0);
+  await page.evaluate(() => {
+    const app = window.__museum!;
+    // A load callback is required for readiness, but a dive must only offer
+    // entry: this callback must not run before the visitor confirms.
+    app.pocketRegistry.registerWorld('W01', {
+      readiness: 'verified',
+      load: () => { throw new Error('Dive started without confirmation'); },
+    });
+    app.player.teleport([50, -0.5, 8]);
+  });
+  await page.keyboard.down('w');
+  await drive(page, 600, [93, 0]);
+  await page.keyboard.up('w');
+  const offer = page.getByRole('dialog', { name: 'Lagoon Depths' });
+  await expect(offer).toBeVisible();
+  expect(await page.evaluate(() => window.__museum!.activeWorld)).toBe('exterior');
+  await page.keyboard.press('Escape');
+  await expect(offer).toBeHidden();
 });

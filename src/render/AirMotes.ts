@@ -35,16 +35,18 @@ export class GalleryDust {
         ${HALF_PIXEL}
         varying float vGlint;
         void main() {
-          vec3 box = vec3(13.0, 6.0, 13.0);
           vec3 seed = position;
+          vec3 box = mix(vec3(15.0, 6.5, 15.0), vec3(7.5, 4.2, 7.5), step(seed.x, 0.35));
+          float parallax = mix(0.85, 1.45, step(seed.x, 0.35));
           vec3 drift = vec3(0.05 * time + 0.35 * sin(time * 0.13 + seed.y * 40.0),
                             -0.028 * time + 0.2 * sin(time * 0.21 + seed.x * 31.0),
-                            0.3 * sin(time * 0.11 + seed.z * 47.0));
+                            0.3 * sin(time * 0.11 + seed.z * 47.0)) * parallax;
           vec3 rel = mod(seed * box + drift - cameraPosition, box) - 0.5 * box;
           vec4 mv = viewMatrix * vec4(cameraPosition + rel, 1.0);
           gl_Position = projectionMatrix * mv;
           float depth = max(0.2, -mv.z);
-          gl_PointSize = clamp(mix(0.006, 0.013, seed.z) * projectionMatrix[1][1] * 0.5 * viewportHeight / depth, 1.0, 7.0);
+          float baseSize = mix(0.006, 0.013, seed.z) * mix(0.9, 1.28, step(seed.x, 0.35));
+          gl_PointSize = clamp(baseSize * projectionMatrix[1][1] * 0.5 * viewportHeight / depth, 1.0, 8.0);
           float edge = 1.0 - smoothstep(0.32, 0.5, max(max(abs(rel.x) / box.x, abs(rel.z) / box.z), abs(rel.y) / box.y));
           vGlint = edge * smoothstep(0.5, 1.6, depth) * (0.45 + 0.55 * sin(time * mix(0.5, 1.4, seed.x) + seed.y * 60.0));
         }`,
