@@ -7,7 +7,7 @@ import type { InteractionManager } from '../../interaction/InteractionManager';
 import type { InputManager } from '../../player/Input';
 import type { PlayerController } from '../../player/PlayerController';
 import type { QualitySettings } from '../../render/QualityTiers';
-import type { Passport } from '../../state/Passport';
+import type { Passport, PassportExitOutcome } from '../../state/Passport';
 import type { WorldDirector } from '../../app/WorldDirector';
 import { CollisionWorld } from '../CollisionWorld';
 import type { ZoneId } from '../layout';
@@ -79,6 +79,7 @@ export interface PocketHostAdapter {
   getTransitionController?(): PocketTransitionController | null;
   onPocketStateChange?(): void;
   sayNarration?(clip: PocketNarrationClip): void;
+  onEarnedReturn?(outcome: PassportExitOutcome): void;
 }
 
 export interface DormantAnchorOptions {
@@ -702,6 +703,9 @@ export class PocketWorldHost {
       }
 
       this.host.onPocketStateChange?.();
+      if (opts.reason !== 'abort' && (outcome.stampEarned || outcome.bonusCompleted)) {
+        this.host.onEarnedReturn?.(outcome);
+      }
       if (opts.reason !== 'abort') {
         if (snap.focusedElement?.isConnected) snap.focusedElement.focus({ preventScroll: true });
         if (snap.pointerLocked && !this.host.isContextLost() && (typeof document === 'undefined' || !document.hidden)) {

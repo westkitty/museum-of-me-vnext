@@ -292,4 +292,3 @@ describe('NarrationDirector rules', () => {
     expect(sp.said.filter((id) => id === 'ctl-20')).toHaveLength(1);
   });
 });
-

@@ -74,7 +74,7 @@ import { isPocketPortalControlId, type HostWorldId } from '../world/pocket/types
 import { WorldDirector, type WorldId } from './WorldDirector';
 import type { AuthorableSceneRegistry } from '../workshop/AuthorableSceneRegistry';
 import { NarrationPlayer } from '../audio/NarrationPlayer';
-import { localPreviewNarrationCatalog, publishedNarrationCatalog } from '../audio/narrationSources';
+import { publishedNarrationCatalog } from '../audio/narrationSources';
 import { NarrationTriggers } from './NarrationTriggers';
 import { NarrationPreloader } from '../audio/NarrationPreloader';
 import { MUSEUM_SCORE_ASSET_ID, MuseumScore } from '../audio/MuseumScore';
@@ -343,6 +343,7 @@ export class App implements LoopCallbacks {
     // Exterior world context: island terrain, shoreline, water, lanterns, and outdoor collider
     this.exteriorWorld = new ExteriorWorld(this.renderer.quality.tier, this.assets);
     this.renderer.scene.add(this.exteriorWorld.root);
+    this.exteriorWorld.livingMuseum.connect(this.passport);
     this.exteriorWorld.root.add(this.wayfinding.group);
     this.secrets.attachObjects('exterior', this.exteriorWorld.root, this.exteriorWorld.scope,
       (id, control) => this.interaction.register(id, control));
@@ -396,6 +397,7 @@ export class App implements LoopCallbacks {
         this.narration.registerClip(clip);
         void this.narration.playOnce(clip.id);
       },
+      onEarnedReturn: (outcome) => this.ui?.presentEarnedReturn(outcome),
     });
     this.registerPocketAnchors();
     this.longFrames.start();
@@ -472,9 +474,6 @@ export class App implements LoopCallbacks {
     };
     this.removeAudioUnlock = removeUnlock;
     for (const type of ['keydown', 'pointerdown', 'touchstart'] as const) window.addEventListener(type, unlock, true);
-    void localPreviewNarrationCatalog(window.location.search)
-      .then((catalog) => { if (catalog && !this.disposed) this.narration.setCatalog(catalog); })
-      .catch((error) => console.warn('[Narration] local preview unavailable', error));
     this.lifecycle = new Lifecycle(this.loop, this.input, this.renderer, () => this.preferences, (message) => {
       this.ui.hud.announce(message);
     }, () => !this.ui.fullWeasel.isOpen, (reason) => {

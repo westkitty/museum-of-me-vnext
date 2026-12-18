@@ -25,6 +25,3 @@ validation/reports/*.json
 
 # Device performance runs (npm run perf:device)
 perf-results/
-
-# Private local narration preview (real takes; never committed or published).
-src/assets/audio/narration-local/

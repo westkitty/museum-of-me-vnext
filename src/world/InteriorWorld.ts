@@ -8,6 +8,7 @@ import { GalleryDust } from '../render/AirMotes';
 import { landscapeClock } from '../render/LandscapeShading';
 import { FlightPadAtmosphere } from './FlightPadAtmosphere';
 import { TestLabDoor } from './TestLabDoor';
+import { InteriorForgeRewards } from './InteriorForgeRewards';
 import { installExhibits } from '../exhibits';
 import { StreamingManager } from '../exhibits/StreamingManager';
 import { SourceArtwork } from './SourceArtwork';
@@ -47,6 +48,7 @@ export class InteriorWorld {
   /** W07's museum anchor: the sealed test lab at the back of the Local Systems wing. */
   testLabDoor!: TestLabDoor;
   private testLabAnchorOff: (() => void) | null = null;
+  private forgeRewards: InteriorForgeRewards | null = null;
   streaming!: StreamingManager;
   sourceArtwork!: SourceArtwork;
   sourceVisitors!: SourceVisitors;
@@ -120,6 +122,8 @@ export class InteriorWorld {
 
     this.testLabDoor = this.measureBuildStage('test-lab-door', () => new TestLabDoor(this.scope));
     this.root.add(this.testLabDoor.group);
+    this.forgeRewards = new InteriorForgeRewards(this.scope, this.root, this.testLabDoor.control);
+    this.forgeRewards.connect(this.app.passport);
     this.testLabAnchorOff = this.app.attachTestLabAnchor?.(this.testLabDoor.control) ?? null;
     await yieldBudget.checkpoint();
 
@@ -357,6 +361,7 @@ export class InteriorWorld {
 
   fixedUpdate(dt: number, fixedEye: readonly [number, number, number], currentZone: ZoneId): void {
     if (this.runtimeState !== 'active') return;
+    this.forgeRewards?.update(dt, this.app.preferences.reducedMotion);
     // First: the WorldsVault seam acts in the same fixed step that moved the visitor.
     this.worldsVault?.fixedUpdate(dt);
     this.streaming.updateActive(dt, fixedEye);
@@ -424,6 +429,8 @@ export class InteriorWorld {
   }
 
   dispose(): void {
+    this.forgeRewards?.dispose();
+    this.forgeRewards = null;
     this.testLabAnchorOff?.();
     this.testLabAnchorOff = null;
     this.cinema?.dispose();

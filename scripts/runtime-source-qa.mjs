@@ -41,7 +41,9 @@ const browser = await chromium.launch({
     ? { executablePath: process.env.MUSEUM_BROWSER_EXECUTABLE } : {}),
   args: ['--use-gl=angle', `--use-angle=${angleBackend}`, '--enable-webgl', '--allow-file-access-from-files'],
 });
-const context = await browser.newContext();
+// Bound pixel fill on the software renderer without changing visitor assertions.
+const context = await browser.newContext(angleBackend === 'metal'
+  ? {} : { viewport: { width: 900, height: 600 } });
 await context.setOffline(true);
 const page = await context.newPage();
 

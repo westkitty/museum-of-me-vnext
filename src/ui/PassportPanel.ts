@@ -3,7 +3,19 @@ import { el } from './dom';
 import type { Passport } from '../state/Passport';
 import type { PocketWorldRegistry } from '../world/pocket/PocketWorldRegistry';
 import type { PocketWorldDefinition, StampedWorldId } from '../world/pocket/types';
+import { exteriorRevealState, MOUNTED_REVEALS } from '../world/exterior/LivingMuseumReveals';
+import { completedFinaleTitle } from '../world/pocket/MuseumReturnFinale';
+import { completedGroundReturnStops, type GroundReturnStop } from '../world/pocket/MuseumReturnTour';
 import './pocket.css';
+
+const INTERIOR_REWARDS = new Set(['W04', 'W07']);
+const EXTERIOR_REWARDS = new Set([...MOUNTED_REVEALS, 'W06', 'W08', 'W09', 'L01']);
+
+export function passportRewardLocation(id: string): 'Visible inside' | 'Visible outside' | 'Complete · reward not installed' {
+  if (INTERIOR_REWARDS.has(id)) return 'Visible inside';
+  if (EXTERIOR_REWARDS.has(id)) return 'Visible outside';
+  return 'Complete · reward not installed';
+}
 
 /**
  * Two-page 10-slot Pocket-World Passport modal (`KeyP`).
@@ -21,6 +33,11 @@ export class PassportPanel extends Panel {
     private readonly isInPocketWorld: () => boolean = () => false,
     private readonly activePocketTitle: () => string | null = () => null,
     private readonly onExitPocket?: () => void,
+    private readonly returnTour?: {
+      outside(): boolean;
+      guideTo(stop: GroundReturnStop): boolean;
+      guideToEntrance(): void;
+    },
   ) {
     super('passport', 'Passport', 'Pocket worlds & stamps');
     this.unbind.push(
@@ -81,6 +98,45 @@ export class PassportPanel extends Panel {
     if (bonus) {
       nodes.push(this.renderBonusCard(bonus));
     }
+
+    const finale = completedFinaleTitle(this.passport);
+    if (finale) {
+      nodes.push(el('section', { class: 'passport-reveals', 'aria-label': finale },
+        el('h3', { text: finale }),
+        el('p', { class: 'panel__note', text: 'Ten stamped worlds and the lighthouse are remembered. The lighthouse remains a bonus, not an eleventh stamp.' }),
+      ));
+    }
+
+    const stops = completedGroundReturnStops(this.passport, MOUNTED_REVEALS);
+    const tour = this.returnTour;
+    if (stops.length && tour && !inPocket && tour.outside()) {
+      nodes.push(el('details', { class: 'passport-reveals' },
+        el('summary', { text: 'Walk the changes outside' }),
+        el('p', { class: 'panel__note', text: 'Choose a viewpoint on foot, in any order. The floor line follows the trails. If you leave the trail, reopen your Passport to choose the stop again.' }),
+        el('ul', {}, ...stops.map((stop) => el('li', {},
+          el('button', {
+            class: 'passport-summary__back', type: 'button', text: stop.label,
+            onclick: () => { if (tour.guideTo(stop)) this.close(); },
+          }),
+        ))),
+        el('button', {
+          class: 'passport-summary__back', type: 'button', text: 'Guide back to the museum entrance',
+          onclick: () => { tour.guideToEntrance(); this.close(); },
+        }),
+      ));
+    }
+
+    const reveals = exteriorRevealState(this.passport);
+    nodes.push(el('details', { class: 'passport-reveals' },
+      el('summary', { text: 'What changed at the Museum?' }),
+      el('p', { class: 'panel__note', text: 'The Museum responds to completed returns, not just visits.' }),
+      el('ul', {}, ...reveals.worlds.map((world) => {
+        const outcome = world.complete
+          ? passportRewardLocation(world.id)
+          : world.visited ? 'Visited · not completed' : 'Not completed';
+        return el('li', { text: world.id + ' · ' + world.title + ': ' + outcome });
+      })),
+    ));
 
     const footerActions: Array<Node> = [
       el('p', {

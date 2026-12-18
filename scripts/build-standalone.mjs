@@ -7,6 +7,7 @@ import { cpSync, mkdirSync, readFileSync, writeFileSync, readdirSync, existsSync
 import { dirname, join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { inlineStandaloneRuntime } from './standalone-inline-runtime.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // STANDALONE_DIST / STANDALONE_OUT let a local rehearsal package a separate
@@ -44,11 +45,16 @@ function walk(dir) {
   return out;
 }
 
-let html = readFileSync(join(dist, 'index.html'), 'utf8');
+// The single Vite module already contains base64 asset URLs. Embedding its
+// bytes directly avoids an additional ~33% data-URL envelope at browser boot.
+const runtime = inlineStandaloneRuntime(readFileSync(join(dist, 'index.html'), 'utf8'),
+  (asset) => readFileSync(join(dist, asset)));
+let html = runtime.html;
 const assets = walk(join(dist, 'assets'));
 const encoded = new Map();
 for (const file of assets) {
   const rel = relative(dist, file).replaceAll('\\', '/');
+  if (rel === runtime.asset) continue;
   const bytes = readFileSync(file);
   encoded.set(rel, `data:${mimeFor(file)};base64,${bytes.toString('base64')}`);
 }
@@ -167,6 +173,6 @@ writeFileSync(outFile, html);
 if (existsSync(embeddedSource)) cpSync(embeddedSource, embeddedOutput, { recursive: true, force: true });
 const digest = createHash('sha256').update(html).digest('hex');
 writeFileSync(join(outDir, 'The_Reliquary_of_Iterative_Becoming.sha256'), `${digest}  The_Reliquary_of_Iterative_Becoming.html\n`);
-console.log(`standalone: wrote ${relative(root, outFile)} (${html.length} bytes)`);
+console.log(`standalone: wrote ${relative(root, outFile)} (${Buffer.byteLength(html)} bytes)`);
 if (existsSync(embeddedSource)) console.log(`standalone: copied ${relative(root, embeddedOutput)} for local embedded artifacts`);
 console.log(`sha256 ${digest}`);

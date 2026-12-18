@@ -94,4 +94,3 @@ describe('MuseumScore', () => {
     expect(f.calls).toEqual([]);
   });
 });
-

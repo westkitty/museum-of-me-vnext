@@ -305,12 +305,32 @@ export class RendererHost {
     }
     this.warmTelemetry.lastTextureInitCpuMs = performance.now() - textureStart;
     const compileStart = performance.now();
-    await this.renderer.compileAsync(root, this.camera, this.scene);
+    const materials = this.renderer.compile(root, this.camera, this.scene);
+    const ready = await this.waitForObjectPrograms(materials);
     this.warmTelemetry.lastCompileWallMs = performance.now() - compileStart;
-    if (this.disposed || this.contextLost) return false;
+    if (!ready || this.disposed || this.contextLost) return false;
     this.warmTelemetry.textures += textures.size;
     this.warmTelemetry.objects += 1;
     return true;
+  }
+
+  private async waitForObjectPrograms(materials: Set<THREE.Material>): Promise<boolean> {
+    // Three's compileAsync timer assumes each original material keeps a current
+    // program. A streamed or abandoned exhibit may dispose it between polls.
+    const { properties } = this.renderer;
+    for (let frames = 0; frames < 600; frames++) {
+      if (this.disposed || this.contextLost) return false;
+      let ready = true;
+      for (const material of materials) {
+        if (!properties.has(material)) return false;
+        const { currentProgram } = properties.get(material) as { currentProgram?: { isReady(): boolean } };
+        if (!currentProgram) return false;
+        if (!currentProgram.isReady()) ready = false;
+      }
+      if (ready) return true;
+      await this.nextFrame();
+    }
+    return false;
   }
 
   /**

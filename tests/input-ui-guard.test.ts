@@ -272,4 +272,3 @@ describe('L replays the narrator, but never from text entry, menus\' controls or
     expect(replay).toHaveBeenCalledTimes(1);
   });
 });
-
