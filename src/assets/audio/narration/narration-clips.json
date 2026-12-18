@@ -1,0 +1,2531 @@
+{
+  "schema": "museum-narration-clips/1",
+  "approvalsSha256": "b58294931227749e63a308becb82b6f9259ad0011f4b387c08bea6498d1ab3d7",
+  "reviewSha256": [],
+  "clips": [
+    {
+      "id": "arr-01",
+      "file": "arr-01.m4a",
+      "sha256": "508c13fc605596a07533b061d5df38228de7032e00183920645c34c9c097d0e9",
+      "bytes": 20275,
+      "caption": "Good evening, and welcome to the Museum of Me. You have arrived on time. Everyone does.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "arr-02",
+      "file": "arr-02.m4a",
+      "sha256": "f1698c2ce9a1a23bb9d280a09e186ff02376f3d22d2db1db51a6d12c129eeec5",
+      "bytes": 21628,
+      "caption": "This museum contains one person, carefully arranged. You'll find the arrangement both thorough and permanent.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "arr-03",
+      "file": "arr-03.m4a",
+      "sha256": "f05623cfa56d3291128ec58c9f701d15845d190abb2e543580189bfc732445f3",
+      "bytes": 24453,
+      "caption": "Perhaps you've noticed it is always night here. That decision was made some time ago, by the appropriate committee.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "arr-04",
+      "file": "arr-04.m4a",
+      "sha256": "d61513e4909a4588fa5cad1568239691736a1b50103511733f5f665db3bcfd50",
+      "bytes": 20275,
+      "caption": "Welcome back. Your previous visit has been noted, and filed, and will not be mentioned again.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "arr-05",
+      "file": "arr-05.m4a",
+      "sha256": "d2fd9530a39bf6285b2f5e8f51f2a7732e830ff194fbce922e706f0e8ce97521",
+      "bytes": 17329,
+      "caption": "Ah. A returning visitor. The Administration encourages this sort of loyalty.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "arr-06",
+      "file": "arr-06.m4a",
+      "sha256": "65e0b5d99a1b035662339ea1871b258710b0e0f1bce499f7790ba6af65861123",
+      "bytes": 23700,
+      "caption": "It has been some time. Not to worry. The exhibits were kept exactly as you left them. Exactly.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "arr-07",
+      "file": "arr-07.m4a",
+      "sha256": "d39449887f597168b87d87edade3bd1ea8ee96fa435b4ff4a125598d02b4e233",
+      "bytes": 16849,
+      "caption": "Thank you for turning on the sound. Narration is a perfectly ordinary part of the visit.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "arr-08",
+      "file": "arr-08.m4a",
+      "sha256": "70f16626b6f69f64578ef233224b211458afff6b52cdbb4b2ffec7c8c95a53f0",
+      "bytes": 19102,
+      "caption": "We've arranged for things to move a little less tonight. Your comfort has been entered into the schedule.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "arr-09",
+      "file": "arr-09.m4a",
+      "sha256": "35167e75af415259c81168c5ba9e26097f24a1952812c7376344ea03b52a7d39",
+      "bytes": 22783,
+      "caption": "Touch-screen visitors, simply slide your finger to look and to walk. The glass will take care of the rest.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "arr-10",
+      "file": "arr-10.m4a",
+      "sha256": "6a885dbcd57ca3c9ebf0f17aa7436736cd1c56c32fab2963b27ecf627c8568c7",
+      "bytes": 23179,
+      "caption": "Use the keys marked W, A, S and D to walk. Your mouse will show you where to look. Look carefully.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "arr-11",
+      "file": "arr-11.m4a",
+      "sha256": "2716e8ceb91adca7ea9d49a5e0978cb0004c6c282fe90ee49f9fb4e3d76d6053",
+      "bytes": 19221,
+      "caption": "Very good. You are now walking. Most visitors find they get the hang of it almost at once.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "arr-12",
+      "file": "arr-12.m4a",
+      "sha256": "53ff673a973d60d7b06a2046f929b476087312095198e46d0a7f26088ddf53a5",
+      "bytes": 19808,
+      "caption": "Notice the moon. It has been placed at a reassuring angle and will remain there for your convenience.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "arr-13",
+      "file": "arr-13.m4a",
+      "sha256": "0edb2e3a46467490fefb8d60def74f2c724cb56e895cfd24800e3dd920c738f4",
+      "bytes": 20292,
+      "caption": "This is the map. Everything you are permitted to visit appears on it. Everything else has been tidied away.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "arr-14",
+      "file": "arr-14.m4a",
+      "sha256": "d58c26ca01dabb540e70fa5dd01e6f19309b82da04b5d4925d824da6f95b70a0",
+      "bytes": 20213,
+      "caption": "Here you may adjust the volume, the motion, and the captions. Adjustments are encouraged, within reason.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "arr-15",
+      "file": "arr-15.m4a",
+      "sha256": "22c744af03bb2103c3e6b22a07aad7841751407ff3420e72101c9a35f38f1830",
+      "bytes": 15523,
+      "caption": "The Guide will answer your questions. It has been trained to answer them politely and completely.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-01",
+      "file": "ctl-01.m4a",
+      "sha256": "c69ab456430e06e74f494f68662f42abf082001b13586ffa09d097857a1cad38",
+      "bytes": 20275,
+      "caption": "A jump! Notice how gravity returns you to the ground. It always does. That is its job.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-02",
+      "file": "ctl-02.m4a",
+      "sha256": "62dab0dc770d143ce6c2468892357bcf20e80f63259dce042419f44cc2ad0e53",
+      "bytes": 23662,
+      "caption": "And a second jump, taken in mid-air. Visitors are advised that this privilege has been granted, not earned.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-03",
+      "file": "ctl-03.m4a",
+      "sha256": "fe7a4c17b73e4f61385ebb72d5a84d7f4ad59062627acdb3eaffc159830b670a",
+      "bytes": 19812,
+      "caption": "You have discovered that you may jump twice. The Administration has discovered this also.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-04",
+      "file": "ctl-04.m4a",
+      "sha256": "bf8152b11082d04d37565058d9ac7e69be1552abeac639ab3650821d3ae95d12",
+      "bytes": 16315,
+      "caption": "Running is permitted. There is no particular hurry, of course. There never is.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-05",
+      "file": "ctl-05.m4a",
+      "sha256": "e22f989c231d45e076da5a887a66ad8b6918a7e067d925ecdaf4491ac2f9b676",
+      "bytes": 17507,
+      "caption": "Taking a rest? Splendid. The museum will wait. It has a great deal of practice.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-06",
+      "file": "ctl-06.m4a",
+      "sha256": "312a307e8ddfe450b02d4c373e60abeac4874dd2e92a095ae698f2afb6c8b539",
+      "bytes": 16132,
+      "caption": "That is a wall. Walls are an important part of any building. They keep things in.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-07",
+      "file": "ctl-07.m4a",
+      "sha256": "44d3929778e275a74adc06b3aa678914a54686b239848439673e456da8786ad2",
+      "bytes": 18682,
+      "caption": "Your visitor menu. Everything you need, and nothing you don't, has been placed within easy reach.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-08",
+      "file": "ctl-08.m4a",
+      "sha256": "2c7db321f4e8f79411800e3037079a245b55a03e8a7e9c19a4fa7830f200d69a",
+      "bytes": 18955,
+      "caption": "The command palette. Type what you want, and the museum will do its very best to find it for you.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-09",
+      "file": "ctl-09.m4a",
+      "sha256": "738e4a9e8594b9112ab0e0ab1a2b801f41d96c5fa3aea0714c8adac9d0fa813b",
+      "bytes": 20803,
+      "caption": "Notice how the exhibit opens for you. Each one has been prepared in advance, as though it knew you were coming.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-10",
+      "file": "ctl-10.m4a",
+      "sha256": "40aaf00bccbc75668f185f8a70bc0f7d59cec30af7edcfa24fcab82fbca6eb58",
+      "bytes": 18559,
+      "caption": "And there you have it. The exhibit returns to its place, none the worse for having been seen.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-11",
+      "file": "ctl-11.m4a",
+      "sha256": "c8633aae0ca5c485871e22f2355ec1d9c5fc26d5fbadf1ea67fc4dc6aa4e8519",
+      "bytes": 18823,
+      "caption": "You've read the whole thing. Most visitors don't. Your attention has been recorded with appreciation.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-12",
+      "file": "ctl-12.m4a",
+      "sha256": "18af494be44ea2ba038d02e01e97ff3b85fd526969bf89ccf1edfd7517ae1193",
+      "bytes": 20061,
+      "caption": "A stamp for your passport! Proof that you were here. The museum keeps its own copy, naturally.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-13",
+      "file": "ctl-13.m4a",
+      "sha256": "5833b9cc1d9e8230679830835adf8df0f2e2064ae132ba18833070e90138ee3f",
+      "bytes": 22490,
+      "caption": "Your passport. It lists where you have been. In time it may also suggest where you ought to go.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-14",
+      "file": "ctl-14.m4a",
+      "sha256": "59b17f03a49ad7d955b1a5f54a0708202a72f9fad25125e64d017410619858a4",
+      "bytes": 15881,
+      "caption": "The journal keeps your notes. Write whatever you like. Everything written here is kept.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-15",
+      "file": "ctl-15.m4a",
+      "sha256": "a7fe5df9971910a5cd09bf7647d9b10b716f0c57f3b3030d4385397a504a562a",
+      "bytes": 22974,
+      "caption": "Captions are now off. Rest assured, the words are still being said. They simply aren't being shown.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-16",
+      "file": "ctl-16.m4a",
+      "sha256": "30da188b88361bb311d265dfc1a2aabf41dfb3378e27dfac0166fd05b2ee7e41",
+      "bytes": 16051,
+      "caption": "The music has been switched off. The quiet you now hear is also part of the museum.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-17",
+      "file": "ctl-17.m4a",
+      "sha256": "dec78d542592bb970a9a7ae744af8c3f6a9057b9782a55eabacbe14bf938a4bc",
+      "bytes": 18823,
+      "caption": "Lower quality selected. Some details have been put away for now. They have not gone far.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-18",
+      "file": "ctl-18.m4a",
+      "sha256": "e71577aa06ec5f9bda44c2783e78db855d5bb4fa8d9c04a2caa1ddae3ea98986",
+      "bytes": 23764,
+      "caption": "Higher quality selected. Notice how much more there is to see. There was always this much. You may look now.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-19",
+      "file": "ctl-19.m4a",
+      "sha256": "b80382a1acfae4a9eb1ab55a1e9bc2fa86adf5a23a6fe1a0f07f1fde150c02c2",
+      "bytes": 16984,
+      "caption": "Full screen. The rest of your computer has been politely asked to wait outside.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ctl-20",
+      "file": "ctl-20.m4a",
+      "sha256": "7f153a763be9a7d6ac2aab834de4093b61c3bcc108a3dff7aac761b4b7bff83d",
+      "bytes": 17503,
+      "caption": "Of course. I'll say it again. Repetition is the foundation of all good instruction.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "plz-01",
+      "file": "plz-01.m4a",
+      "sha256": "4872a4ad415c40a7f92489026989df4848bf9754dfa6ffde4ef931b6b05a1268",
+      "bytes": 19778,
+      "caption": "This is the front plaza. From here, every path leads to the museum. That was the idea.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "plz-02",
+      "file": "plz-02.m4a",
+      "sha256": "f4ae26269eb093eef7f005684bbf8eb583bc9eba9a87e3829c6a4f8e8d296cf7",
+      "bytes": 17817,
+      "caption": "Notice the doors. They open inward. Most of the important doors here do.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "plz-03",
+      "file": "plz-03.m4a",
+      "sha256": "ea53b3648ba3ac5cdd37febed4e24d8b331f020590b6116f08b30cf971702021",
+      "bytes": 22614,
+      "caption": "These waymarkers point the way. Should you lose your way, simply follow them. Everyone eventually does.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "plz-04",
+      "file": "plz-04.m4a",
+      "sha256": "38be5fc773cb52f1e4605ba5849ddf90aa72b3a4d2a3dd050f419725110e58e9",
+      "bytes": 21331,
+      "caption": "Leaving the plaza? Certainly. The island is part of the visit. The museum can see it from here.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "plz-05",
+      "file": "plz-05.m4a",
+      "sha256": "0f36c693053b3cbf4d62b5ad86128e816f8df654fda6ddbe1130c6ab04467e63",
+      "bytes": 16077,
+      "caption": "Welcome back to the plaza. You were not away long. Nobody ever is.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "plz-06",
+      "file": "plz-06.m4a",
+      "sha256": "d5df5d74b16d50f0d6b0c0c4e690c18fa38b1c970e9eba86458a8d8fbcb0a5b3",
+      "bytes": 23078,
+      "caption": "From a distance, the museum looks quite small. This is an effect of distance and should not be relied upon.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "plz-07",
+      "file": "plz-07.m4a",
+      "sha256": "3689f6a859e20b2c23e7d07437f548d24ea6a655ede7bce9b9b276e3ac6292bf",
+      "bytes": 18577,
+      "caption": "A little weather. It was scheduled for this evening and has arrived precisely as planned.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "plz-08",
+      "file": "plz-08.m4a",
+      "sha256": "d3501e017347f34b70e0c27017325b174c2bac5443b251b9e88f96b608566296",
+      "bytes": 18031,
+      "caption": "The plaza is a fine place to stand and think. Thinking is permitted throughout the grounds.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "plz-09",
+      "file": "plz-09.m4a",
+      "sha256": "13e06fb24d3be83d7fa8f9e678e800a2a06fbd57846de4221f55db87bb93391b",
+      "bytes": 21991,
+      "caption": "The outer wall has stood here since the museum was opened. It is in excellent condition. It was built to be.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "plz-10",
+      "file": "plz-10.m4a",
+      "sha256": "ca4acc034d12ce00833f277f4ac9df53ce3b70fed100dc01222c446e22d68a18",
+      "bytes": 17557,
+      "caption": "Notice the lanterns. They light the path at night, which, you may have gathered, is always.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "rot-01",
+      "file": "rot-01.m4a",
+      "sha256": "b138b7af1152e991efed87ab9c0064a71725925c3bed09d6f9000052310c1058",
+      "bytes": 22915,
+      "caption": "This is the rotunda. Every wing begins here, and every visitor returns here. It is a very central room.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "rot-02",
+      "file": "rot-02.m4a",
+      "sha256": "42072f5bd00066a0f5f4c10d5c6b6fe2640f35a40c00ef3e7eb81c780842b661",
+      "bytes": 20093,
+      "caption": "Look up. The glass roof lets in the night. It does not let anything else in. That's been seen to.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "rot-03",
+      "file": "rot-03.m4a",
+      "sha256": "c248cc15b13ef07297046ddda725a1a7f5a3133b17d29573d322eda842b95d69",
+      "bytes": 17398,
+      "caption": "You are standing in the exact centre of the museum. Notice how comfortable that feels.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "rot-04",
+      "file": "rot-04.m4a",
+      "sha256": "e56f5c4524832c127bf4e19ee12247e91af3a794c34c48bc4e61b515428d160e",
+      "bytes": 20997,
+      "caption": "Back in the rotunda. You'll find you return here quite often. That is how the floor plan was drawn.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "rot-05",
+      "file": "rot-05.m4a",
+      "sha256": "1ed6d7fdfdb58bab2c5e20b5368fc5f1e1b0bd0fb7f03ad7aaec98db1e1a4a69",
+      "bytes": 20458,
+      "caption": "Each doorway leads to a wing, and each wing holds a part of one life, sorted, labelled, and shelved.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "rot-06",
+      "file": "rot-06.m4a",
+      "sha256": "63f02a29099cfcea14d7cb4e3a7536443257b849c8441b3208e7ea462b154844",
+      "bytes": 21378,
+      "caption": "Three wings visited. You're making excellent progress. Progress is the museum's favourite thing.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "rot-07",
+      "file": "rot-07.m4a",
+      "sha256": "f2a1acbdbe6727e241bc61e6fd72fc2fd13507239d326a542ba7be219abad72c",
+      "bytes": 18034,
+      "caption": "Every wing visited! There you have it. A complete person, observed in a single evening.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "rot-08",
+      "file": "rot-08.m4a",
+      "sha256": "e6047e757eddb4e551af6c1e5f3f11f486e219786732f1ea7b8f71ffef2139f7",
+      "bytes": 18950,
+      "caption": "Some visitors like to pause here and listen. What you hear is the building. It is working normally.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "bal-01",
+      "file": "bal-01.m4a",
+      "sha256": "dc11b4617add36b90e78f8c56829ecf9830d9d9b75ed1ef9f3e856eb90e51106",
+      "bytes": 23303,
+      "caption": "The upper gallery. From here you can see the whole atrium at once. The Administration enjoys this view also.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "bal-02",
+      "file": "bal-02.m4a",
+      "sha256": "ec3dad1ba3d2ad7463c5f3b27976bece229fb57ae7e25a3ac117f4fee93b20ef",
+      "bytes": 20275,
+      "caption": "Notice the railing. It is a sensible height. Please do not test it. It has already been tested.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "bal-03",
+      "file": "bal-03.m4a",
+      "sha256": "ad291a9f4f6f9ca4a7f729822dfa69ce3d7082e87381ed698d62ddf2a562939e",
+      "bytes": 25154,
+      "caption": "From above, the exhibits look orderly. They look orderly from below, too. Order doesn't depend on where you stand.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "bal-04",
+      "file": "bal-04.m4a",
+      "sha256": "4cc821873f5a3a303304ec437acb9a22006a349755dede9d0edd25f0353d56b0",
+      "bytes": 16230,
+      "caption": "The balcony again. A favourite with visitors who like to keep an eye on things.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "bal-05",
+      "file": "bal-05.m4a",
+      "sha256": "0535581e226f392ab4c0c17d0d665f2898b036aae4f01d8eb7ef8812edb94ea6",
+      "bytes": 20011,
+      "caption": "You've walked the whole gallery. Notice that you finished where you started. That is the nature of a circle.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "nor-01",
+      "file": "nor-01.m4a",
+      "sha256": "1573e5bd565d135e98beb267aabe645b682b4c5d4fc908d281a8a555501f51f7",
+      "bytes": 19323,
+      "caption": "The north wing. Here we keep the things that look upward: stars, ideas, and long-range plans.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "nor-02",
+      "file": "nor-02.m4a",
+      "sha256": "1f7da632e42da0b14e505924876bff8285c5760d0381bce9e424900a0d4b7ee3",
+      "bytes": 21991,
+      "caption": "Each object here began as a small idea. With proper care, small ideas grow to fill an entire room.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "nor-03",
+      "file": "nor-03.m4a",
+      "sha256": "10f222b0eee3462b468d8a027850280f0a8bcddad78ed400f33f6fd5f5c09a91",
+      "bytes": 20341,
+      "caption": "You may hear a low tone in this wing. It is the sound the room makes when it is thinking about the sky.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "nor-04",
+      "file": "nor-04.m4a",
+      "sha256": "0083d1b260120d719f0d9adcbb7a8a2ac8c7e4fd6385ed1ee429971a682cb83c",
+      "bytes": 15523,
+      "caption": "The stars appear fixed. They are not. But they are very well managed.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "nor-05",
+      "file": "nor-05.m4a",
+      "sha256": "1f93317fff4e393a1e33156c8b8c991e8781d032ee659406929274d6c58d411f",
+      "bytes": 22322,
+      "caption": "Halfway through the north wing. Notice how the light dims as you go. That is intentional, and quite safe.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "nor-06",
+      "file": "nor-06.m4a",
+      "sha256": "e81ec94583d4f10e65fd8414ee75dd67abe20cc06106cc451ee0575996a2ae27",
+      "bytes": 17526,
+      "caption": "This concludes the north wing. The stars will remain where they are. You need not check on them.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "nor-07",
+      "file": "nor-07.m4a",
+      "sha256": "93112254d720b5e1ea1fcef87b3331abf388bd8c938fd29acb8fa2bc19ad20d9",
+      "bytes": 20807,
+      "caption": "Returning to the north wing. The exhibits are pleased to see you, insofar as an exhibit can be pleased.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "eas-01",
+      "file": "eas-01.m4a",
+      "sha256": "15f7b05221652f7377e3480de5e3625ba4acf2b1a5596db5033401cd5ea431b2",
+      "bytes": 20011,
+      "caption": "The east wing. Here we keep the things that hum: machines, circuits, and patient little programs.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "eas-02",
+      "file": "eas-02.m4a",
+      "sha256": "f0d35dcf8175d971d39c872f97c609447d87e80d7e67985f9f6d04344eae6e9a",
+      "bytes": 15523,
+      "caption": "Every machine in this room was built to do one job. Most of them are still doing it.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "eas-03",
+      "file": "eas-03.m4a",
+      "sha256": "fc28e8ddf923abd20f916d8d77601ffc856e0da33c3ec0d9e9fc496f9a8c3a03",
+      "bytes": 23590,
+      "caption": "You may notice a quiet electrical sound. That is normal. Should it ever stop, you need not be concerned. It won't.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "eas-04",
+      "file": "eas-04.m4a",
+      "sha256": "cd5da7f8294b1a774cdc419f4846f5210af7366fd7f6a0d849332155628525af",
+      "bytes": 21772,
+      "caption": "Observe the screen. It is showing you something. It is also, in its way, showing something about you.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "eas-05",
+      "file": "eas-05.m4a",
+      "sha256": "382e9c658594d61a036b74614d482636e504b6206998aaa4ed24d73e29e233c8",
+      "bytes": 20434,
+      "caption": "Halfway through the east wing. The machines here have never needed a holiday. They don't know what one is.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "eas-06",
+      "file": "eas-06.m4a",
+      "sha256": "dcd3dffbbc7420ee07ae1869265738d24869df0cb06b09f7c3a8a3454acf2aee",
+      "bytes": 20011,
+      "caption": "This concludes the east wing. The machines will carry on without supervision. They prefer it.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "eas-07",
+      "file": "eas-07.m4a",
+      "sha256": "019a552592755cd50ce5cd67ea7e9832651d3dd56eedbe5a1c83d88a5b552603",
+      "bytes": 18037,
+      "caption": "The east wing again. Everything has been running perfectly in your absence, as it always does.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "sou-01",
+      "file": "sou-01.m4a",
+      "sha256": "65a5afbc82f5cab5f6743534b8e8d6775710019e7dfbcb91683e75d42d80e289",
+      "bytes": 19339,
+      "caption": "The south wing. Warm rooms, busy hands. Here we keep the things that were made with other people.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "sou-02",
+      "file": "sou-02.m4a",
+      "sha256": "636423cbe0976bb6305c7ded8f3c47e146aad0a7fd2ca1469fd7219727692a28",
+      "bytes": 23475,
+      "caption": "Many of these projects began as a conversation. Notice how a conversation, properly kept, becomes an object.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "sou-03",
+      "file": "sou-03.m4a",
+      "sha256": "34c4e1c9f5df219137851baf45a8ad50f4da0f828a507df590e982069b649c3f",
+      "bytes": 19964,
+      "caption": "In the distance you may hear activity. That is the sound of work being done. It need not concern you.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "sou-04",
+      "file": "sou-04.m4a",
+      "sha256": "81a71578b7e2a3e1e121336b53ee956728fcefc84d2f7f0df667a5b6632df54c",
+      "bytes": 19586,
+      "caption": "People worked together on this. Cooperation is the most efficient arrangement known to science.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "sou-05",
+      "file": "sou-05.m4a",
+      "sha256": "ba1f5e52ab2732550f3a929b86a1a3adf89bcf8814ef1c36132cdae346e07681",
+      "bytes": 21738,
+      "caption": "Halfway through the south wing. You'll find it is warmer here. The temperature has been set for your benefit.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "sou-06",
+      "file": "sou-06.m4a",
+      "sha256": "8216475c120b57ddbac0a6d43ba341a92189ca01d0fb101ca21a9a6afa8f4ced",
+      "bytes": 19250,
+      "caption": "This concludes the south wing. The activity you heard will continue. It has nowhere else to be.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "sou-07",
+      "file": "sou-07.m4a",
+      "sha256": "6f92b5011a18564f831eef4db87693c2b176abf8fd6f24ab985fa017044eab99",
+      "bytes": 18103,
+      "caption": "Welcome back to the south wing. Nothing has been moved. Well. Nothing important.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "wes-01",
+      "file": "wes-01.m4a",
+      "sha256": "36b579d15af8a297e3c4f346ffcf215b20044ab562c51bc92ccd8ae5588bf5a3",
+      "bytes": 19219,
+      "caption": "The west wing. Paper, wood, and near silence. Here we keep the things that were written down.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "wes-02",
+      "file": "wes-02.m4a",
+      "sha256": "e3edb308b3df3f277708890d8a3c6d01014eb65b6e546963d1c436482d0a22ad",
+      "bytes": 21884,
+      "caption": "Everything written here was written for a reason. Some reasons have since been forgotten. The writing remains.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "wes-03",
+      "file": "wes-03.m4a",
+      "sha256": "48b7cad917228a8c61802175f98865312ba4bfcd0a87ec0adf0e03214dcf2b73",
+      "bytes": 18940,
+      "caption": "Notice how quiet it is. The west wing is the quietest wing. We asked it to be.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "wes-04",
+      "file": "wes-04.m4a",
+      "sha256": "1391b3a79a9fbae9dc410052e053cd23d2b064ec5e0a65246b10ee2e20eb2017",
+      "bytes": 24235,
+      "caption": "Bookcases are a reliable way to store a great deal of thought in a very small space. Notice how neatly it fits.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "wes-05",
+      "file": "wes-05.m4a",
+      "sha256": "89a9841f283b26089eddf4e54f0a7e82fd4345da0d7fb84cbb9f23b4423508bc",
+      "bytes": 21518,
+      "caption": "Halfway through the west wing. Feel free to read. Reading is a perfectly ordinary activity, even here.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "wes-06",
+      "file": "wes-06.m4a",
+      "sha256": "da9cd7fa95a9fc1d217ad646601b83cfe8ef3f759e1b7fd21ecc0a5f7b8fe209",
+      "bytes": 18823,
+      "caption": "This concludes the west wing. The pages will stay exactly where they are. They have been asked to.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "wes-07",
+      "file": "wes-07.m4a",
+      "sha256": "b4d3ad34a64b3b580a80d4407026f9ee04cf84e4e2fdc7a08fb96d34b59053df",
+      "bytes": 18619,
+      "caption": "The west wing again. You may find you remember more of it this time. That's to be expected.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "med-01",
+      "file": "med-01.m4a",
+      "sha256": "65b22739189a18f9cb4fd410f11fbf04fbfe69164b7ea65d60352c18faa4d7c2",
+      "bytes": 21011,
+      "caption": "The media wing. Sound, pictures, and moving images. Here we keep the things that were recorded.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "med-02",
+      "file": "med-02.m4a",
+      "sha256": "3b53e17daa6332e2a84fa80d7383c16cbf2309b9a6de50a07672061db7f97f5d",
+      "bytes": 19747,
+      "caption": "Everything recorded can be played back. Notice how the past behaves itself when it is played back.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "med-03",
+      "file": "med-03.m4a",
+      "sha256": "b0645cc8e6d014abb20d2ce0e4ad680762a98f81094c654dc9b060f41db45d60",
+      "bytes": 24014,
+      "caption": "This room has been treated to absorb sound. Anything you say here will go no further. Almost no further.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "med-04",
+      "file": "med-04.m4a",
+      "sha256": "cc8d38460f2e04bf6af5cd4b97cc3d6a3d371b312c052507f8f10d0b04fe9326",
+      "bytes": 23094,
+      "caption": "Observe the moving picture. It moves exactly the same way every time. That is what makes it reliable.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "med-05",
+      "file": "med-05.m4a",
+      "sha256": "f92ac1f142217da5bd5b03c2754a935e89ef66b3e99599c483f4aab85236fe51",
+      "bytes": 20803,
+      "caption": "Halfway through the media wing. Some visitors find themselves wanting to make something. That impulse is normal.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "med-06",
+      "file": "med-06.m4a",
+      "sha256": "2d799088ffe9d3d8cb652253bafe2c7c3193526bc9f295cd552f8ad5dd6d7055",
+      "bytes": 20275,
+      "caption": "This concludes the media wing. The recordings will wait to be played again. They are very patient.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "med-07",
+      "file": "med-07.m4a",
+      "sha256": "ed6ef9f752941fd46a4d37a9f461aa3577752448db6a7342aef8332dbc8136c3",
+      "bytes": 18123,
+      "caption": "Back in the media wing. You'll notice the pictures haven't changed. Pictures rarely do.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "inf-01",
+      "file": "inf-01.m4a",
+      "sha256": "961d2aa743e56ca7b2e2c9663463623c599c7303b40fd76eed391fa5eae0b4d9",
+      "bytes": 16131,
+      "caption": "The infrastructure wing. This is where we keep the things that keep everything else running.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "inf-02",
+      "file": "inf-02.m4a",
+      "sha256": "59441759cd6e767250cd5a03a92b997d6561dc1590f4b30adaa13f67a1212f18",
+      "bytes": 24068,
+      "caption": "Pipes, wires, and systems. Not glamorous, perhaps. But remove them, and notice how quickly the rest stops.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "inf-03",
+      "file": "inf-03.m4a",
+      "sha256": "e07b7c3e709491c9bb29671f3cadff1edb4f2eb55d4d47e0a8a2f0b5a507407f",
+      "bytes": 22558,
+      "caption": "That low hum is the museum's machinery. It has been running since the doors first opened. It has not stopped once.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "inf-04",
+      "file": "inf-04.m4a",
+      "sha256": "9fd3755c1b9e19dc3d77441f0f0216aa5eac3f82b5e55f511efd121a9fb09b46",
+      "bytes": 24763,
+      "caption": "A diagram shows how the parts connect. Every part has a place. Every place has a part. That's efficiency.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "inf-05",
+      "file": "inf-05.m4a",
+      "sha256": "49766f0204a3164bb62a45404ce910ee02757318eb8402b67643bb49cf15a6da",
+      "bytes": 22695,
+      "caption": "Halfway through the infrastructure wing. You are now quite close to the workings of the building. Please do not touch them.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "inf-06",
+      "file": "inf-06.m4a",
+      "sha256": "bf8f83f8ec1ba9deeb20c0f1f04bff0341208763958ce7bc682a1d14b7a93977",
+      "bytes": 22398,
+      "caption": "This concludes the infrastructure wing. The machinery will continue without you. It always has.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "inf-07",
+      "file": "inf-07.m4a",
+      "sha256": "382d7a959e68efe60569889401f55afe26f3ad0fece0316fc3c30deea2442375",
+      "bytes": 20226,
+      "caption": "The infrastructure wing again. A visitor who likes to see how things work. The Administration approves.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "san-01",
+      "file": "san-01.m4a",
+      "sha256": "832719fdac95e96be137976aa1f348d9142ca0dbbece5cb6678cfc986c523134",
+      "bytes": 14863,
+      "caption": "The sanctuary. This room has been set aside for quiet. I'll keep this short.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "san-02",
+      "file": "san-02.m4a",
+      "sha256": "40da5cef2b0ff31b0bcafc1f0212a667ea6543fa64dbcb923edf48b1e6215cd0",
+      "bytes": 18559,
+      "caption": "You may stay as long as you like. The sanctuary does not keep track of time. We do that for it.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "san-03",
+      "file": "san-03.m4a",
+      "sha256": "1f7973073ef4866b9f6dac26583397cd3a52c728ad9932a590b9f2e2127cd62c",
+      "bytes": 13015,
+      "caption": "Very good. Stillness is a skill. You appear to have it.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "san-04",
+      "file": "san-04.m4a",
+      "sha256": "b9c3e7c369188b6d1dc7a8c5afed4bf912269ec2df8ce630563ccfb73dd4dfb5",
+      "bytes": 19569,
+      "caption": "Back in the sanctuary. Many visitors return here. It's one of the few rooms that asks nothing of you.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "san-05",
+      "file": "san-05.m4a",
+      "sha256": "15397c77f71cf7bfb3a5d51f54c65b0f21a0c5d4cdbc51d0aec65ff5fe29f681",
+      "bytes": 15828,
+      "caption": "Leaving the quiet room. The rest of the museum is still here. It waited.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "san-06",
+      "file": "san-06.m4a",
+      "sha256": "343d3a7b5e76c7a90522a09e96e1bd8cac9500470b8f8bcb9349aa0d759045fa",
+      "bytes": 20230,
+      "caption": "You have seen everything and then come here to rest. That is the correct order. Well done.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "cin-01",
+      "file": "cin-01.m4a",
+      "sha256": "75938d064bd3be891d0ae877c99db6b82d56a5782eabe65e207081908d486560",
+      "bytes": 19483,
+      "caption": "The museum cinema. Please take a seat. The films here are short, and they always end.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "cin-02",
+      "file": "cin-02.m4a",
+      "sha256": "60a0e9495430608588dd7fd9c576e4bb194f27e9e1ae54fa8f52ff0cb5081e31",
+      "bytes": 18832,
+      "caption": "In a moment, the lights will dim. This is perfectly normal. They will come back on afterward.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "cin-03",
+      "file": "cin-03.m4a",
+      "sha256": "83e5f3cfc93df68e7fc935753215e3d6c2796824a6988f57b084fb101771a96a",
+      "bytes": 12619,
+      "caption": "Another film. Splendid. Please continue to face forward.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "cin-04",
+      "file": "cin-04.m4a",
+      "sha256": "e4562c8e462e4d31ab0528930efe25ef0b5cb2e4f5858a5a85ef1ebf17fa8e48",
+      "bytes": 21491,
+      "caption": "And there you have it. A film, from beginning to end. Notice how the ending arrived exactly on time.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "cin-05",
+      "file": "cin-05.m4a",
+      "sha256": "0444c0358b302d00b9561b4b87dedc91fcefcd167d627508ec799b1fa5dad738",
+      "bytes": 21578,
+      "caption": "Leaving early? That's quite all right. The film will finish without you. Films are dependable in that way.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "cin-06",
+      "file": "cin-06.m4a",
+      "sha256": "86633bba2ae78ea89936528636cb7a547bb2bacf5b86abe483eb4de7ea6e228a",
+      "bytes": 17490,
+      "caption": "Three films. You are becoming quite an audience. The cinema appreciates a regular.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "cin-07",
+      "file": "cin-07.m4a",
+      "sha256": "2eaf242b7f0df566abac601d77d5f7c7319fc840102db5c0b03b0fec884924f4",
+      "bytes": 22783,
+      "caption": "An empty cinema is a restful place. Notice the carpet. It absorbs footsteps, and most other things.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "cin-08",
+      "file": "cin-08.m4a",
+      "sha256": "cddc72a755d3df9c6ff3b02cf6ede030d65a0f5301cfd6582ff2f8fd01cce7ef",
+      "bytes": 18295,
+      "caption": "Thank you for visiting the cinema. Your eyes will adjust shortly. They always do.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "lgt-01",
+      "file": "lgt-01.m4a",
+      "sha256": "e9da8db2d24836f05569128728d891fcd43222697fd7b5d638e4b82c4c5aec03",
+      "bytes": 22886,
+      "caption": "The lighthouse. It guides ships safely to the island. No ship has ever left. That's how good it is.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "lgt-02",
+      "file": "lgt-02.m4a",
+      "sha256": "e5b9c32419e8466102bf46e7e39573ddb1f52430fed58bea85ed307982088f12",
+      "bytes": 21926,
+      "caption": "The stairs go up. At the top, there is a view. Climbing is the usual method of getting from one to the other.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "lgt-03",
+      "file": "lgt-03.m4a",
+      "sha256": "45273f950e18c0ffc5bf7d63db2cf1278e201139ecdd376a9dffd67c01223f63",
+      "bytes": 23963,
+      "caption": "Halfway. Notice how the island gets smaller as you rise. It will return to its normal size when you come down.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "lgt-04",
+      "file": "lgt-04.m4a",
+      "sha256": "9409145a1d564f608dd91107224cc360c113ecc2f392d4d9e84d424e72371b39",
+      "bytes": 22517,
+      "caption": "The top of the lighthouse. From here you can see the whole island, and the island, in turn, can see you.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "lgt-05",
+      "file": "lgt-05.m4a",
+      "sha256": "66b0cef9e7dd2577ccfda4e677d048cd26b81272b5a96d9f2472d50380df1cf9",
+      "bytes": 21067,
+      "caption": "Observe the beam. It turns all night, every night. It has never once been asked to stop.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "lgt-06",
+      "file": "lgt-06.m4a",
+      "sha256": "75c283f5b21a2bdf1ffb82f1657c2735c9f6b3d4395e78c97cd250f271bfcb9b",
+      "bytes": 21463,
+      "caption": "Beyond the island is the ocean. Beyond the ocean, more ocean. The arrangement is quite complete.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "lgt-07",
+      "file": "lgt-07.m4a",
+      "sha256": "ab27c81bb6ff4f2d9f5a9df833ab4604dca56815d29962cfeadf53a87d2b9535",
+      "bytes": 24235,
+      "caption": "Back at the top. Some visitors climb more than once. The view is the same, which is the reassuring part.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "lgt-08",
+      "file": "lgt-08.m4a",
+      "sha256": "fc935677d1e28443402f87877bcdeea7a4fad6683ac7af4429581cb884629587",
+      "bytes": 18559,
+      "caption": "This is the great lens. It is not open to visitors yet. Arrangements are being made.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "obs-01",
+      "file": "obs-01.m4a",
+      "sha256": "9ea9ab9d648a1f7bf917ab27121308b32a097727195b8d7ccf5358fa557b8b4c",
+      "bytes": 17107,
+      "caption": "The observatory. Here the sky is studied, measured, and kept under observation.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "obs-02",
+      "file": "obs-02.m4a",
+      "sha256": "05649c32fceedf8b2af3103c6670ad99586db50c30f56af51f1495788b687868",
+      "bytes": 23047,
+      "caption": "Notice the telescope. It brings distant things closer. Not physically, of course. Not yet.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "obs-03",
+      "file": "obs-03.m4a",
+      "sha256": "a979fd0281360646ea2066a9f928310d24d762a7bb3348948bb08205da891cf0",
+      "bytes": 27403,
+      "caption": "Through the telescope, the stars look larger. They are, in fact, very large. Fortunately, they are also very far away.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "obs-04",
+      "file": "obs-04.m4a",
+      "sha256": "b417d993414af0795338eba32eb01a1bbb3f26ba4b7e734276bdfda845128415",
+      "bytes": 22387,
+      "caption": "Astronomers have watched the sky for thousands of years. The sky has been watching for considerably longer.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:46:14.800Z",
+        "note": null
+      }
+    },
+    {
+      "id": "obs-05",
+      "file": "obs-05.m4a",
+      "sha256": "d3f03306fd8eb42f366413320a7eefdb5fa766d825affbba77967e9a76349be5",
+      "bytes": 19747,
+      "caption": "The moon, at close range. Notice it has not moved. We find that very encouraging.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "obs-06",
+      "file": "obs-06.m4a",
+      "sha256": "73a7d383d853503e76cf9b47039de304b5f0abeb2abb55cc0bbc2da92f5832fd",
+      "bytes": 18823,
+      "caption": "Back at the observatory. The sky has been kept just as you left it. There were no incidents.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "obs-07",
+      "file": "obs-07.m4a",
+      "sha256": "7f347d1418afcfc64e1c972066acaaf0be914a05ed7f3a626ddeee1cfaa254ba",
+      "bytes": 16183,
+      "caption": "Leaving the observatory. Please remember: the stars are in good hands.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "lag-01",
+      "file": "lag-01.m4a",
+      "sha256": "6c1250a12bb686852be76ae4f24566aa727949cdf4f8d06af728c7294124cccd",
+      "bytes": 24499,
+      "caption": "The lagoon. Calm, clear, and quite deep. You'll find the water is the main attraction here.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "lag-02",
+      "file": "lag-02.m4a",
+      "sha256": "1b36ee1506a468be49d90f7b740a761a60d56889d2f96bd4199e5e68c39fa659",
+      "bytes": 20476,
+      "caption": "Visitors are invited to dive in. It's the recommended way in. In fact, it's the only way in.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "lag-03",
+      "file": "lag-03.m4a",
+      "sha256": "65616be1b8e69daf1b1abaf3494fe69bf3983213b9d602427eed30d138b0fa1f",
+      "bytes": 22387,
+      "caption": "The lagoon is not yet open for diving. Preparations are underway beneath the surface. Please check back.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "lag-04",
+      "file": "lag-04.m4a",
+      "sha256": "70b5f769d228c79c42ee8073405f194cbdc714764d796502eb1067959bef07dc",
+      "bytes": 26743,
+      "caption": "Ah. A temporary barrier. It's there to stop accidental entry. Entry, when it happens, should be on purpose.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:46:25.122Z",
+        "note": null
+      }
+    },
+    {
+      "id": "lag-05",
+      "file": "lag-05.m4a",
+      "sha256": "1e2d3d2b1d8886153d7316142412b3d29152f1f497fe969f7cd74eb79a28d570",
+      "bytes": 20275,
+      "caption": "Notice how still the water is. Something down there is waiting for you. It has been very patient.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "lag-06",
+      "file": "lag-06.m4a",
+      "sha256": "eb16a6cfd0d9cf35c87c7d31771d5e65e516c6a8d8f9600fd441bf47ca56f62e",
+      "bytes": 15905,
+      "caption": "A fine dive. Don't worry about breathing. That has already been taken care of.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:46:32.183Z",
+        "note": null
+      }
+    },
+    {
+      "id": "lag-07",
+      "file": "lag-07.m4a",
+      "sha256": "317c53926e9907f849fb30b5a5d463fb0d4c423337b9137300ea9ea8a53cb621",
+      "bytes": 21067,
+      "caption": "Welcome to the Lagoon Depths. You'll notice the pressure is perfectly comfortable. We adjusted it for you.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "lag-08",
+      "file": "lag-08.m4a",
+      "sha256": "a0942a75c3aa1d8c07efeae9a0c0136765d0bc8819980dbf0ff6a3886013c887",
+      "bytes": 19087,
+      "caption": "And back to the surface. Everything you saw below will remain below. It's well looked after.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:46:40.316Z",
+        "note": null
+      }
+    },
+    {
+      "id": "lag-09",
+      "file": "lag-09.m4a",
+      "sha256": "f3cec3eb0a75952396f5779f5adbb14d0f8f41e7d0b34816047249bdea8fe1e6",
+      "bytes": 20803,
+      "caption": "The lagoon again. You'll find the water hasn't moved. It's waiting, as water does.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "lag-10",
+      "file": "lag-10.m4a",
+      "sha256": "493ebeaa21de5ec2504a55ebcb58270850e89337e2400b1330811ff88cce9646",
+      "bytes": 25159,
+      "caption": "Still on the edge? That's quite natural. Most visitors hesitate. Most visitors eventually go in.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "lag-11",
+      "file": "lag-11.m4a",
+      "sha256": "5c92443ea70c7e7b5a8af9aa1b07ce47433fbec7390f6c2d8889ee92a1c9166b",
+      "bytes": 23575,
+      "caption": "Observe the fish. They seem quite content. They have been in the lagoon for a long time, and they are not leaving.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "lag-12",
+      "file": "lag-12.m4a",
+      "sha256": "2953b40e2a15d3772418efb9e44683a8ef481ed2b2f6b1643b8f9b909346d194",
+      "bytes": 21449,
+      "caption": "The fireflies gather near the water at night. Nobody asked them to. Some things simply know where to be.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:46:49.306Z",
+        "note": null
+      }
+    },
+    {
+      "id": "tre-01",
+      "file": "tre-01.m4a",
+      "sha256": "41fa1423cb903fb0687e93086264491d2ab0dbac2b0f9f7bd1ead5f8166e4360",
+      "bytes": 16989,
+      "caption": "The Ancient Tree. It was here before the museum, and it has agreed to stay.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "tre-02",
+      "file": "tre-02.m4a",
+      "sha256": "492eb6a25605386822703125e057194fee8520604e896d7a4409f67383cff648",
+      "bytes": 23707,
+      "caption": "Notice the roots. They spread a long way underground, beneath paths, walls, and possibly your feet.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "tre-03",
+      "file": "tre-03.m4a",
+      "sha256": "79fdaadb748316f25ab0456562aa322a12732a07d4a9046d1ceb111425649a60",
+      "bytes": 18163,
+      "caption": "Fireflies! Each one makes its own light. A thoroughly efficient insect.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "tre-04",
+      "file": "tre-04.m4a",
+      "sha256": "d845c0ac0498810c5fc43bebdd541629e1832b441cd679c94ba8578cf8d7cc07",
+      "bytes": 23311,
+      "caption": "Stand still, and they'll drift around you. They mean no harm. They simply like to be near warm things.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "tre-05",
+      "file": "tre-05.m4a",
+      "sha256": "96cd2dfe2d5d3b38681881ffa958b0c03d706e5c15fb218097333bfb3a654266",
+      "bytes": 20011,
+      "caption": "Many visitors find this the most peaceful spot on the island. That is by design. Everything is.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "tre-06",
+      "file": "tre-06.m4a",
+      "sha256": "822f9aef89466a750e668ee1a7300d384d32a82601cc55199de0f8b7f2979e95",
+      "bytes": 16315,
+      "caption": "The Ancient Tree again. It doesn't appear to have grown. It doesn't need to.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "tre-07",
+      "file": "tre-07.m4a",
+      "sha256": "6de37881e57c97b671aadb96a99a5cf17106c69c7f321e1e79708a41f1f6b995",
+      "bytes": 21331,
+      "caption": "The fireflies are resting tonight. They'll keep glowing, but they'll stay where they are. Very considerate of them.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "sky-01",
+      "file": "sky-01.m4a",
+      "sha256": "b12a130ff46ceb08d4d79e46c8b63db078c5796dbdb8aa92b1a27f2465d14c35",
+      "bytes": 25159,
+      "caption": "There! A shooting star. A small piece of rock burning up as it falls. Perfectly harmless at this distance.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "sky-02",
+      "file": "sky-02.m4a",
+      "sha256": "0ead7f5cc633d8ff08cab13c2c3c73c02d9a0606932582ce7f3b03227fcbb83f",
+      "bytes": 17923,
+      "caption": "Another one. They arrive fairly regularly here. Someone, somewhere, keeps a schedule.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "sky-03",
+      "file": "sky-03.m4a",
+      "sha256": "3aef4c38b0603f5e08a33321f0cd3b94c9987d6aadc7ec2e54b8a62740adef85",
+      "bytes": 21093,
+      "caption": "Perhaps you've noticed that the stars here are unusually bright. We took the liberty of turning them up.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "sky-04",
+      "file": "sky-04.m4a",
+      "sha256": "b2d10e6c375544938310e84bf5e2b1ed9ddd5b93ca37d72918b6f2d884a18bd7",
+      "bytes": 18295,
+      "caption": "The moon is always full on the island. Visitors seem to prefer it. We prefer it too.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "sky-05",
+      "file": "sky-05.m4a",
+      "sha256": "2903c41c8b0995f9527476f791aaa5df7ba5104d312e283033355c0ea0fbebec",
+      "bytes": 19747,
+      "caption": "From up here, the shooting stars seem closer. They are not. You may relax.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "sky-06",
+      "file": "sky-06.m4a",
+      "sha256": "de42e6cc14e5d11a8da0a92a91d570150b4d03adb828487f4ab5b7dcab52c9b6",
+      "bytes": 16315,
+      "caption": "Ten shooting stars! You have a remarkable eye for things that are leaving.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:46:56.052Z",
+        "note": null
+      }
+    },
+    {
+      "id": "sho-01",
+      "file": "sho-01.m4a",
+      "sha256": "524c393211bb248e6f61c2eb63822835333b5312855ce524bead1b81ff9c4b42",
+      "bytes": 21067,
+      "caption": "The shore. Here the island ends and the ocean begins. The boundary is clearly marked by water.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "sho-02",
+      "file": "sho-02.m4a",
+      "sha256": "706af3e9c9347268f0917f34cb74a574b0f6b923ab8902b19c32a069abd208ae",
+      "bytes": 25027,
+      "caption": "Notice the waves. They come in, and they go out. Then they come in again. It is a very dependable system.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "sho-03",
+      "file": "sho-03.m4a",
+      "sha256": "c604f11d83fcead029cc2af81f23959e78e781fc7a2b461b4d2713c7929076b6",
+      "bytes": 20143,
+      "caption": "The ocean is not part of the visit. Fortunately, the island is large enough to keep you busy.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "sho-04",
+      "file": "sho-04.m4a",
+      "sha256": "141fa0a3c4a923139ef10f07e58b12b5d537622305b4c8263f7693620699d5f4",
+      "bytes": 17899,
+      "caption": "The sound of waves is said to be calming. We've arranged for there to be a great deal of it.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "sho-05",
+      "file": "sho-05.m4a",
+      "sha256": "ad9038f66b5e7544bfdced2f0730720775332d2af6d12f8f6439e2ebd36d9c9d",
+      "bytes": 20803,
+      "caption": "Those are the distant islands. They are farther than they look. They have been kept that way on purpose.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "sho-06",
+      "file": "sho-06.m4a",
+      "sha256": "5f933356d0ebeaf94f546533c7c1e12b58b67ce6b6c7af75500733f5f6cf1297",
+      "bytes": 21991,
+      "caption": "Back at the shore. The tide has come and gone several times since your last visit. Nothing was lost.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "caf-01",
+      "file": "caf-01.m4a",
+      "sha256": "e6ab7ef10a56f701cb15d8450a45f2c85d424ec05480436a293f0da5d44727fd",
+      "bytes": 19087,
+      "caption": "The rooftop café. A fine place to sit, rest, and look out over everything you've seen.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "caf-02",
+      "file": "caf-02.m4a",
+      "sha256": "250496604fcb77c473d0476b731ce65d9c113cd62dac02a3e764be4c272a53af",
+      "bytes": 17503,
+      "caption": "Please take any seat. All seats have been inspected and found to be suitable for sitting.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "caf-03",
+      "file": "caf-03.m4a",
+      "sha256": "9d45e94c571d70562296154a7e133cfd7388a05d3babc6b1e3d52660adbf8a55",
+      "bytes": 15787,
+      "caption": "Notice the view. From here the museum appears almost small. Almost.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "caf-04",
+      "file": "caf-04.m4a",
+      "sha256": "42f66550ed267ccd5534f0c1c31c8b8528cc4c0adf47695a78b5f8871b83d9d8",
+      "bytes": 18031,
+      "caption": "No need to order. The café is here for the view. The view is complimentary.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "caf-05",
+      "file": "caf-05.m4a",
+      "sha256": "d8f0d011954a06727228fa0d784c90d9c5551e233447625b9bd148634e3ac973",
+      "bytes": 17635,
+      "caption": "Back at the café. Your usual table is available. They're all your usual table.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "caf-06",
+      "file": "caf-06.m4a",
+      "sha256": "ccec0437b11102d355d010e2e2f5540cdbffa69bcef141312f306ef0b79a5471",
+      "bytes": 20520,
+      "caption": "Some visitors take the long way down, across the rooftops. We've timed it. We time most things.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "roo-01",
+      "file": "roo-01.m4a",
+      "sha256": "71c83bf62f6566b18d84c47deb538773bf497f899ac8c6377d311cf011074780",
+      "bytes": 18351,
+      "caption": "Rootbound Hollow. Here the roots have grown up and around and over. They were not told to stop.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:47:04.706Z",
+        "note": null
+      }
+    },
+    {
+      "id": "roo-02",
+      "file": "roo-02.m4a",
+      "sha256": "2f1f4f3d0f781d9202221b04e2d905cc293df69ab589923355a112cb6ece2568",
+      "bytes": 21067,
+      "caption": "Notice how the roots form walls and a ceiling. Nature, given time, builds its own rooms.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "roo-03",
+      "file": "roo-03.m4a",
+      "sha256": "26e1f51eb2e8921b65340251863e2cf735d891a5bbdcebc78865b5e21ffe29ef",
+      "bytes": 22255,
+      "caption": "It's quite safe in here. The roots have been holding this shape for years. They're very good at holding things.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "roo-04",
+      "file": "roo-04.m4a",
+      "sha256": "c8625727d527d0f72ff2a2697d5ae6431edbf204f2f8961c139768eb4b37678b",
+      "bytes": 20803,
+      "caption": "Rootbound Hollow again. It may seem a little smaller. That's quite normal for a growing thing.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:47:12.759Z",
+        "note": null
+      }
+    },
+    {
+      "id": "roo-05",
+      "file": "roo-05.m4a",
+      "sha256": "c065b77d27f51f578d1ac4d7e721510ab56948432aaf2495a5c55459e5de0bb2",
+      "bytes": 17107,
+      "caption": "Leaving the hollow. The roots will stay just where they are. That's their way.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ski-01",
+      "file": "ski-01.m4a",
+      "sha256": "cc72fe22c29d9916273ad4d65cc5d6b13f767b8e41c41ad49597872ad155e371",
+      "bytes": 18427,
+      "caption": "Those are the sky islands. They float. We know you'll want to ask how. It's been handled.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ski-02",
+      "file": "ski-02.m4a",
+      "sha256": "1371a637352b0bb1be29612c7c08def7a431fa2e474490aca4f446b725d1ea13",
+      "bytes": 21003,
+      "caption": "You are now standing on a floating island. Notice how solid it feels. Please don't stamp.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:47:21.869Z",
+        "note": null
+      }
+    },
+    {
+      "id": "ski-03",
+      "file": "ski-03.m4a",
+      "sha256": "94d5cc49fd82636d99e7c75b7fd8a547d157f54d2b2d2034e8d9eca0de2ee35a",
+      "bytes": 20275,
+      "caption": "A long way down. But you'll notice the island has no intention of falling. It's been told.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:47:30.344Z",
+        "note": null
+      }
+    },
+    {
+      "id": "ski-04",
+      "file": "ski-04.m4a",
+      "sha256": "32c335f90bf6064cf908819d43226bef51f60d1dfa27956ec014a16c972c25bf",
+      "bytes": 18559,
+      "caption": "You've visited every sky island. The sky has nothing more to hide from you. For now.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "ski-05",
+      "file": "ski-05.m4a",
+      "sha256": "2b337f91461877400ec29719235462d31d4ecf33d3821d9b626a5394aec6398c",
+      "bytes": 18691,
+      "caption": "Back in the sky. You're becoming quite comfortable with heights. That's a useful quality.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "hot-01",
+      "file": "hot-01.m4a",
+      "sha256": "b82f77fce5420b7f55d892d999e868763812549e016fdfb72e253e8f37ca77e6",
+      "bytes": 19953,
+      "caption": "This is the Hot Dog Man. He sells hot dogs. That's his whole arrangement, and he's very good at it.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "hot-02",
+      "file": "hot-02.m4a",
+      "sha256": "7b49cf2bcd28ef53b75cb4f431b5bb378eef6a24c6a2f740cfe6c9d49d0241be",
+      "bytes": 22783,
+      "caption": "Notice how cheerful he is. He's been at that cart a long time. He's never once run out.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "hot-03",
+      "file": "hot-03.m4a",
+      "sha256": "d7cd8ac7b35f61f9d047e77548af3300409e9c004926fe65e0c66d15042e0e8f",
+      "bytes": 15259,
+      "caption": "The Hot Dog Man again. He remembers you. He remembers everyone.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "hot-04",
+      "file": "hot-04.m4a",
+      "sha256": "0817c13a16cf4f508200b0dcd2da92e65edc64b8939fae2f48ef5618b0947606",
+      "bytes": 18566,
+      "caption": "A regular customer. The Hot Dog Man appreciates repeat business. So do we.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:47:38.317Z",
+        "note": null
+      }
+    },
+    {
+      "id": "hot-05",
+      "file": "hot-05.m4a",
+      "sha256": "b3ea1c5f64885912b1beda0f89f01a6fe7129e0ebd853467b62864059195be00",
+      "bytes": 19747,
+      "caption": "No need to be shy. The Hot Dog Man is quite approachable. He has never once been closed.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "hot-06",
+      "file": "hot-06.m4a",
+      "sha256": "017bc7794154473db8be52ac0387247fddb6dc894ce97e1b6a3536e288d4c5e3",
+      "bytes": 20803,
+      "caption": "There you have it. A brief exchange, freely given. The island is full of small kindnesses.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "pkt-01",
+      "file": "pkt-01.m4a",
+      "sha256": "c0561f14a8b93b6eddc30e782cbb955420bf0cb63b9cdf23af623bbd0f612608",
+      "bytes": 21463,
+      "caption": "This is the entrance to a pocket world: a small, complete place kept inside the larger one.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "pkt-02",
+      "file": "pkt-02.m4a",
+      "sha256": "b16594070d52e6b28617723112f7be0c0296c41a2b5beaad9e4883afa548ed59",
+      "bytes": 24103,
+      "caption": "This pocket world is not open yet. It is being finished. Every detail matters, and every detail is being seen to.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:47:47.879Z",
+        "note": null
+      }
+    },
+    {
+      "id": "pkt-03",
+      "file": "pkt-03.m4a",
+      "sha256": "27d1530c5e16eac34d22bbc29125ac4fb28bd8a4b247894c1efb59f2e83b5301",
+      "bytes": 20539,
+      "caption": "You are now entering a pocket world. The feeling of being folded is temporary and perfectly ordinary.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "pkt-04",
+      "file": "pkt-04.m4a",
+      "sha256": "cb1df88614239525675628da9f767e3c312e27acd7a1fde8091ab801f4fc8532",
+      "bytes": 16579,
+      "caption": "Welcome back. You've been away exactly as long as you think. Perhaps a little longer.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "pkt-05",
+      "file": "pkt-05.m4a",
+      "sha256": "3dcba7c1d99fcdcb15bd1c8e48fccf55247973ea80307ccf3b1313ea7b4b78e3",
+      "bytes": 21230,
+      "caption": "Three pocket worlds visited. You're becoming quite the traveller. Your passport is filling up nicely.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "pkt-06",
+      "file": "pkt-06.m4a",
+      "sha256": "4a76771851511e412c6fd186b714faa610647a8ed7fdc3be5d0c487c3c271c9b",
+      "bytes": 19351,
+      "caption": "Every pocket world visited! There you have it. You've now seen the inside of the inside.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "pkt-07",
+      "file": "pkt-07.m4a",
+      "sha256": "0c26d3e66c81370c812277fc1e51224f1247dfd9277faa3a0dcf96f166000dd3",
+      "bytes": 17107,
+      "caption": "Returning to a pocket world. It kept your place. They're good about that.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:47:55.357Z",
+        "note": null
+      }
+    },
+    {
+      "id": "pkt-08",
+      "file": "pkt-08.m4a",
+      "sha256": "0505a42e5a674d907c963f5b8f76394b420fb41bd786089a8f1c985ddce4bc67",
+      "bytes": 18295,
+      "caption": "Leaving early? Certainly. The pocket world will fold itself up neatly behind you.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "pkt-09",
+      "file": "pkt-09.m4a",
+      "sha256": "65f79ee48a9dec85a930e79e80b18847265378b68ff9db60bf114297b6a28105",
+      "bytes": 21859,
+      "caption": "A pocket world stamp. Proof that you went in, and proof that you came out. Both are important.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:48:05.278Z",
+        "note": null
+      }
+    },
+    {
+      "id": "pkt-10",
+      "file": "pkt-10.m4a",
+      "sha256": "b3493a840459f49847425f89f061c83672afb9721585bd5bdf62a11d71b2af90",
+      "bytes": 22123,
+      "caption": "Some visitors pause before entering. That is natural. The world inside is ready whenever you are.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "rel-01",
+      "file": "rel-01.m4a",
+      "sha256": "26bf13887940b8e54535d2365f60a72fbbe03a4374d6c6cbd62071e5e2a1020c",
+      "bytes": 18427,
+      "caption": "A relic! A small, important object, hidden for you to find. Well spotted.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:48:22.620Z",
+        "note": null
+      }
+    },
+    {
+      "id": "rel-02",
+      "file": "rel-02.m4a",
+      "sha256": "8216792bb13b7697144ee1a55391f215c960d97f79c3695b61bbab9f147023f4",
+      "bytes": 18691,
+      "caption": "Notice how the relic is added to your collection. You'll keep it. The museum will also keep it.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "rel-03",
+      "file": "rel-03.m4a",
+      "sha256": "aad9d632dcb016fe74881da1661dd9acf681feb073e45baeddf328f977e855d6",
+      "bytes": 20958,
+      "caption": "An explorer's relic. These were hidden a little more carefully. You looked a little more carefully.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:48:31.647Z",
+        "note": null
+      }
+    },
+    {
+      "id": "rel-04",
+      "file": "rel-04.m4a",
+      "sha256": "869cf0fcb06b7df5dffd0efca8b7bc712c9693acbcd45a6ae2353bb726570bfc",
+      "bytes": 23148,
+      "caption": "A master relic. Very few visitors find these. Very few visitors look under that particular thing.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:48:40.378Z",
+        "note": null
+      }
+    },
+    {
+      "id": "rel-05",
+      "file": "rel-05.m4a",
+      "sha256": "4b04240c14d6b80b9cb5c39f75b856e19a8c8f1591f447727f11618d9543b8fe",
+      "bytes": 14335,
+      "caption": "Four relics. You have the makings of a very thorough visitor.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:48:46.822Z",
+        "note": null
+      }
+    },
+    {
+      "id": "rel-06",
+      "file": "rel-06.m4a",
+      "sha256": "f7d6bf341b968174807e2153d15a8202c64e1b9dab35010166a66aa316a5283a",
+      "bytes": 17107,
+      "caption": "Eight relics. At this point, it's fair to say the museum has very few secrets left from you.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:48:53.472Z",
+        "note": null
+      }
+    },
+    {
+      "id": "rel-07",
+      "file": "rel-07.m4a",
+      "sha256": "9cb262996ca0581b075d2c1327023db4ae9ecba436252913576b9ed2b0744741",
+      "bytes": 24568,
+      "caption": "All twelve relics! There you have it. A complete set, gathered by one person. Fitting, for this museum.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "rel-08",
+      "file": "rel-08.m4a",
+      "sha256": "3d52ac141fbe6b4e2039738f0a33edf555783b59c22b550acfeb31a1292eef81",
+      "bytes": 18559,
+      "caption": "Perhaps you've noticed something unusual nearby. Perhaps you haven't. Take your time.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "rel-09",
+      "file": "rel-09.m4a",
+      "sha256": "b162570c32618b3b6d5b7e0cdcd639e8fe7cd9faa88f0b9cd3fd012299d21fe2",
+      "bytes": 20632,
+      "caption": "Your relic collection. Each one was put somewhere for a reason. The reasons are filed separately.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "rel-10",
+      "file": "rel-10.m4a",
+      "sha256": "69a396811b85e5f0a196c9a18949b1b81dfac7d3dc9ccf7c51ff8d8ba3394465",
+      "bytes": 23839,
+      "caption": "A relic, in the sky. Some things are hidden by putting them very high up. It's a well-known technique.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:48:54.934Z",
+        "note": null
+      }
+    },
+    {
+      "id": "bk-01",
+      "file": "bk-01.m4a",
+      "sha256": "48316a8e6d8196cbe1ca79997b9b7af25ce42de478f0989780b580f13558c6da",
+      "bytes": 19219,
+      "caption": "The bookcase has moved. Don't be alarmed. Bookcases in this museum are known to do that.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "bk-02",
+      "file": "bk-02.m4a",
+      "sha256": "ee194e5031f72cf075cf7e230d58292d8219d9e908fab11954f11402a7154d13",
+      "bytes": 19879,
+      "caption": "The Founder's Study. This is where the museum was planned. Most of it went exactly to plan.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "bk-03",
+      "file": "bk-03.m4a",
+      "sha256": "7dad4ea4ff9c01c18db15061e26159b72a2ce63f76421066d87ef2dc9ca1681a",
+      "bytes": 23047,
+      "caption": "Notice the empty spaces on the shelf. Each one is waiting for something. They have been waiting some time.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "bk-04",
+      "file": "bk-04.m4a",
+      "sha256": "e8939d414272cb47695dea04cad861685a140e920b890d57d606edaf5a12c11e",
+      "bytes": 18559,
+      "caption": "Your name is now in the guest book. It will stay there. Every name in that book has stayed there.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "bk-05",
+      "file": "bk-05.m4a",
+      "sha256": "9680338dfa0b33b7611d95e270429f26566d54c383063a6ec00a4e8b62577e6a",
+      "bytes": 17899,
+      "caption": "Leaving the study. The bookcase will close behind you. It always closes behind you.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "pk-01",
+      "file": "pk-01.m4a",
+      "sha256": "2969fdccdae0cf6abf241de739342c3ed284aeaac95d2b5710ae35d7d435088c",
+      "bytes": 18559,
+      "caption": "The rooftop course. Your time will be recorded. Every time is recorded. Please begin.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "pk-02",
+      "file": "pk-02.m4a",
+      "sha256": "a94c025cdae4dc53b01025477faeb946c768da63c3d6aa19888255529eddba0c",
+      "bytes": 21480,
+      "caption": "A checkpoint. Should anything go wrong from here, you'll be returned to this exact spot. That's been arranged.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T23:07:50.616Z",
+        "note": "approved by owner in chat"
+      }
+    },
+    {
+      "id": "pk-03",
+      "file": "pk-03.m4a",
+      "sha256": "9696a4013f7d3c0de205fb92eb915e81d3fa38607c54d6f465b3250b1a9c9ed2",
+      "bytes": 23047,
+      "caption": "A small fall. Notice how you're back where you started. Nothing was lost but a few seconds.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:49:23.255Z",
+        "note": null
+      }
+    },
+    {
+      "id": "pk-04",
+      "file": "pk-04.m4a",
+      "sha256": "54dd9a0b9af22dace42c310be6732a65f2836be2f5d6f63ad13b0b110f5407a3",
+      "bytes": 22915,
+      "caption": "A bronze time. A perfectly respectable result. Many visitors are content with respectable.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:49:31.904Z",
+        "note": null
+      }
+    },
+    {
+      "id": "pk-05",
+      "file": "pk-05.m4a",
+      "sha256": "3852c4573f1e622021f772f2a82b75928594c0a3c3847090dea53897d375460e",
+      "bytes": 20935,
+      "caption": "A gold time! Your result has been entered into the record. The record is permanent.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:49:40.339Z",
+        "note": null
+      }
+    },
+    {
+      "id": "pk-06",
+      "file": "pk-06.m4a",
+      "sha256": "9e3860bce4141e43b9f66de839c7cc105aa63596f70e345e53ba1becf7a3a975",
+      "bytes": 19286,
+      "caption": "Five completed runs. The rooftops are beginning to know you. That's usually a good sign.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "fsh-01",
+      "file": "fsh-01.m4a",
+      "sha256": "b9c1251338c524812358cedbb29a30d532f0c18744acffec54f0eec09d7269e9",
+      "bytes": 19602,
+      "caption": "Fishing! Cast your line, wait patiently, and something will come to you. That's how fishing works.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "fsh-02",
+      "file": "fsh-02.m4a",
+      "sha256": "0d686d30e1a01acc032992920fd2e247b6a2f7b785b6c78573c9fdc9c8115183",
+      "bytes": 16975,
+      "caption": "A bite! Gently now. The fish doesn't know what's happening. There's no need to tell it.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "fsh-03",
+      "file": "fsh-03.m4a",
+      "sha256": "b6c8f375cc2cabb45799b2bec3a340866fc411dca1fba389d30cf4099edd0a06",
+      "bytes": 21067,
+      "caption": "Your first fish. Notice how calm it is about the whole thing. Fish are very reasonable.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "fsh-04",
+      "file": "fsh-04.m4a",
+      "sha256": "cfad4779caac6ce934815d7f0c63434d76eabea99354f75651c65c9312b25714",
+      "bytes": 19087,
+      "caption": "It got away. That's quite all right. It will be back. They always come back to the pier.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "fsh-05",
+      "file": "fsh-05.m4a",
+      "sha256": "8f1d133486caee38be9a6cbd50d94224341f48a4d5d286e148e3d51f5fa5caea",
+      "bytes": 20568,
+      "caption": "A rare fish. This one isn't seen often. It has now been seen, and that's been noted.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:49:49.130Z",
+        "note": null
+      }
+    },
+    {
+      "id": "fsh-06",
+      "file": "fsh-06.m4a",
+      "sha256": "4153a5b31853ea6a0da6b87d97b8d2c0e9cb5e63a6561da89b17263de231abdc",
+      "bytes": 19483,
+      "caption": "Every kind of fish, caught and recorded. The lagoon has been fully catalogued. There you have it.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "zip-01",
+      "file": "zip-01.m4a",
+      "sha256": "a9ad32dd08497b966fc6151599708387de62b9128e6bcf6e7ea92923f9d7737b",
+      "bytes": 23808,
+      "caption": "The zip line. It runs from here all the way down to the lagoon. Hold the handle. The cable does the rest.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "zip-02",
+      "file": "zip-02.m4a",
+      "sha256": "677446406c44f017bb46b2dfeac4e2afbe8612aa106b4bfe4f1a54a603ffc089",
+      "bytes": 20144,
+      "caption": "And away you go. Notice how the cable takes your weight. It was designed for exactly your weight.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:49:56.911Z",
+        "note": "approved by owner in chat"
+      }
+    },
+    {
+      "id": "zip-03",
+      "file": "zip-03.m4a",
+      "sha256": "8a49d9281bcc363459ecdeb1df4d73f3f087502416bb9c771d5cbf05cb6400fa",
+      "bytes": 18823,
+      "caption": "Halfway. The ground is a comfortable distance below. Comfortable for the ground, at any rate.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:50:04.404Z",
+        "note": null
+      }
+    },
+    {
+      "id": "zip-04",
+      "file": "zip-04.m4a",
+      "sha256": "4b2fff68ea582dd672accd18f6b2ab6f9f4405e97d0ab1b50d0cc9149da1d289",
+      "bytes": 23179,
+      "caption": "A safe landing, beside the lagoon. Now that you're here, you know what comes next. The water is right there.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:50:12.849Z",
+        "note": null
+      }
+    },
+    {
+      "id": "zip-05",
+      "file": "zip-05.m4a",
+      "sha256": "16789f2c344a178bbd0782edb0a1543a4cc28ee69611a4a7109f0bf95bc1bf12",
+      "bytes": 16579,
+      "caption": "Again? Certainly. The zip line has never refused a passenger.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "wfl-01",
+      "file": "wfl-01.m4a",
+      "sha256": "25056292bb9804b3d71b1af12a38094eb0866e60b72100894b3aa41849618c80",
+      "bytes": 21838,
+      "caption": "A waterfall. The water falls from the top to the bottom, and then it does that again. It never tires.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:50:21.867Z",
+        "note": null
+      }
+    },
+    {
+      "id": "wfl-02",
+      "file": "wfl-02.m4a",
+      "sha256": "bdebd117c59f97117943e651491b17247d439fd3e48cd28ee0ae87184f91c18a",
+      "bytes": 21595,
+      "caption": "Notice the mist. It's perfectly harmless. You may find it refreshing. Most visitors do, eventually.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "wfl-03",
+      "file": "wfl-03.m4a",
+      "sha256": "57e9f97b859dfd13b08362c84a0f38f70ba69db9c6bc7976d231bf5c8a49b5a4",
+      "bytes": 23051,
+      "caption": "And where does the water go? Into the lagoon. Everything here finds its way to the lagoon in time.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:50:31.705Z",
+        "note": null
+      }
+    },
+    {
+      "id": "saf-01",
+      "file": "saf-01.m4a",
+      "sha256": "309034d74c54da92ae5b83bba00babf4aba6d1026526ac91df96634869832526",
+      "bytes": 24742,
+      "caption": "A small fall. You've been returned to solid ground. The island does not lose visitors. It is very careful about that.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "saf-02",
+      "file": "saf-02.m4a",
+      "sha256": "d053cbdcfdbc9cb741f11987ae255ab1141e094f2c3c255de3d16b2ee6c24a87",
+      "bytes": 22864,
+      "caption": "Returned again. You seem determined to find the edge. The edge appreciates the attention.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "saf-03",
+      "file": "saf-03.m4a",
+      "sha256": "8f41153a0d3994d918974bb5ddc7404411d3a4743440df5db63e44a975480091",
+      "bytes": 14335,
+      "caption": "A railing. It's there to keep you on the roof. The roof would like to keep you.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": {
+        "decision": "approved",
+        "reviewedAt": "2026-12-04T17:50:40.389Z",
+        "note": null
+      }
+    },
+    {
+      "id": "saf-04",
+      "file": "saf-04.m4a",
+      "sha256": "fc73ff535d56e287dfdb8aa57d1913a6ca2e664fdb61d8c26f5d5f4e37fcf02e",
+      "bytes": 20939,
+      "caption": "Having a little difficulty? Not to worry. Try another direction. There's almost always another direction.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "saf-05",
+      "file": "saf-05.m4a",
+      "sha256": "8eead37f9256e3a5bc2884940a32ada4cc4503420091e00962317de101699633",
+      "bytes": 19615,
+      "caption": "Welcome back. While you were away, the museum paused. It doesn't like to carry on without you.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "saf-06",
+      "file": "saf-06.m4a",
+      "sha256": "207441f334a35eced3422d07273e30428b2b09af3b61c0c8eeaf5d177f4f921f",
+      "bytes": 21463,
+      "caption": "We've lowered the detail a little, to keep things running smoothly. Smooth running is our first priority.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "idl-01",
+      "file": "idl-01.m4a",
+      "sha256": "383158bb44a733310a6e0331720ab2c5be960aa5c96860a809d5550859c7f56e",
+      "bytes": 23443,
+      "caption": "Still with us? Very good. There's no rush. There's never been a rush. That's been one of our policies.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "idl-02",
+      "file": "idl-02.m4a",
+      "sha256": "74550211d368b68dd3dcea96fc1ac4feee03ffa092b1b118eb99ba5a0d07fd82",
+      "bytes": 19747,
+      "caption": "Perhaps you're thinking. Perhaps you've stepped away. Either way, your visit is being kept safe.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "idl-03",
+      "file": "idl-03.m4a",
+      "sha256": "1df56cfadfa0a022f7b96fe79581fd39bfff58a06af7c634ff376a2d950ee632",
+      "bytes": 20275,
+      "caption": "While you rest, notice the quiet. A great deal of work goes into keeping a place this quiet.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "idl-04",
+      "file": "idl-04.m4a",
+      "sha256": "7ea07629cf8f3064705decf5e5db30e248934e74b7323cedb977a33bc6202fd0",
+      "bytes": 21595,
+      "caption": "The museum is patient. It has been waiting for visitors for a long time. It can wait a little longer.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "bye-01",
+      "file": "bye-01.m4a",
+      "sha256": "d497b15dac282878309c98828f7a16fd55bd70385fa430f08e2e184afa79febd",
+      "bytes": 21331,
+      "caption": "Thank you for visiting the Museum of Me. Your visit has been saved. All visits are saved.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "bye-02",
+      "file": "bye-02.m4a",
+      "sha256": "6b16bd9b0cd465935075aeaeaf5b0726af78e8e9d01e57971143fa42444f3687",
+      "bytes": 20539,
+      "caption": "You've seen it all. A complete person, in a complete museum. There you have it.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    },
+    {
+      "id": "bye-03",
+      "file": "bye-03.m4a",
+      "sha256": "08e1e083a01cc0690adec5e3e7c224e95f70200ab9902d973b0f63e7c17c7084",
+      "bytes": 20533,
+      "caption": "A long visit. Thank you for your time. The museum has kept a little of it, as a memento.",
+      "provisional": false,
+      "reviewFlag": null,
+      "review": null
+    }
+  ]
+}

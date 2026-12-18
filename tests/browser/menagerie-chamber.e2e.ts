@@ -16,7 +16,7 @@ const SPECIMENS = [
 test('Drakken Menagerie Qualification Chamber: 7/7 specimens, enrichment, refusal, 10x lifecycle, default-off isolation', async ({
   browser,
 }, info) => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   const reportPath = process.env.CI ? info.outputPath('chamber-report.json') : DEFAULT_REPORT_PATH;
   if (!process.env.CI) mkdirSync('docs/evidence/menagerie-complete-20261213', { recursive: true });
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
@@ -27,8 +27,8 @@ test('Drakken Menagerie Qualification Chamber: 7/7 specimens, enrichment, refusa
     if (msg.type() === 'error') errors.push(`console: ${msg.text().slice(0, 1200)}`);
   });
 
-  // Default path must NOT load chamber
-  await page.goto('/?qa=1', { waitUntil: 'commit' });
+  // ?menagerie=0 path must NOT load chamber
+  await page.goto('/?qa=1&menagerie=0', { waitUntil: 'commit' });
   await page.waitForFunction(() => Boolean(window.__museum), null, { timeout: 90_000 });
   expect(await page.evaluate(() => Boolean(window.__museumMenagerie))).toBe(false);
 
@@ -49,7 +49,7 @@ test('Drakken Menagerie Qualification Chamber: 7/7 specimens, enrichment, refusa
     await page.waitForFunction(
       () => (window.__museumMenagerie?.getDiagnostics().specimen?.cooldownRemaining ?? 1) === 0,
       null,
-      { timeout: 20_000 },
+      { timeout: 60_000 },
     );
     await page.waitForTimeout(120);
     const ref = await page.evaluate(

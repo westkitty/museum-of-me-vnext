@@ -6,6 +6,7 @@ import {
 import {
   aimAt, bootPreview, enterFromAnchor, evidenceDir, interact, persistentPassportRaw, placeInMuseum, pose, snapshot, turnTo, waitForSnapshot, waitForSnapshotWhere, walkPath,
 } from './helpers/world-journey';
+import { APPROACHES, expectAtPierStart, walkToEntrance } from './helpers/natural-approach';
 import { expectTouchAffordances, keyboardVisitor, touchVisitor, type Visitor } from './helpers/visitor';
 
 const DIR = evidenceDir('w03');
@@ -54,11 +55,17 @@ async function crossToOrreryLanding(page: Page, v: Visitor, opts: { mechanicShot
   await v.walkPath(ROUTE.offShuttle, { tolerance: 0.7 });
 }
 
-async function fullJourney(page: Page, makeVisitor: (page: Page) => Promise<Visitor>, dir: string): Promise<void> {
+async function fullJourney(page: Page, makeVisitor: (page: Page) => Promise<Visitor>, dir: string, naturalApproach = false): Promise<void> {
   const errors = await bootPreview(page, 'w03');
   const v = await makeVisitor(page);
   const passportBefore = await persistentPassportRaw(page);
-  await enterW03(page, v);
+  if (naturalApproach) {
+    await expectAtPierStart(page);
+    await walkToEntrance(v, 'W03');
+  } else {
+    await enterW03(page, v);
+  }
+  const entry = await pose(page);
   await page.screenshot({ path: `${dir}/01-entrance.png` });
   await v.enterFromAnchor(/Clockwork Sundial/i, 'W03');
   const spawn = await pose(page);
@@ -104,14 +111,27 @@ async function fullJourney(page: Page, makeVisitor: (page: Page) => Promise<Visi
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${dir}/06-return.png` });
   const back = await pose(page);
-  expect(Math.hypot(back.x - APPROACH[0], back.z - APPROACH[2])).toBeLessThan(3);
+  expect(Math.hypot(back.x - entry.x, back.z - entry.z)).toBeLessThan(3);
+  if (naturalApproach) {
+    for (const round of [1, 2]) {
+      await v.aimAt(APPROACHES.W03.aim, APPROACHES.W03.anchorId);
+      await v.enterFromAnchor(APPROACHES.W03.title, 'W03');
+      expect((await snapshot<W03Snapshot>(page, 'W03')).checkpoints).toEqual([]);
+      if (round === 1) await page.screenshot({ path: `${dir}/09-repeat-entry.png` });
+      await page.getByRole('button', { name: 'Back to Museum' }).click();
+      await expect.poll(() => page.evaluate(() => window.__museum!.activeWorld), { timeout: 30_000 }).toBe('exterior');
+      expect(await page.evaluate(() => window.__museum!.player.isFrozen || window.__museum!.input.uiCaptured)).toBe(false);
+    }
+    await page.screenshot({ path: `${dir}/10-repeat-return.png` });
+  }
   expect(await page.evaluate(() => window.__museum!.passport.hasStamp('W03'))).toBe(true); // in-memory preview passport only
   expect(await persistentPassportRaw(page)).toBe(passportBefore);
   expect(errors).toEqual([]);
 }
 
 test('W03 real-time keyboard journey: turnstile, lift, shuttle, crown gear, three latches, sunrise, completion return', async ({ page }) => {
-  await fullJourney(page, async (p) => keyboardVisitor(p), evidenceDir('w03'));
+  test.setTimeout(600_000);
+  await fullJourney(page, async (p) => keyboardVisitor(p), evidenceDir('w03'), true);
 });
 
 

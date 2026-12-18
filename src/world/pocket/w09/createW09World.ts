@@ -1,7 +1,12 @@
 import * as THREE from 'three';
 import { INTERACTION_ONLY_LAYER } from '../../../interaction/InteractionManager';
+import w09Line01Url from '../../../assets/audio/pocket-narration/w09-01.m4a';
+import w09Line02Url from '../../../assets/audio/pocket-narration/w09-02.m4a';
+import w09Line03Url from '../../../assets/audio/pocket-narration/w09-03.m4a';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
-import { addLightRig, addPlatform, addRamp, addRail, gradientSkyDome, seededRandom, type PocketPreviewHandle } from '../kit/worldKit';
+import { addLightRig, addPlatform, addPocketVistaRing, addRamp, addRail, gradientSkyDome, seededRandom, type PocketPreviewHandle } from '../kit/worldKit';
+import { buildSettingProps } from '../../props/SettingPropKit';
+import { addVolumetricShaft } from '../../../render/SoftLight';
 
 export interface W09Snapshot {
   readonly localTime: number;
@@ -34,6 +39,11 @@ export function createW09WorldFactory(onReady?: (handle: W09PreviewHandle) => vo
     const bridgeMat = scope.track(new THREE.MeshStandardMaterial({ color: 0x5b728e, metalness: 0.65, roughness: 0.25, emissive: 0x1a4972, emissiveIntensity: 0.35 }));
     gradientSkyDome(ctx, { zenith: 0x03091d, horizon: 0x1c2747, nadir: 0x111326 }, 360);
     addLightRig(ctx, { sky: 0x8fa7d7, ground: 0x252035, hemiIntensity: 1.5, sun: 0xb7caff, sunIntensity: 1.2, sunPosition: [-20, 65, 30] });
+    root.add(buildSettingProps(scope, 'W09'));
+    addPocketVistaRing(ctx, { color: 0x283254, accentColor: 0xb9dcff, kind: 'orb', minRadius: 64, maxRadius: 98, minY: -6, maxY: 24, center: [0, 2, -25] });
+    if (ctx.quality.tier === 'high') {
+      addVolumetricShaft(ctx.scope, root, { position: [0, 12, -4], color: 0xb9dcff, opacity: 0.12, height: 18, bottomRadius: 3.8 });
+    }
 
     // Three spatial acts. Each visible slab is paired with its collision support.
     addPlatform(ctx, stone, { minX: -10, maxX: 10, minZ: 14, maxZ: 32, y: 0, depth: 4 });
@@ -65,6 +75,7 @@ export function createW09WorldFactory(onReady?: (handle: W09PreviewHandle) => vo
     };
     const firstBridge = makeBridge(5, 14);
     const secondBridge = makeBridge(-23, -13);
+    let galleryNarrationSent = false;
     const unlockBridge = (id: string, mesh: THREE.Mesh, minZ: number, maxZ: number) => {
       mesh.visible = true;
       collision.setDynamicFloor(id, { kind: 'floor', minX: -2.5, maxX: 2.5, minZ, maxZ, y: 0 });
@@ -150,8 +161,7 @@ export function createW09WorldFactory(onReady?: (handle: W09PreviewHandle) => vo
     let finaleProgress = 0, completeRequested = false, arrivalAnnounced = false, completionEligible = false;
     const advance = (amount: number) => { localTime += amount; };
     const markCheckpoint = (id: string) => {
-      if (checkpoints.includes(id)) return;
-      checkpoints.push(id); ctx.saveCheckpoint();
+      if (!checkpoints.includes(id) && ctx.saveCheckpoint()) checkpoints.push(id);
     };
     const register = (id: string, object: THREE.Object3D, label: () => string, activate: () => void) =>
       ctx.interaction.register(id, { object, label, activate });
@@ -189,10 +199,19 @@ export function createW09WorldFactory(onReady?: (handle: W09PreviewHandle) => vo
       keepMuseumSky: false,
       keepMuseumLighting: false,
       fixedUpdate(dt) {
-        if (!arrivalAnnounced) { arrivalAnnounced = true; ctx.announce('The Museum Between Seconds. Step and the sky moves. Stop and it waits.', 8); }
+        if (!arrivalAnnounced) {
+          arrivalAnnounced = true;
+          ctx.announce('The Museum Between Seconds. Step and the sky moves. Stop and it waits.', 8);
+          ctx.sayNarration?.({
+            id: 'w09-01',
+            url: w09Line01Url,
+            caption: "The Museum Between Seconds. Here, time has been paused for your convenience. Please don't let it start again.",
+            sha256: '054b25a7e2c7ef6d9febaf58d4a310425f24abafd48f8ab5a53adbc310d27b47',
+          });
+        }
         const p = player.position;
         const moved = Math.hypot(p.x - lastX, p.z - lastZ);
-        const intentional = ctx.input.isDown('forward') || ctx.input.isDown('back') || ctx.input.isDown('left') || ctx.input.isDown('right') || Math.abs(ctx.input.touchMoveX) + Math.abs(ctx.input.touchMoveY) > 0.12;
+        const intentional = ctx.input.isDown('forward') || ctx.input.isDown('back') || ctx.input.isDown('left') || ctx.input.isDown('right') || Math.abs(ctx.input.touchMoveX) + Math.abs(ctx.input.touchMoveY) > 0.12 || Math.abs(ctx.input.gamepadMoveX) + Math.abs(ctx.input.gamepadMoveY) > 0.12;
         // Intent drives the sky. A visitor pushing against something (a meteor
         // stone pinning them to the rail) still means to move, so the clock
         // runs at walking pace; otherwise the stone, which only moves with the
@@ -204,7 +223,18 @@ export function createW09WorldFactory(onReady?: (handle: W09PreviewHandle) => vo
           orreryBridge = true; unlockBridge('w09-orrery-bridge', firstBridge, 5, 14);
           ctx.announce('The orrery settles. A bridge of fixed stars spans the first void.', 7);
         }
-        if (orreryBridge && p.z < 4) markCheckpoint('alignment-gallery');
+        if (orreryBridge && p.z < 4) {
+          markCheckpoint('alignment-gallery');
+          if (!galleryNarrationSent) {
+            galleryNarrationSent = true;
+            ctx.sayNarration?.({
+              id: 'w09-02',
+              url: w09Line02Url,
+              caption: 'You may notice that nothing here moves. That is the exhibit. Notice how restful it is.',
+              sha256: 'f263fa9b5ad4fefdac8ac26c9afafeedd1187426d2cb0b398a50c3b2156599fb',
+            });
+          }
+        }
         if (!meteorBridge && aligned.every(Boolean)) {
           meteorBridge = true; unlockBridge('w09-meteor-bridge', secondBridge, -23, -13);
           ctx.announce('Both constellations hold. The path through the suspended cascade appears.', 7);
@@ -229,6 +259,12 @@ export function createW09WorldFactory(onReady?: (handle: W09PreviewHandle) => vo
           if (finaleProgress >= 1 && !completionEligible) {
             completionEligible = true; ctx.markCompletionEligible();
             ctx.announce('The celestial alignment is restored. Touch the star at the end to return.', 8);
+            ctx.sayNarration?.({
+              id: 'w09-03',
+              url: w09Line03Url,
+              caption: 'Leaving the Museum Between Seconds. The second you were in will now be allowed to finish.',
+              sha256: '9d1bce35f11e9e3902cae53a2f497d59e35b5af43ce47ffe1e2406e923191c31',
+            });
           }
         }
       },

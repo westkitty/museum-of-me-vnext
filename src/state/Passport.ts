@@ -212,7 +212,12 @@ export class Passport {
 
   restorePrevious(): boolean {
     if (!this.storage) return false;
-    const raw = this.storage.getItem(PASSPORT_BACKUP_KEY);
+    let raw: string | null = null;
+    try {
+      raw = this.storage.getItem(PASSPORT_BACKUP_KEY);
+    } catch {
+      return false;
+    }
     if (!raw) return false;
     const parsed = parsePassportRaw(raw);
     if (!parsed.ok) return false;
@@ -295,7 +300,12 @@ export class Passport {
 
   private load(): void {
     if (!this.storage) return;
-    const raw = this.storage.getItem(PASSPORT_KEY);
+    let raw: string | null = null;
+    try {
+      raw = this.storage.getItem(PASSPORT_KEY);
+    } catch {
+      return;
+    }
     if (!raw) return;
 
     const parsed = parsePassportRaw(raw);
@@ -321,7 +331,12 @@ export class Passport {
 
   private tryRestoreBackupOnLoad(): boolean {
     if (!this.storage) return false;
-    const backupRaw = this.storage.getItem(PASSPORT_BACKUP_KEY);
+    let backupRaw: string | null = null;
+    try {
+      backupRaw = this.storage.getItem(PASSPORT_BACKUP_KEY);
+    } catch {
+      return false;
+    }
     if (!backupRaw) return false;
     const parsed = parsePassportRaw(backupRaw);
     if (!parsed.ok) return false;
@@ -361,7 +376,7 @@ export class Passport {
         this.mergeExternal(previous);
       }
       if (previous && parsePassportRaw(previous).ok) {
-        this.storage.setItem(PASSPORT_BACKUP_KEY, previous);
+        try { this.storage.setItem(PASSPORT_BACKUP_KEY, previous); } catch { /* best-effort backup */ }
       }
       const raw = JSON.stringify(this.exportPayload());
       this.storage.setItem(PASSPORT_KEY, raw);

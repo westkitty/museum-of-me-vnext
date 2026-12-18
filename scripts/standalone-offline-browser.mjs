@@ -24,7 +24,9 @@ const browser = await chromium.launch({
     ? { executablePath: process.env.MUSEUM_BROWSER_EXECUTABLE } : {}),
   args: ['--use-gl=angle', `--use-angle=${angleBackend}`, '--enable-webgl', '--allow-file-access-from-files'],
 });
-const context = await browser.newContext();
+// Bound pixel fill on the software renderer without changing visitor assertions.
+const context = await browser.newContext(angleBackend === 'metal'
+  ? {} : { viewport: { width: 900, height: 600 } });
 await context.setOffline(true);
 const page = await context.newPage();
 const requests = [];
@@ -37,7 +39,7 @@ page.on('console', (message) => {
 });
 
 try {
-  // The production standalone is a self-contained 16 MB HTML file. Software-WebGL
+  // The production standalone embeds the complete museum runtime. Software-WebGL
   // initialization can exceed the ordinary browser-test timeout under local load;
   // retain the real boot assertion with a bounded standalone-specific allowance.
   await page.goto(fileUrl.href, { waitUntil: 'domcontentloaded', timeout: BOOT_TIMEOUT_MS });

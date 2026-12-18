@@ -148,7 +148,7 @@ describe('muted-by-default audio manager', () => {
     audio.setZone('plaza');
     audio.dispose();
     expect(audio.isRunning).toBe(false);
-    expect(DEFAULT_PREFERENCES.masterVolume).toBe(0);
+    expect(DEFAULT_PREFERENCES.masterVolume).toBe(0.8);   // on by default (owner decision); audio still waits for a gesture
     expect(DEFAULT_PREFERENCES.ambienceVolume).toBe(0);
   });
 

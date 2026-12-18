@@ -119,7 +119,7 @@ export class ObsidianSphereEntrance {
   /** Build once. No runtime asset requests, side effects or extra frame loop. */
   build(): THREE.Group {
     const obsidian = applyLandscape(this.scope.track(new THREE.MeshStandardMaterial({
-      color: 0x2a3340, metalness: 0.82, roughness: 0.24,
+      color: 0x2a3340, metalness: 0.85, roughness: 0.2,
       side: THREE.DoubleSide,
     })), 'obsidian');
     const innerObsidian = applyLandscape(this.scope.track(new THREE.MeshStandardMaterial({

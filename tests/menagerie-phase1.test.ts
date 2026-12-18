@@ -45,14 +45,14 @@ describe('Drakken Menagerie — Phase 0/1 Registry & Gate', () => {
     expect(MENAGERIE_BY_ID.get('feralseed')?.fieldGuideAlias).toBeNull();
   });
 
-  it('gates development chamber and terrace strictly to DEV opt-in', () => {
-    expect(menagerieOptIn('', true)).toBe('off');
-    expect(menagerieOptIn('?qa=1', true)).toBe('off');
+  it('activates Menagerie terrace by default on Pages and supports ?menagerie=chamber and ?menagerie=0', () => {
+    expect(menagerieOptIn('', true)).toBe('terrace');
+    expect(menagerieOptIn('?qa=1', true)).toBe('terrace');
     expect(menagerieOptIn('?menagerie=chamber', true)).toBe('chamber');
     expect(menagerieOptIn('?menagerie=1', true)).toBe('terrace');
-    expect(menagerieOptIn('?menagerie=terrace', true)).toBe('terrace');
-    expect(menagerieOptIn('?menagerie=chamber', false)).toBe('off');
-    expect(menagerieOptIn('?menagerie=1', false)).toBe('off');
+    expect(menagerieOptIn('?menagerie=0', true)).toBe('off');
+    expect(menagerieOptIn('?menagerie=off', false)).toBe('off');
+    expect(menagerieOptIn('', false)).toBe('terrace');
   });
 
   it('matches runtimeAssetHash in registry to actual LyriborisModel.ts and SkymournModel.ts SHA-256', () => {

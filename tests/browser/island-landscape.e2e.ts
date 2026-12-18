@@ -27,7 +27,7 @@ test('P4 island topology supports the route, excludes water/offshore, and keeps 
     const required = [
       'night-island-terrain', 'night-island-shoreline', 'night-island-coastal-skirt',
       'night-island-tidal-fringe', 'east-sheltered-lagoon',
-      'east-lagoon-bed', 'east-lagoon-basin-wall', 'east-lagoon-rock-bank', 'northwest-spire-garden-clearing', 'single-golden-spire',
+      'east-lagoon-bed', 'east-lagoon-basin-wall', 'east-lagoon-shore-tufts', 'northwest-spire-garden-clearing', 'single-golden-spire',
       'south-arrival-pier-deck', 'pier-guide-inlays', 'shoreline-rock-scatter',
       'pier-foundation-pylons', 'pier-arrival-compass', 'pier-arrival-north-marker', 'pier-stone-sentinels',
       'pier-amber-sentinel-caps', 'path-ground-light-instances',
@@ -102,10 +102,11 @@ test('P4 island topology supports the route, excludes water/offshore, and keeps 
   // (890 after ISLAND-01b, 881 after ISLAND-02A, 863 after ISLAND-02B cleared
   // the southern wooded ruined observatory knoll and trail); ISLAND-01b
   // registers all 176 perimeter trunks on every tier. Every other exterior
-  // collider stays under 1,000.
+  // collider (including the 28 bounded Drakken Menagerie rooftop colliders)
+  // stays under 1,050.
   expect(result.beltTrunkColliders).toBe(863);
   expect(result.perimeterTrunkColliders).toBe(176);
-  expect(result.floorColliderCount - result.beltTrunkColliders - result.perimeterTrunkColliders).toBeLessThan(1_000);
+  expect(result.floorColliderCount - result.beltTrunkColliders - result.perimeterTrunkColliders).toBeLessThan(1_050);
   expect(result.waterGeometry).toBe('RingGeometry');
   expect(result.supports.find((probe) => probe.id === 'entrance-terrace')?.y).toBe(0);
   expect(result.supports.filter((probe) => ['pier', 'west-path', 'spire-court', 'lagoon-bank', 'east-visible-coast', 'west-visible-coast', 'lagoon-shore-shoulder'].includes(probe.id)).every((probe) => probe.y === -0.5)).toBe(true);

@@ -155,6 +155,10 @@ test('boots at the exterior arrival and keyboard input reaches the real controll
 });
 
 test('operates the visual map and reduced-motion setting with the keyboard', async ({ page }) => {
+  // This keyboard and settings scenario deliberately uses a silent visitor.
+  // Sound-on defaults and autoplay have their own end-to-end contract.
+  await page.addInitScript(() => localStorage.setItem('museum-of-me:preferences:v2',
+    JSON.stringify({ version: 4, masterVolume: 0, ambienceVolume: 0, musicVolume: 0.6, fullscreen: true })));
   const errors = await bootMuseum(page);
   await page.evaluate(async () => {
     await window.__museum?.ensureInteriorLoaded();
@@ -170,7 +174,7 @@ test('operates the visual map and reduced-motion setting with the keyboard', asy
   await expect(map).toContainText('outside the museum');
   await map.getByRole('button', { name: 'Upper floor', exact: true }).click();
   await expect(map.locator('.map__plan .you-heading')).toHaveCount(0);
-  await map.getByRole('button', { name: /^E34, .*BigMac Backbone/ }).click();
+  await map.getByRole('button', { name: /^E34, / }).click();
   await expect(map.locator('.map__wayfinding')).toContainText('to the entrance');
   expect(await page.evaluate(() => window.__museum?.wayfinding.currentTarget)).toBe('E34');
   await page.keyboard.press('Escape');
@@ -231,8 +235,8 @@ test('exposes the complete accessible collection without requiring pointer lock'
   await expect(mirror).toContainText('F or Enter — interact');
   await expect(mirror).toContainText('73 current project identities');
   await expect(mirror).toContainText('T — Visit Thread');
-  await expect(mirror).toContainText('Starsilk Universe');
-  await expect(mirror).toContainText('BigMac Backbone');
+  await expect(mirror.getByRole('button', { name: /^E01 · / }).first()).toBeVisible();
+  await expect(mirror.getByRole('button', { name: /^E34 · / }).first()).toBeVisible();
 
   expect(errors).toEqual([]);
 });
@@ -404,7 +408,7 @@ test('searches and filters the local Journal against exhibit, project, bookmark,
     const app = window.__museum;
     if (!app) throw new Error('museum app missing');
     app.journal.markVisited('E22');
-    app.journal.setNote('E22', 'Factory provenance and real Phaser preview.');
+    app.journal.setNote('E22', 'A sample note for this visit.');
     app.journal.markVisited('E34');
     app.journal.toggleBookmark('E34');
   });
@@ -417,16 +421,16 @@ test('searches and filters the local Journal against exhibit, project, bookmark,
   await expect(journal.getByRole('status')).toContainText('1 entry shown');
   await expect(journal).toContainText('Creative Tools Studio');
   // The filter governs the results grid; the wing overview below lists every room by design.
-  await expect(journal.locator('.journal-grid')).not.toContainText('BigMac Backbone / AndrewOS Control Plane');
+  await expect(journal.locator('.journal-grid').getByRole('button', { name: /^Remove bookmark from / })).toHaveCount(0);
 
   await search.fill('');
   await journal.getByRole('button', { name: 'With notes' }).click();
   await expect(journal.getByRole('status')).toContainText('1 entry shown');
-  await expect(journal.locator('.journal-note')).toHaveValue('Factory provenance and real Phaser preview.');
+  await expect(journal.locator('.journal-note')).toHaveValue('A sample note for this visit.');
 
   await journal.getByRole('button', { name: 'Bookmarked' }).click();
   await expect(journal.getByRole('status')).toContainText('1 entry shown');
-  await expect(journal).toContainText('BigMac Backbone / AndrewOS Control Plane');
+  await expect(journal.locator('.journal-grid').getByRole('button', { name: /^Remove bookmark from / })).toHaveCount(1);
 
   expect(errors).toEqual([]);
 });

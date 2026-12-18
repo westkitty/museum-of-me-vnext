@@ -47,7 +47,8 @@ test('the real playable museum renders shared gallery finishes and transitions a
     const settings = app.renderer.quality;
     const allRunners = ['north', 'east', 'south', 'west', 'media', 'infra']
       .every((id) => Boolean(app.renderer.scene.getObjectByName(`wing-honed-runner:${id}`)));
-    const blindSeals = ['ne', 'se', 'sw']
+    const expectedBlindFaces = app.worldsVaultEnabled ? ['se', 'sw'] : ['ne', 'se', 'sw'];
+    const blindSeals = expectedBlindFaces
       .every((face) => Boolean(app.renderer.scene.getObjectByName(`rotunda-archive-seal:${face}`)));
     const result = {
       mineralMeshes, textureCount: textures.size,

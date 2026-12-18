@@ -91,3 +91,8 @@
   .exhibit-reading__outline { background: none; border-left: 2px solid #000; }
   .stage-chip { border: 1px solid #000; color: #000; background: none; }
 }
+
+/* Native accessible interpretation, separate from the physical lectern model. */
+.exhibit-lectern-card { max-width: 50ch; }
+.exhibit-lectern-card__copy { font-size: max(1.2rem, 1.4em); line-height: 1.55; overflow-wrap: anywhere; }
+.exhibit-lectern-card .exhibit-reading__actions > button { min-height: 44px; white-space: normal; }

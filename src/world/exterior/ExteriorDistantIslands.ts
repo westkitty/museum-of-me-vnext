@@ -701,10 +701,10 @@ export class ExteriorDistantIslands {
       const mistGeo = s.track(new THREE.CylinderGeometry(0.95, 1.0, height, 36, 1, true));
       mistGeo.scale(rx, 1, rz);
       const mistMat = s.track(new THREE.MeshBasicMaterial({
-        color: m === 0 ? 0x203e5a : 0x1a354e,
+        color: m === 0 ? 0x284d70 : 0x1e3f5c,
         map: mistTex,
         transparent: true,
-        opacity: m === 0 ? 0.32 : 0.18,
+        opacity: m === 0 ? 0.38 : 0.22,
         depthWrite: false,
         side: THREE.DoubleSide,
         fog: false,

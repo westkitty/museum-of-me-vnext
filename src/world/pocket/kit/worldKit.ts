@@ -226,3 +226,85 @@ export function orientedWall(cx: number, cz: number, halfX: number, halfZ: numbe
     oriented: { centerX: cx, centerZ: cz, halfX, halfZ, yaw },
   };
 }
+
+export interface PocketVistaRingOptions {
+  readonly center?: readonly [number, number, number];
+  readonly minRadius?: number;
+  readonly maxRadius?: number;
+  readonly minY?: number;
+  readonly maxY?: number;
+  readonly color: THREE.ColorRepresentation;
+  readonly accentColor?: THREE.ColorRepresentation;
+  readonly kind?: 'monolith' | 'crystal' | 'arch' | 'orb';
+  readonly name?: string;
+}
+
+/**
+ * Adds a non-collidable distant silhouette ring around a pocket world in a single
+ * InstancedMesh draw call (12 instances on low quality, up to 24 on high).
+ */
+export function addPocketVistaRing(
+  ctx: PocketWorldContext,
+  opts: PocketVistaRingOptions,
+  parent: THREE.Object3D = ctx.root,
+): THREE.InstancedMesh {
+  const count = ctx.quality.tier === 'low' ? 12 : 24;
+  const kind = opts.kind ?? 'monolith';
+  const geo = ctx.scope.track(
+    kind === 'crystal'
+      ? new THREE.OctahedronGeometry(1.6, 0)
+      : kind === 'orb'
+        ? new THREE.IcosahedronGeometry(1.8, 1)
+        : kind === 'arch'
+          ? new THREE.TorusGeometry(2.6, 0.35, 6, 16, Math.PI)
+          : new THREE.BoxGeometry(2.2, 8.5, 2.2),
+  );
+  const mat = ctx.scope.track(new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    roughness: 0.72,
+    metalness: 0.14,
+    emissive: opts.accentColor ?? opts.color,
+    emissiveIntensity: 0.18,
+  }));
+  const mesh = ctx.scope.track(new THREE.InstancedMesh(geo, mat, count));
+  mesh.name = opts.name ?? 'pocket-vista-ring';
+  mesh.raycast = () => {};
+
+  const cx = opts.center?.[0] ?? 0;
+  const cy = opts.center?.[1] ?? 0;
+  const cz = opts.center?.[2] ?? 0;
+  const minR = opts.minRadius ?? 46;
+  const maxR = opts.maxRadius ?? 78;
+  const minY = opts.minY ?? -6;
+  const maxY = opts.maxY ?? 10;
+
+  const base = new THREE.Color(opts.color);
+  const accent = new THREE.Color(opts.accentColor ?? opts.color);
+  const dummy = new THREE.Object3D();
+  const c = new THREE.Color();
+
+  for (let i = 0; i < count; i++) {
+    const t = i / count;
+    const angle = t * Math.PI * 2 + Math.sin(i * 3.7) * 0.14;
+    const r = minR + ((Math.sin(i * 17.3) + 1) * 0.5) * (maxR - minR);
+    const y = cy + minY + ((Math.cos(i * 11.9) + 1) * 0.5) * (maxY - minY);
+    dummy.position.set(cx + Math.cos(angle) * r, y, cz + Math.sin(angle) * r);
+    dummy.rotation.set(
+      kind === 'crystal' ? Math.sin(i * 5.1) * 0.25 : 0,
+      angle + Math.PI * 0.5,
+      kind === 'crystal' ? Math.cos(i * 3.3) * 0.2 : 0,
+    );
+    const sx = 0.75 + ((Math.sin(i * 9.1) + 1) * 0.5) * 1.1;
+    const sy = 0.8 + ((Math.cos(i * 7.7) + 1) * 0.5) * 1.6;
+    dummy.scale.set(sx, sy, sx);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+    c.copy(base).lerp(accent, (i % 3) * 0.35);
+    mesh.setColorAt(i, c);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  mesh.computeBoundingSphere();
+  parent.add(mesh);
+  return mesh;
+}

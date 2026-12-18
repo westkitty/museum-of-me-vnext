@@ -94,11 +94,11 @@ export const WORLD_TRANSITIONS: Readonly<Record<WorldPhase, readonly WorldPhase[
   PREPARING_EXTERIOR: [],
   COMMITTING_EXTERIOR: ['EXTERIOR_ACTIVE'],
   PREPARATION_FAILED: ['PREPARING_INTERIOR', 'POCKET_PROMPT', 'PREPARING_POCKET'],
-  POCKET_PROMPT: ['EXTERIOR_ACTIVE', 'AT_THRESHOLD', 'PREPARATION_FAILED', 'INTERIOR_ACTIVE', 'PREPARING_POCKET'],
-  PREPARING_POCKET: ['COMMITTING_POCKET', 'EXTERIOR_ACTIVE', 'AT_THRESHOLD', 'PREPARATION_FAILED', 'INTERIOR_ACTIVE'],
+  POCKET_PROMPT: ['EXTERIOR_ACTIVE', 'PREPARING_RENDER_RESOURCES', 'AT_THRESHOLD', 'PREPARATION_FAILED', 'INTERIOR_ACTIVE', 'PREPARING_POCKET'],
+  PREPARING_POCKET: ['COMMITTING_POCKET', 'EXTERIOR_ACTIVE', 'PREPARING_RENDER_RESOURCES', 'AT_THRESHOLD', 'PREPARATION_FAILED', 'INTERIOR_ACTIVE'],
   COMMITTING_POCKET: ['POCKET_ACTIVE'],
   POCKET_ACTIVE: ['COMMITTING_POCKET_EXIT'],
-  COMMITTING_POCKET_EXIT: ['EXTERIOR_ACTIVE', 'AT_THRESHOLD', 'PREPARATION_FAILED', 'INTERIOR_ACTIVE'],
+  COMMITTING_POCKET_EXIT: ['EXTERIOR_ACTIVE', 'PREPARING_RENDER_RESOURCES', 'AT_THRESHOLD', 'PREPARATION_FAILED', 'INTERIOR_ACTIVE'],
 };
 
 export function isLegalWorldTransition(from: WorldPhase, to: WorldPhase): boolean {
@@ -214,6 +214,7 @@ export class WorldDirector {
       this.app.interiorWorld.setActive(true);
 
       // 2. Physics collision switches to destination world
+      this.app.interaction?.resetFocus();
       this.app.player.setCollisionWorld(this.app.interiorWorld.collision);
 
       // 3. Ensure player support height is level with vestibule floor (y >= GROUND_Y)
@@ -244,7 +245,7 @@ export class WorldDirector {
 
   /** `viaDoor`: leaving through the atrium's front door (see commitToInterior). */
   switchToExterior(viaDoor = false): boolean {
-    if (this.activeWorld.startsWith('pocket:')) return false;
+    if (this.activeWorld.startsWith('pocket:') || this.phase === 'POCKET_PROMPT' || this.phase === 'PREPARING_POCKET') return false;
     if (this.activeWorld === 'exterior' || this.isCommitting) return true;
     if (this.app.renderer.isContextLost) return false;
 
@@ -261,6 +262,7 @@ export class WorldDirector {
       }
       this.app.exteriorWorld.root.visible = true;
 
+      this.app.interaction?.resetFocus();
       this.app.player.setCollisionWorld(this.app.exteriorWorld.collision);
 
       if (this.app.player.position.y < GROUND_Y) {

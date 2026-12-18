@@ -16,9 +16,9 @@ export interface SettingsHandlers {
 /** The comfort settings a visitor can change here, restored together. Quality
  * goes through its own handler; the version and stored-only fields are left. */
 export const RESTORABLE_SETTINGS = [
-  'uiScale', 'highContrast', 'reducedMotion', 'fieldOfView', 'mouseSensitivity', 'touchSensitivity', 'invertY',
+  'uiScale', 'highContrast', 'reducedMotion', 'motion', 'fieldOfView', 'mouseSensitivity', 'touchSensitivity', 'invertY',
   'masterVolume', 'ambienceVolume', 'musicVolume', 'subtitles', 'hudOpacity', 'autoPauseOnBlur', 'frameCap',
-  'wakeLock', 'showMapVisitors', 'reducedTransparency', 'showTooltips', 'interfaceDensity',
+  'wakeLock', 'showMapVisitors', 'reducedTransparency', 'showTooltips', 'interfaceDensity', 'fullscreen',
 ] as const satisfies readonly (keyof VisitorPreferences)[];
 
 type RestorableSettings = Pick<VisitorPreferences, (typeof RESTORABLE_SETTINGS)[number]>;
@@ -77,10 +77,12 @@ export class SettingsPanel extends Panel {
         (v) => this.handlers.update({ uiScale: v })),
       this.check('High contrast', 'Increases contrast in every reading surface.', p.highContrast,
         (v) => this.handlers.update({ highContrast: v })),
+      this.check('Full screen by default', 'Fills the screen on your first click or key press, and lets you toggle full screen at any time.', p.fullscreen,
+        (v) => this.handlers.update({ fullscreen: v })),
 
       el('h3', { text: 'Motion' }),
       this.check('Reduced motion', 'Stops exhibit animation and camera easing. Every exhibit stays fully usable — its moving parts simply hold still.', p.reducedMotion,
-        (v) => this.handlers.update({ reducedMotion: v })),
+        (v) => this.handlers.update({ reducedMotion: v, motion: v ? 'reduce' : 'full' })),
       this.range('fieldOfView', 'Field of view', 'Wider views reduce motion discomfort for some visitors. The view changes as you drag.', p.fieldOfView,
         (v) => this.handlers.update({ fieldOfView: v })),
 
@@ -92,7 +94,7 @@ export class SettingsPanel extends Panel {
       this.check('Invert vertical look', 'Moving the mouse or your finger up looks down, like an aircraft stick.', p.invertY, (v) => this.handlers.update({ invertY: v })),
 
       el('h3', { text: 'Sound' }),
-      this.range('masterVolume', 'Overall volume', 'Muted by default. Raise this only when you want sound.', p.masterVolume,
+      this.range('masterVolume', 'Overall volume', 'On by default. Turn it to 0 for a silent visit.', p.masterVolume,
         (v) => this.handlers.update({ masterVolume: v })),
       this.range('ambienceVolume', 'Ambience', 'Controls the room-tone mix once Overall volume is raised.', p.ambienceVolume,
         (v) => this.handlers.update({ ambienceVolume: v })),

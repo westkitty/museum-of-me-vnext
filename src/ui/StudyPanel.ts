@@ -228,6 +228,7 @@ export class StudyPanel extends Panel {
           next[index] = id;
           st.compare = next;
         });
+        this.render();
       },
     },
       el('option', { value: '', text: `Slot ${index + 1}` }),
@@ -263,6 +264,7 @@ export class StudyPanel extends Panel {
           const c = st.collections.find((item) => item.id === id);
           if (c && STUDY_COLORS.includes(value)) c.color = value;
         });
+        this.render();
       },
     }, ...STUDY_COLORS.map((c) => el('option', { value: c, text: c, selected: c === color })));
   }
@@ -292,7 +294,7 @@ export class StudyPanel extends Panel {
     const url = URL.createObjectURL(blob);
     const a = el('a', { href: url, download: `reliquary-study-${Date.now()}.json` });
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   private importControl(): HTMLElement {

@@ -8,6 +8,7 @@ import { GalleryDust } from '../render/AirMotes';
 import { landscapeClock } from '../render/LandscapeShading';
 import { FlightPadAtmosphere } from './FlightPadAtmosphere';
 import { TestLabDoor } from './TestLabDoor';
+import { InteriorForgeRewards } from './InteriorForgeRewards';
 import { installExhibits } from '../exhibits';
 import { StreamingManager } from '../exhibits/StreamingManager';
 import { SourceArtwork } from './SourceArtwork';
@@ -47,6 +48,7 @@ export class InteriorWorld {
   /** W07's museum anchor: the sealed test lab at the back of the Local Systems wing. */
   testLabDoor!: TestLabDoor;
   private testLabAnchorOff: (() => void) | null = null;
+  private forgeRewards: InteriorForgeRewards | null = null;
   streaming!: StreamingManager;
   sourceArtwork!: SourceArtwork;
   sourceVisitors!: SourceVisitors;
@@ -120,6 +122,8 @@ export class InteriorWorld {
 
     this.testLabDoor = this.measureBuildStage('test-lab-door', () => new TestLabDoor(this.scope));
     this.root.add(this.testLabDoor.group);
+    this.forgeRewards = new InteriorForgeRewards(this.scope, this.root, this.testLabDoor.control);
+    this.forgeRewards.connect(this.app.passport);
     this.testLabAnchorOff = this.app.attachTestLabAnchor?.(this.testLabDoor.control) ?? null;
     await yieldBudget.checkpoint();
 
@@ -283,33 +287,29 @@ export class InteriorWorld {
    * load can never leave an open doorway onto an unbuilt descent.
    */
   private async attachWorldsVault(): Promise<void> {
-    // A static development guard: production builds drop this whole block,
-    // so no WorldsVault chunk is emitted or requested.
-    if (import.meta.env.DEV) {
-      const { entryGateWall } = await import('./worldsvault/vaultCollision');
-      this.built.collision.setDynamicWall('worldsvault:gate', entryGateWall());
-      try {
-        const { WorldsVaultContext } = await import('./worldsvault/WorldsVaultContext');
-        if (this.scope.isDisposed) return;
-        const app = this.app;
-        this.worldsVault = new WorldsVaultContext({
-          collision: this.built.collision,
-          parent: this.root,
-          player: app.player,
-          register: (id, control) => app.interaction.register(id, control),
-          announce: (message) => { app.ui?.hud.announce(message); app.ui?.mirror.announce(message); },
-          reducedMotion: () => app.preferences.reducedMotion,
-          yieldFrame: () => (app.loop.isRunning
-            ? app.renderer.waitForNextFrame(() => app.loop.isRunning && !this.scope.isDisposed)
-            : yieldToEventLoop()),
-          warm: (object) => { void app.renderer.prewarmObject(object); },
-          qualityTier: () => app.renderer.quality.tier,
-          renderer: app.renderer.renderer,
-        });
-      } catch (error) {
-        // The gate stays closed; the museum is unaffected.
-        console.error('[WorldsVault] development context failed to load', error);
-      }
+    const { entryGateWall } = await import('./worldsvault/vaultCollision');
+    this.built.collision.setDynamicWall('worldsvault:gate', entryGateWall());
+    try {
+      const { WorldsVaultContext } = await import('./worldsvault/WorldsVaultContext');
+      if (this.scope.isDisposed) return;
+      const app = this.app;
+      this.worldsVault = new WorldsVaultContext({
+        collision: this.built.collision,
+        parent: this.root,
+        player: app.player,
+        register: (id, control) => app.interaction.register(id, control),
+        announce: (message) => { app.ui?.hud.announce(message); app.ui?.mirror.announce(message); },
+        reducedMotion: () => app.preferences.reducedMotion,
+        yieldFrame: () => (app.loop.isRunning
+          ? app.renderer.waitForNextFrame(() => app.loop.isRunning && !this.scope.isDisposed)
+          : yieldToEventLoop()),
+        warm: (object) => { void app.renderer.prewarmObject(object); },
+        qualityTier: () => app.renderer.quality.tier,
+        renderer: app.renderer.renderer,
+      });
+    } catch (error) {
+      // The gate stays closed; the museum is unaffected.
+      console.error('[WorldsVault] context failed to load', error);
     }
   }
 
@@ -361,6 +361,7 @@ export class InteriorWorld {
 
   fixedUpdate(dt: number, fixedEye: readonly [number, number, number], currentZone: ZoneId): void {
     if (this.runtimeState !== 'active') return;
+    this.forgeRewards?.update(dt, this.app.preferences.reducedMotion);
     // First: the WorldsVault seam acts in the same fixed step that moved the visitor.
     this.worldsVault?.fixedUpdate(dt);
     this.streaming.updateActive(dt, fixedEye);
@@ -428,6 +429,8 @@ export class InteriorWorld {
   }
 
   dispose(): void {
+    this.forgeRewards?.dispose();
+    this.forgeRewards = null;
     this.testLabAnchorOff?.();
     this.testLabAnchorOff = null;
     this.cinema?.dispose();

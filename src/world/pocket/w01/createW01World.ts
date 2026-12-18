@@ -1,5 +1,14 @@
 import * as THREE from 'three';
+import lag06Url from '../../../assets/audio/narration/lag-06.m4a';
+import w01Line01Url from '../../../assets/audio/pocket-narration/w01-01.m4a';
+import w01Line02Url from '../../../assets/audio/pocket-narration/w01-02.m4a';
+import w01Line03Url from '../../../assets/audio/pocket-narration/w01-03.m4a';
+import w01Line04Url from '../../../assets/audio/pocket-narration/w01-04.m4a';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
+import { addPocketVistaRing } from '../kit/worldKit';
+import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
+import { buildSettingProps } from '../../props/SettingPropKit';
+import { addVolumetricShaft } from '../../../render/SoftLight';
 import { CoralCathedralSystem } from './cathedral';
 import { W01MarineLife } from './creatures';
 import { CurrentTransportSystem } from './currentTransport';
@@ -47,14 +56,22 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
 
     const { root: envRoot, anchors, visuals } = buildW01Environment(ctx.scope, ctx.collision);
     const marineLife = new W01MarineLife(ctx.scope, ctx.quality);
+    const natureWildlife = new NaturePocketWildlife(ctx.scope, 'lagoon', W01_SPAWN_POSITION);
     const currents = new CurrentTransportSystem(ctx.scope, ctx.reducedMotion());
     const cathedral = new CoralCathedralSystem(ctx.scope, ctx.collision);
 
-    ctx.root.add(envRoot, marineLife.group, currents.group, cathedral.group);
+    ctx.root.add(envRoot, marineLife.group, natureWildlife.group, currents.group, cathedral.group);
+    ctx.root.add(buildSettingProps(ctx.scope, 'W01'));
+    addPocketVistaRing(ctx, { color: 0x16536b, accentColor: 0x4de0d8, kind: 'crystal', minRadius: 52, maxRadius: 82, minY: -8, maxY: 14 });
+    if (ctx.quality.tier === 'high') {
+      addVolumetricShaft(ctx.scope, ctx.root, { position: [0, 12, 0], color: 0x7ce8f5, opacity: 0.13, height: 18, bottomRadius: 4.4 });
+    }
 
     let currentStation: W01StationId = 'central';
     let lastMusicCue: string | null = null;
     let completionEligible = false;
+    let cathedralNarrationSent = false;
+    let processionNarrationSent = false;
     const envActions: Record<W01ReefId, boolean> = { turtle: false, ray: false, whale: false };
     const awakened: Record<W01ReefId, boolean> = { turtle: false, ray: false, whale: false };
     const activeStems = new Set<W01StemId>(['bass']);
@@ -75,6 +92,15 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
       );
       if (ok) {
         ctx.announce(`Riding ocean current toward ${stationLabel(to)}. Look around freely.`, 4);
+        if (!processionNarrationSent) {
+          processionNarrationSent = true;
+          ctx.sayNarration?.({
+            id: 'w01-01',
+            url: w01Line01Url,
+            caption: 'Observe the procession. Every creature moves together, in order, in time. It is a marvel of organization.',
+            sha256: '2faf31575b2327be06f934b55945ff420c2847d70560fa455fa405f7d8b32092',
+          });
+        }
       }
       return ok;
     };
@@ -106,6 +132,14 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
       } else {
         ctx.announce(`${musicianLabel(reef)} awakened (${count}/3). Musical layer added.`, 6);
       }
+      if (count >= 1) {
+        ctx.sayNarration?.({
+          id: 'w01-02',
+          url: w01Line02Url,
+          caption: 'Notice the music grows as more join the procession. Each one adds a part. None of them may leave it.',
+          sha256: '638b43ec0e478a82b6caf05fbb6736cbe139cf117033e5a6cc73b21921bd0631',
+        });
+      }
       return true;
     };
 
@@ -125,6 +159,12 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
       } else {
         ctx.announce('The three coral habitats are converging into the Coral Cathedral.', 6);
       }
+      ctx.sayNarration?.({
+        id: 'w01-03',
+        url: w01Line03Url,
+        caption: "The procession continues on its way. Where to? An excellent question. It is the procession's business.",
+        sha256: '783315a22ace24a14d1f5ff575c9046046828b5ea30680e4c767c6b4e5138fe2',
+      });
       return true;
     };
 
@@ -188,8 +228,6 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
       activate: () => { void conductFinale(); },
     });
 
-    await musicSession.play();
-
     const handle: W01ControllerHandle = {
       getSnapshot: () => ({
         station: currentStation,
@@ -221,6 +259,16 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
       fieldOfView: 68,
       keepMuseumSky: false,
       keepMuseumLighting: false,
+      onEnter() {
+        // Start the approved score only after the host has paused museum ambience.
+        void musicSession.play();
+        ctx.sayNarration?.({
+          id: 'lag-06',
+          url: lag06Url,
+          caption: "A fine dive. Don't worry about breathing. That has already been taken care of.",
+          sha256: 'eb16a6cfd0d9cf35c87c7d31771d5e65e516c6a8d8f9600fd441bf47ca56f62e',
+        });
+      },
       fixedUpdate(dt: number) {
         currents.fixedUpdate(
           dt,
@@ -241,6 +289,7 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
         const reduced = ctx.reducedMotion();
         currents.variableUpdate(dt, reduced);
         marineLife.update(dt, reduced);
+        natureWildlife.update(dt, reduced);
         visuals.update(dt, reduced);
         const justAssembled = cathedral.update(dt, reduced);
         if (justAssembled) {
@@ -248,6 +297,15 @@ export function createW01WorldFactory(options: CreateW01WorldOptions = {}): Pock
             'The Coral Cathedral has locked into place. Walk up the ascending nave to the Conductor\'s Platform.',
             7,
           );
+        }
+        if (!cathedralNarrationSent && (justAssembled || cathedral.currentPhase === 'assembled')) {
+          cathedralNarrationSent = true;
+          ctx.sayNarration?.({
+            id: 'w01-04',
+            url: w01Line04Url,
+            caption: 'When you are ready, simply rise. The surface has been kept right where you left it.',
+            sha256: '4e239974464f564dd2c5c0740f9c55057a6a2946ceb8f5a84df4c7f8f1418e22',
+          });
         }
       },
       dispose() {

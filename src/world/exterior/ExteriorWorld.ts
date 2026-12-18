@@ -18,10 +18,16 @@ import { ObsidianSphereEntrance } from './ObsidianSphereEntrance';
 import { ExteriorLighthouse } from './ExteriorLighthouse';
 import { IslandVisitors } from './IslandVisitors';
 import { ExteriorRooftop } from './ExteriorRooftop';
+import { DistantMuseumReveals } from './DistantMuseumReveals';
+import { LivingMuseumReveals } from './LivingMuseumReveals';
 import { ExteriorObservatory } from './ExteriorObservatory';
 import { ExteriorRootboundHollow } from './ExteriorRootboundHollow';
 import { ExteriorDistantIslands } from './ExteriorDistantIslands';
-import { addIslandSupport, addLagoonEdge, LAND_SUPPORT_Y } from './IslandSiteLayout';
+import { ExteriorLagoonEcology } from './ExteriorLagoonEcology';
+import { ExteriorIslandLife } from './ExteriorIslandLife';
+import { ExteriorFishingSigns } from './ExteriorFishingSigns';
+import { buildSettingProps } from '../props/SettingPropKit';
+import { addIslandSupport, LAND_SUPPORT_Y, setLagoonEdge } from './IslandSiteLayout';
 import type { ExhibitControl } from '../../exhibits/contract';
 import { landscapeClock } from '../../render/LandscapeShading';
 import { buildFireflies, scatterAround } from '../../render/AirMotes';
@@ -77,23 +83,37 @@ export class ExteriorWorld {
   readonly distantIslands: ExteriorDistantIslands;
   /** Rooftop Cafe, Hot Dog Stand, Glass Greenhouse, Flight Pad II, and West Flank Ascent (ISLAND-03). */
   readonly rooftop: ExteriorRooftop;
+  readonly livingMuseum: LivingMuseumReveals;
   readonly islandVisitors: IslandVisitors;
   private readonly lagoonDiveMarker: THREE.Group;
   private readonly fernPassageMarker: THREE.Group;
   /** W08's anchor: a raindrop suspended over the reflecting rill. */
   readonly rillDroplet: RillDroplet;
   readonly weaselPierGuide: WeaselPierGuide;
+  readonly lagoonEcology: ExteriorLagoonEcology;
+  readonly islandLife: ExteriorIslandLife;
+  readonly fishingSigns: ExteriorFishingSigns;
+
+  private lagoonBankClosed = false;
 
   readonly spawnPosition: Vec3 = START_POSITION;
   readonly spawnYaw = START_YAW;
+
+  setLagoonDiveAvailable(available: boolean): void {
+    const closed = !available;
+    if (closed === this.lagoonBankClosed) return;
+    setLagoonEdge(this.collision, closed);
+    this.lagoonBankClosed = closed;
+  }
 
   constructor(qualityTier: QualityTier, assets?: Pick<AssetManager, 'load'>) {
     this.root.name = 'exterior-world';
 
     // Bounded support is derived from the closed site outline and leaves the
-    // lagoon, ocean and offshore space unsupported.
+    // lagoon, ocean and offshore space unsupported. The bank protects normal
+    // walking until Lagoon Depths is actually available to receive a dive.
     addIslandSupport(this.collision);
-    addLagoonEdge(this.collision);
+    this.setLagoonDiveAvailable(false);
 
     // Raised arrival plaza terrace: floor at GROUND_Y (0) from z = 128 to 158
     this.collision.addFloor(
@@ -174,6 +194,11 @@ export class ExteriorWorld {
     this.root.add(this.distantIslands.root);
     this.rooftop = new ExteriorRooftop(this.scope, this.collision);
     this.root.add(this.rooftop.group);
+    this.livingMuseum = new LivingMuseumReveals(
+      this.scope, this.signatureFeatures.sundialGnomon, this.rooftop.bloomReveal,
+      new DistantMuseumReveals(this.scope, this.lighthouse.group),
+    );
+    this.root.add(this.livingMuseum.root);
     if (assets) this.rooftop.hotDogMan.setLoader(assets);
     this.islandVisitors = new IslandVisitors(this.scope, this.collision, qualityTier, assets);
     this.root.add(this.islandVisitors.group);
@@ -181,6 +206,13 @@ export class ExteriorWorld {
     this.root.add(this.lagoonDiveMarker);
     this.weaselPierGuide = new WeaselPierGuide(this.scope);
     this.root.add(this.weaselPierGuide.group);
+    this.lagoonEcology = new ExteriorLagoonEcology(this.scope, qualityTier, assets);
+    this.root.add(this.lagoonEcology.group);
+    this.islandLife = new ExteriorIslandLife(this.scope, qualityTier, assets);
+    this.root.add(this.islandLife.group);
+    this.fishingSigns = new ExteriorFishingSigns(this.scope, this.collision);
+    this.root.add(this.fishingSigns.group);
+    this.root.add(buildSettingProps(this.scope, 'exterior'));
     const lamps = this.collectLamps();
     this.root.add(buildLampGlow(this.scope, lamps, 'exterior-lamp-glow'));
     const pathLamps = lamps.filter((lamp) => lamp.y < 0);
@@ -202,7 +234,7 @@ export class ExteriorWorld {
     ring.receiveShadow = true;
     group.add(ring);
     const pearl = new THREE.Mesh(this.scope.track(new THREE.OctahedronGeometry(0.32, 1)), this.scope.track(new THREE.MeshStandardMaterial({
-      color: 0x62f2df, emissive: 0x1ea79c, emissiveIntensity: 0.85, roughness: 0.25, metalness: 0.15,
+      color: 0x62f2df, emissive: 0x1ea79c, emissiveIntensity: 0.85, roughness: 0.18, metalness: 0.22,
     })));
     pearl.position.y = 1.15;
     group.add(pearl);
@@ -288,6 +320,10 @@ export class ExteriorWorld {
       x: p.x, y: p.y + 0.05, z: p.z, size: 2, color: 0xffb877, pool: { y: 0.085, radius: 4 },
     }));
     gather('exterior-searchlight-emitter', (p) => ({ x: p.x, y: p.y + 0.4, z: p.z, size: 2.6, color: 0x58b9ff }));
+    gather('east-lagoon-w01-anchor', (p) => ({ x: p.x, y: p.y + 1.4, z: p.z, size: 2.4, color: 0x55d8f0 }));
+    gather('west-fern-w02-anchor', (p) => ({ x: p.x, y: p.y + 1.4, z: p.z, size: 2.1, color: 0x9de69c }));
+    gather('obsidian-sphere-entrance', (p) => ({ x: p.x, y: p.y + 4.8, z: p.z, size: 3.4, color: 0x8cc9ff }));
+    gather('southern-pier-wind-guide', (p) => ({ x: p.x, y: p.y + 1.5, z: p.z, size: 2.0, color: 0xffc878 }));
     return lamps;
   }
 
@@ -444,6 +480,8 @@ export class ExteriorWorld {
     this.wildlife.setQuality(tier);
     this.nightSkyLife.setQuality(tier);
     this.islandVisitors.setQuality(tier);
+    this.lagoonEcology.setQuality(tier);
+    this.islandLife.setQuality(tier);
   }
 
   authorableSceneRoots(): readonly { readonly id: string; readonly root: THREE.Object3D }[] {
@@ -457,6 +495,8 @@ export class ExteriorWorld {
   variableUpdate(dt: number, eye: readonly [number, number, number], _zone: ZoneId, reducedMotion = false): void {
     if (!reducedMotion) landscapeClock.value = (landscapeClock.value + Math.min(dt, 0.1)) % 4096;
     this.wildlife.update(dt, eye, reducedMotion);
+    this.lagoonEcology.update(dt, reducedMotion, eye);
+    this.islandLife.update(dt, eye, reducedMotion);
     this.nightSkyLife.update(dt, eye, reducedMotion);
     this.signatureFeatures.update(dt, reducedMotion);
     this.rillDroplet.update(dt, reducedMotion);
@@ -467,10 +507,14 @@ export class ExteriorWorld {
     this.rootboundHollow.update(dt, reducedMotion);
     this.distantIslands.update(dt, reducedMotion);
     this.rooftop.update(dt, eye, reducedMotion);
+    this.livingMuseum.update(dt, reducedMotion, eye);
     this.islandVisitors.update(eye);
   }
 
   dispose(): void {
+    this.lagoonEcology.dispose();
+    this.islandLife.dispose();
+    this.livingMuseum.dispose();
     this.scope.dispose();
   }
 }

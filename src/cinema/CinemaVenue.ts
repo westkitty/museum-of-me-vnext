@@ -22,7 +22,11 @@ export interface CinemaHost {
     sit(feet: Vec3, yaw: number, eyeHeight: number): boolean;
     stand(): boolean;
   };
-  readonly input: { isDown(action: 'forward' | 'back' | 'left' | 'right'): boolean };
+  readonly input: {
+    isDown(action: 'forward' | 'back' | 'left' | 'right'): boolean;
+    readonly gamepadMoveX?: number;
+    readonly gamepadMoveY?: number;
+  };
   reducedMotion(): boolean;
   announce(message: string): void;
   openProgramme(): void;
@@ -150,6 +154,8 @@ export class CinemaVenue {
     return true;
   }
 
+  private chooseToken = 0;
+
   /** Choose a film: load it, then play it (the choice is the visitor's action). */
   async choose(filmId: string): Promise<boolean> {
     const film = this.programme.films.find((f) => f.id === filmId);
@@ -157,8 +163,10 @@ export class CinemaVenue {
       this.host.announce('That film is not in the programme.');
       return false;
     }
+    const token = ++this.chooseToken;
     this.host.announce(`Loading ${film.title}.`);
     const loaded = await this.playback.load(film);
+    if (token !== this.chooseToken) return false;
     if (!loaded) {
       const reason = this.playback.snapshot().error ?? 'unavailable';
       if (this.playback.state === 'error') {
@@ -169,6 +177,7 @@ export class CinemaVenue {
     }
     this.showPicture();
     const playing = await this.playback.play();
+    if (token !== this.chooseToken) return false;
     if (playing) {
       this.host.announce(film.kind === 'youtube'
         ? `Starting ${film.title} from YouTube (${PROVIDER_LABEL}). Sound is off; turn it on with the Sound button.`
@@ -216,7 +225,7 @@ export class CinemaVenue {
     if (this.seatLabel) {
       const input = this.host.input;
       // Walking away is how a visitor leaves a seat: never a trap.
-      if (input.isDown('forward') || input.isDown('back') || input.isDown('left') || input.isDown('right')) this.stand();
+      if (input.isDown('forward') || input.isDown('back') || input.isDown('left') || input.isDown('right') || Math.abs(input.gamepadMoveX ?? 0) + Math.abs(input.gamepadMoveY ?? 0) > 0.25) this.stand();
     }
 
     this.playback.tick(dt);

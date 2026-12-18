@@ -1,9 +1,10 @@
 import { HUD } from '../ui/HUD';
+import type { NarrationEvent } from '../content/narrationScript';
 import { VisitorMenuPanel } from '../ui/VisitorMenuPanel';
 import { applyVisitorSession, exportVisitorSession, previewVisitorSession, restoreVisitorSession, SESSION_MAX_BYTES } from '../state/VisitorSession';
 import { SECRETS } from '../content/secrets';
 import { museumLink } from '../content/collectionLinks';
-import { MUSEUM_ENTRANCE_TARGET } from '../world/Wayfinding';
+import { MUSEUM_ENTRANCE_TARGET, RETURN_TOUR_TARGET_PREFIX } from '../world/Wayfinding';
 import { CenterTapTracker } from './CenterTapTracker';
 import { MapPanel } from '../ui/MapPanel';
 import { JournalPanel } from '../ui/JournalPanel';
@@ -24,7 +25,9 @@ import { MuseumGuidePanel } from '../ui/MuseumGuidePanel';
 import { VisitThreadPanel } from '../ui/VisitThreadPanel';
 import { PassportPanel } from '../ui/PassportPanel';
 import { PocketTransition } from '../ui/PocketTransition';
-import { PASSPORT_KEY } from '../state/Passport';
+import { PASSPORT_KEY, type PassportExitOutcome } from '../state/Passport';
+import { MuseumReturnFinale, isFinaleQuietPlace } from '../world/pocket/MuseumReturnFinale';
+import { MuseumReturnFinaleNotice } from '../ui/MuseumReturnFinaleNotice';
 import { JOURNAL_KEY } from '../state/Journal';
 import { persistenceHealth } from '../state/PersistenceHealth';
 import { DeterministicMuseumGuide } from '../guide/DeterministicMuseumGuide';
@@ -35,7 +38,8 @@ import type { QualityTier } from '../render/QualityTiers';
 import type { WingId } from '../content/types';
 import { WINGS_BY_ID } from '../content/collection.generated';
 import { GROUND_Y, LEVEL_1_Y, PLACEMENT_BY_EXHIBIT, WING_BY_ID } from '../world/layout';
-import { exhibitWalkDistance } from '../world/visitorRoute';
+import { EXTERIOR_RETURN_STOPS, exhibitWalkDistance, planExteriorReturnTourRoute } from '../world/visitorRoute';
+import type { GroundReturnStop } from '../world/pocket/MuseumReturnTour';
 import { mapLevelForY } from '../ui/MapPanel';
 
 /**
@@ -46,6 +50,8 @@ export class UILayer {
   readonly hud: HUD;
   readonly passport: PassportPanel;
   readonly pocketTransition: PocketTransition;
+  private readonly returnFinale: MuseumReturnFinale;
+  private readonly returnFinaleNotice: MuseumReturnFinaleNotice;
   readonly map: MapPanel;
   readonly visitorMenu: VisitorMenuPanel;
   readonly journal: JournalPanel;
@@ -89,12 +95,24 @@ export class UILayer {
     () => { app.issueTicket(); },
     () => window.location.reload(),
     () => app.worldDirector.dismissThresholdPrompt(),
-    () => this.visitorMenu.open(),
+    () => {
+      // The Museum button is a real gesture: if the visitor has sound on, start
+      // audio here so the menu's narration line is audible on touch as on desktop.
+      // Muted-by-default visitors stay silent.
+      if (app.preferences.masterVolume > 0) app.audio.start();
+      this.visitorMenu.open();
+    },
     () => this.openPassport(),
     () => app.pocketHost.exit());
     this.passport = new PassportPanel(app.passport, app.pocketRegistry,
       () => app.pocketHost.isActive, () => app.pocketHost.activeDefinition?.title ?? null,
-      () => app.pocketHost.exit());
+      () => app.pocketHost.exit(), {
+        outside: () => app.isOutside,
+        guideTo: (stop) => this.guideToReturnStop(stop),
+        guideToEntrance: () => this.mapGuide(MUSEUM_ENTRANCE_TARGET),
+      });
+    this.returnFinale = new MuseumReturnFinale(app.passport);
+    this.returnFinaleNotice = new MuseumReturnFinaleNotice();
     this.pocketTransition = new PocketTransition({
       camera: app.camera, input, player: app.player, reducedMotion: () => app.preferences.reducedMotion,
     });
@@ -247,11 +265,40 @@ export class UILayer {
     // directly so start/pause/skip/import/cross-tab reconciliation updates the
     // HUD and floor guide immediately even when rendering is suspended.
     this.unbind.push(app.visitThread.subscribe(() => this.syncVisitThread()));
+    // Narrator script lines ctl-07 and ctl-13: the first opening of each panel, once per visit.
+    // Narrator cues (src/content/narrationScript.ts): the panels only report what happened.
+    const cue = (event: NarrationEvent) => () => app.narrationTriggers?.report(event);
+    this.unbind.push(
+      this.visitorMenu.onOpen(cue('open:visitor-menu')),
+      this.passport.onOpen(cue('open:passport')),
+      this.map.onOpen(cue('open:map')),
+      this.settings.onOpen(cue('open:settings')),
+      this.dexgptGuide.onOpen(cue('open:guide')),
+      this.command.onOpen(cue('open:command')),
+      this.journal.onOpen(cue('open:journal')),
+      this.deep.onOpen(cue('exhibit-open')),
+      this.deep.onClose(cue('exhibit-close')),
+      this.deep.onReadToEnd(cue('exhibit-read-to-end')),
+      this.cinemaProgramme.onOpen(() => app.narrationTriggers?.programmeOpened()),
+      // A reply to opening a panel no longer belongs once the panel is closed.
+      ...([[this.visitorMenu, 'open:visitor-menu'], [this.passport, 'open:passport'], [this.map, 'open:map'], [this.settings, 'open:settings'],
+        [this.dexgptGuide, 'open:guide'], [this.command, 'open:command'], [this.journal, 'open:journal'], [this.deep, 'exhibit-open']] as const)
+        .map(([panel, event]) => panel.onClose(() => app.narrationTriggers?.retract(event))),
+      input.on('jump', () => {
+        if (!input.uiCaptured && !app.pocketHost.isActive) app.narrationTriggers?.report('jump');
+      }),
+      // L: hear the narrator again (not while a menu, pocket world, or film holds the visitor).
+      input.on('replay', () => {
+        const filmPlaying = app.interiorWorld?.cinema?.playback.snapshot().state === 'playing';
+        if (!input.uiCaptured && !app.pocketHost.isActive && !filmPlaying) app.narrationTriggers?.replay();
+      }),
+    );
 
     uiRoot.append(
       this.hud.root,
       this.passport.root,
       this.pocketTransition.root,
+      this.returnFinaleNotice.root,
       this.visitorMenu.root,
       this.map.root,
       this.journal.root,
@@ -277,14 +324,21 @@ export class UILayer {
 
     // A panel takes over input while it is open; movement stops and the mouse
     // is released so the visitor can actually use it.
-    for (const panel of [this.map, this.journal, this.deep, this.settings, this.curator, this.study, this.command, this.fullWeasel, this.cinemaProgramme, this.cinemaCurator, this.dexgptGuide, this.visitThread, this.visitorMenu, this.passport]) {
+    const modalPanels = [this.map, this.journal, this.deep, this.settings, this.curator, this.study, this.command, this.fullWeasel, this.cinemaProgramme, this.cinemaCurator, this.dexgptGuide, this.visitThread, this.visitorMenu, this.passport];
+    for (const panel of modalPanels) {
       const originalOpen = panel.open.bind(panel);
       panel.open = () => {
         if (app.pocketHost.isActive && panel !== this.passport) return;
         input.releasePointerLock();
         input.uiCaptured = true;
         app.player.setFrozen(true);
-        originalOpen();
+        try {
+          originalOpen();
+        } catch (err) {
+          this.releaseCapture();
+          throw err;
+        }
+        if (!panel.isOpen) this.releaseCapture();
       };
       this.unbind.push(panel.onClose(() => this.releaseCapture()));
     }
@@ -336,6 +390,38 @@ export class UILayer {
         const focus = interaction.currentFocus;
         if (focus) this.mirror.setCurrentExhibit(focus.exhibitId);
       }),
+      input.on('menu', () => {
+        if (!this.pocketTransition.isPromptOpen) this.visitorMenu.toggle();
+      }),
+      input.on('confirm', () => {
+        if (this.pocketTransition.isPromptOpen) {
+          void this.pocketTransition.confirmEntry();
+          return;
+        }
+        const active = document.activeElement as HTMLElement | null;
+        if (active && (active.tagName === 'BUTTON' || active.tagName === 'A') && modalPanels.some((p) => p.isOpen && p.root.contains(active))) {
+          active.click();
+        }
+      }),
+      input.on('uiBack', () => {
+        if (this.pocketTransition.isPromptOpen) {
+          this.pocketTransition.cancelEntry();
+          return;
+        }
+        for (const panel of modalPanels) {
+          if (panel.isOpen) {
+            panel.close();
+            return;
+          }
+        }
+        if (this.app.pocketHost.isActive) {
+          this.app.pocketHost.exit({ reason: 'back' });
+          return;
+        }
+        if (this.app.player.isSeated) {
+          this.app.interiorWorld?.cinema?.stand();
+        }
+      }),
     );
 
     this.app.renderer.canvas.addEventListener('touchstart', this.onTouchStart);
@@ -360,6 +446,7 @@ export class UILayer {
   openFullWeasel(): void {
     if (this.fullWeasel.isOpen) return;
     this.fullWeasel.open();
+    if (!this.fullWeasel.isOpen) return;
     this.app.streaming?.setBackgroundPaused(true);
     if (this.app.loop.isRunning) {
       this.embeddedPaused = true;
@@ -421,7 +508,7 @@ export class UILayer {
   private readonly onPointerLock = (): void => {
     const locked = document.pointerLockElement === this.app.renderer.canvas;
     this.hud.setPointerLocked(locked);
-    if (locked) {
+    if (locked && this.app.preferences.masterVolume > 0) {
       this.app.audio.start();
       this.app.audio.setZone(this.app.currentZone);
     }
@@ -432,10 +519,31 @@ export class UILayer {
   }
 
   private mapGuide(id: string | null): void {
+    if (this.app.wayfinding.currentTarget?.startsWith(RETURN_TOUR_TARGET_PREFIX)) this.app.wayfinding.setTarget(null);
     if (this.map.currentTarget !== id) this.map.setTargetPublic(id);
   }
 
+  private guideToReturnStop(stop: GroundReturnStop): boolean {
+    if (!this.app.isOutside || this.app.pocketHost.isActive) return false;
+    const { x, y, z } = this.app.player.position;
+    const route = planExteriorReturnTourRoute([x, y, z], stop.id, this.app.exteriorWorld.collision);
+    if (!route.length) {
+      this.mirror.announce('No clear floor line from here. Reach the island trail and try the viewpoint again.');
+      this.hud.announce('No clear floor line from here. Reach the island trail and try again.');
+      return false;
+    }
+    this.mapGuide(null);
+    if (!this.app.wayfinding.followExteriorTour(stop.id, route)) return false;
+    this.hud.announce('Follow the floor line to ' + stop.label + '.');
+    return true;
+  }
+
   clearGuideOnArrival(target?: string | null): void {
+    if (target?.startsWith(RETURN_TOUR_TARGET_PREFIX)) {
+      const stop = EXTERIOR_RETURN_STOPS.find(({ id }) => id === target.slice(RETURN_TOUR_TARGET_PREFIX.length));
+      if (stop) this.hud.announce(stop.label + '. Choose another viewpoint in your Passport.');
+      return;
+    }
     this.map.clearTargetOnArrival();
     if (this.app.journal.guideTarget?.kind === 'exhibit') this.app.journal.setGuideTarget(undefined);
     this.hud.announce(arrivalAnnouncement(target ?? null));
@@ -460,7 +568,7 @@ export class UILayer {
       meta.href = url;
       meta.download = `reliquary-view-${Date.now()}.json`;
       meta.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       this.hud.announce('View captured with metadata sidecar.');
     } catch {
       this.hud.announce('View capture failed in this browser context.');
@@ -486,7 +594,7 @@ export class UILayer {
     a.href = url;
     a.download = `reliquary-session-${Date.now()}.json`;
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   private async importSession(file: File): Promise<string> {
@@ -540,8 +648,13 @@ export class UILayer {
     if (this.app.passport.unlockedUi && !this.pocketTransition.isPromptOpen) this.passport.open();
   }
 
+  private stampsSeen = -1;
+
   syncPocketState(): void {
     const { passport, pocketHost } = this.app;
+    if (this.stampsSeen >= 0 && passport.earnedCount > this.stampsSeen) this.app.narrationTriggers?.report('stamp');
+    this.stampsSeen = passport.earnedCount;
+    if (this.returnFinale.syncPassport()) this.returnFinaleNotice.setFrame(null);
     this.hud.setPassportStatus(passport.unlockedUi, passport.earnedCount, passport.totalStamps);
     this.hud.setPocketWorldState(pocketHost.isActive);
     if (pocketHost.isActive) {
@@ -575,10 +688,19 @@ export class UILayer {
     this.app.player.setFrozen(false);
   }
 
-  /** Apply a preference patch immediately, then persist it. */
-  applyPreferences(patch: Partial<VisitorPreferences>): void {
+  /** Apply a preference patch immediately; optionally keep it for this visit only. */
+  applyPreferences(patch: Partial<VisitorPreferences>, persist = true): void {
+    const before = { ...this.app.preferences };
     Object.assign(this.app.preferences, patch);
     const p = this.app.preferences;
+    const triggers = this.app.narrationTriggers;
+    if (triggers) {
+      if (before.masterVolume <= 0 && p.masterVolume > 0) triggers.report('sound-on');
+      if (before.subtitles && !p.subtitles) triggers.report('pref:captions-off');
+      if (before.musicVolume > 0 && p.musicVolume === 0) triggers.report('pref:music-off');
+      if ('quality' in patch && before.quality !== p.quality && p.quality === 'low') triggers.report('pref:quality-low');
+      if ('quality' in patch && before.quality !== p.quality && p.quality === 'high') triggers.report('pref:quality-high');
+    }
 
     document.documentElement.style.setProperty('--ui-scale', String(p.uiScale));
     document.documentElement.style.setProperty('--hud-opacity', String(p.hudOpacity));
@@ -594,16 +716,39 @@ export class UILayer {
     document.documentElement.dataset.motion = p.reducedMotion ? 'reduced' : 'full';
     this.app.camera.fov = p.fieldOfView;
     this.app.camera.updateProjectionMatrix();
+    if ('fullscreen' in patch && typeof document !== 'undefined') {
+      if (p.fullscreen && !document.fullscreenElement) void this.app.requestFullscreen();
+      else if (!p.fullscreen && document.fullscreenElement) void this.app.exitFullscreen();
+    }
     this.app.audio.setVolumes(p.masterVolume, p.ambienceVolume, p.musicVolume);
-    if (('masterVolume' in patch || 'ambienceVolume' in patch || 'musicVolume' in patch) && p.masterVolume > 0) {
+    if (p.masterVolume <= 0) {
+      this.app.narration.stop();
+    } else if ('masterVolume' in patch || 'ambienceVolume' in patch || 'musicVolume' in patch) {
+      this.app.ensureNarrationPreload();
       this.app.audio.start();
       this.app.audio.setZone(this.app.currentZone);
     }
-    savePreferences(p);
+    if (persist) savePreferences(p);
+  }
+
+  presentEarnedReturn(outcome: PassportExitOutcome): void {
+    const frame = this.returnFinale.beginAfterReturn(outcome, this.finaleIsQuiet());
+    if (!frame) return;
+    this.returnFinaleNotice.setFrame(frame);
+    this.mirror.announce('The Eleventh Wonder unlocked. The Passport remembers all ten stamps and the lighthouse.');
+  }
+
+  private finaleIsQuiet(): boolean {
+    const position = this.app.player.position;
+    return this.app.preferences.reducedMotion || isFinaleQuietPlace(position.x, position.y, position.z);
   }
 
   /** Once per frame from the single loop. */
   update(dt: number): void {
+    if (this.returnFinale.active) {
+      if (this.app.pocketHost.isActive) this.returnFinale.cancel();
+      this.returnFinaleNotice.setFrame(this.returnFinale.advance(dt, this.finaleIsQuiet()));
+    }
     this.hudElapsed += dt;
     if (this.hudElapsed < 1 / 30) return;
     const elapsed = this.hudElapsed;
@@ -668,6 +813,8 @@ export class UILayer {
     window.removeEventListener('message', this.onEmbeddedMessage);
     window.removeEventListener('storage', this.onVisitThreadStorage);
     for (const off of this.unbind) off();
+    this.returnFinale.cancel();
+    this.returnFinaleNotice.dispose();
     this.pocketTransition.dispose();
     this.passport.dispose();
     this.hud.dispose();

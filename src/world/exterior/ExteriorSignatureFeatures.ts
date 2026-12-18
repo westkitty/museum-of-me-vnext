@@ -3,6 +3,7 @@ import type { ResourceScope } from '../../assets/ResourceScope';
 import type { CollisionWorld } from '../CollisionWorld';
 import type { QualityTier } from '../../render/QualityTiers';
 import { GROUND_Y, type Vec3 } from '../layout';
+import { radialFloorMask } from '../RadialFloorMask';
 import { ANCIENT_TREE_CENTER, LANTERN_WALK_Z, PATH_CENTERLINES } from './IslandSiteLayout';
 
 /** Lantern-walk stations: light pool on the rendered path 2 spline, bollard 3.4 m to its lagoon side. */
@@ -54,6 +55,7 @@ export class ExteriorSignatureFeatures {
   private windGroveVanes: THREE.Object3D[] = [];
   private rillWaterMesh: THREE.Mesh | null = null;
   private meadowButterflies: THREE.InstancedMesh | null = null;
+  private readonly butterflyDummy = new THREE.Object3D();
   private butterflyTransforms: { x: number; y: number; z: number; phase: number; radius: number; speed: number }[] = [];
   private animTime = 0;
 
@@ -314,23 +316,31 @@ export class ExteriorSignatureFeatures {
       this.collision.addBox([bx, by + radius * 0.5, bz], [radius * 1.05, radius * 0.85, radius * 1.05]);
     }
 
-    // Sculpted tiered fern fronds
+    // Sculpted tiered fern fronds (1 instanced draw call)
     const frondGeo = this.scope.track(new THREE.PlaneGeometry(0.42, 1.35, 1, 3));
     const fernPositions: [number, number][] = [
       [-125, 1], [-127, 2], [-130, 0], [-124, -2], [-126, -5],
       [-122, 1], [-129, -4], [-127, 5], [-121, -6], [-131, 3],
       [-125, -1], [-123, 3],
     ];
+    const fronds = this.scope.track(new THREE.InstancedMesh(frondGeo, this.fernLeafMat, fernPositions.length * 6));
+    fronds.name = 'living-fern-ravine-fronds';
+    fronds.castShadow = true;
+    fronds.raycast = () => {};
+    const frondDummy = new THREE.Object3D();
+    let fi = 0;
     for (const [fx, fz] of fernPositions) {
       for (let fr = 0; fr < 6; fr++) {
         const angle = (fr / 6) * Math.PI * 2;
-        const frond = new THREE.Mesh(frondGeo, this.fernLeafMat);
-        frond.position.set(fx + Math.cos(angle) * 0.35, center[1] + 0.45, fz + Math.sin(angle) * 0.35);
-        frond.rotation.set(0.45, angle, 0);
-        frond.castShadow = true;
-        group.add(frond);
+        frondDummy.position.set(fx + Math.cos(angle) * 0.35, center[1] + 0.45, fz + Math.sin(angle) * 0.35);
+        frondDummy.rotation.set(0.45, angle, 0);
+        frondDummy.updateMatrix();
+        fronds.setMatrixAt(fi++, frondDummy.matrix);
       }
     }
+    fronds.instanceMatrix.needsUpdate = true;
+    fronds.computeBoundingSphere();
+    group.add(fronds);
 
     // Gnarled surface roots creeping over boulders
     const rootGeo = this.scope.track(new THREE.CylinderGeometry(0.12, 0.18, 4.2, 7));
@@ -358,20 +368,28 @@ export class ExteriorSignatureFeatures {
     meadow.receiveShadow = true;
     group.add(meadow);
 
-    // Clumped ornamental grasses
+    // Clumped ornamental grasses (1 instanced draw call)
     const grassBladeGeo = this.scope.track(new THREE.PlaneGeometry(0.2, 0.95));
+    const grassClumps = this.scope.track(new THREE.InstancedMesh(grassBladeGeo, this.grassMat, 18 * 5));
+    grassClumps.name = 'pollinator-meadow-grass-clumps';
+    grassClumps.raycast = () => {};
+    const grassDummy = new THREE.Object3D();
+    let gi = 0;
     for (let g = 0; g < 18; g++) {
       const gAngle = (g / 18) * Math.PI * 2 + Math.sin(g * 7);
       const gDist = 2.5 + (g % 5) * 1.8;
       const gx = center[0] + Math.cos(gAngle) * gDist;
       const gz = center[2] + Math.sin(gAngle) * gDist;
       for (let b = 0; b < 5; b++) {
-        const blade = new THREE.Mesh(grassBladeGeo, this.grassMat);
-        blade.position.set(gx, center[1] + 0.45, gz);
-        blade.rotation.set(0.25, (b / 5) * Math.PI * 2, 0);
-        group.add(blade);
+        grassDummy.position.set(gx, center[1] + 0.45, gz);
+        grassDummy.rotation.set(0.25, (b / 5) * Math.PI * 2, 0);
+        grassDummy.updateMatrix();
+        grassClumps.setMatrixAt(gi++, grassDummy.matrix);
       }
     }
+    grassClumps.instanceMatrix.needsUpdate = true;
+    grassClumps.computeBoundingSphere();
+    group.add(grassClumps);
 
     // Distinct flower silhouettes (coneflowers, bluebells, buttercups)
     const stemGeo = this.scope.track(new THREE.CylinderGeometry(0.025, 0.035, 0.75, 4));
@@ -438,7 +456,11 @@ export class ExteriorSignatureFeatures {
       flower.scale.setScalar(0.8 + (i % 4) * 0.1);
       flower.updateMatrix();
       carpetBlooms.setMatrixAt(i, flower.matrix);
-      carpetBlooms.setColorAt(i, new THREE.Color(bloomColors[i % bloomColors.length]));
+      const jitter = new THREE.Color(bloomColors[i % bloomColors.length]);
+      const hShift = ((Math.sin(i * 19.37) + 1) * 0.5 - 0.5) * 0.06;
+      const lShift = ((Math.cos(i * 11.13) + 1) * 0.5 - 0.5) * 0.12;
+      jitter.offsetHSL(hShift, 0.04, lShift);
+      carpetBlooms.setColorAt(i, jitter);
     }
     carpetStems.instanceMatrix.needsUpdate = true;
     carpetBlooms.instanceMatrix.needsUpdate = true;
@@ -453,7 +475,7 @@ export class ExteriorSignatureFeatures {
     const butterflyMat = this.scope.track(new THREE.MeshStandardMaterial({
       color: 0xe6a832, roughness: 0.5, side: THREE.DoubleSide, emissive: 0x553311, emissiveIntensity: 0.18,
     }));
-    const butterflies = new THREE.InstancedMesh(wingGeo, butterflyMat, butterflyCount);
+    const butterflies = this.scope.track(new THREE.InstancedMesh(wingGeo, butterflyMat, butterflyCount));
     butterflies.name = 'pollinator-meadow-butterflies';
     this.meadowButterflies = butterflies;
 
@@ -476,7 +498,7 @@ export class ExteriorSignatureFeatures {
 
   private updateMeadowButterflies(_dt: number, reducedMotion: boolean): void {
     if (!this.meadowButterflies) return;
-    const dummy = new THREE.Object3D();
+    const dummy = this.butterflyDummy;
     for (let i = 0; i < this.butterflyTransforms.length; i++) {
       const b = this.butterflyTransforms[i];
       if (reducedMotion) {
@@ -1191,6 +1213,41 @@ export class ExteriorSignatureFeatures {
 
       group.add(tableGroup);
       this.collision.addBox([tx, -0.48 + 0.35, tz], [0.5, 0.4, 0.5]);
+    }
+
+    if (this.quality !== 'low') {
+      const shadowGeo = this.scope.track(new THREE.PlaneGeometry(1, 1));
+      const shadowMat = this.scope.track(new THREE.MeshBasicMaterial({
+        color: 0x04070d,
+        alphaMap: radialFloorMask(this.scope),
+        transparent: true,
+        opacity: 0.38,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+      }));
+      const contactShadows = this.scope.track(new THREE.InstancedMesh(shadowGeo, shadowMat, nodes.length * 2));
+      contactShadows.name = 'plaza-furnishings-contact-shadows';
+      const dummy = new THREE.Object3D();
+      let si = 0;
+      for (const [nx, nz, rot] of nodes) {
+        dummy.position.set(nx, -0.472, nz);
+        dummy.rotation.set(-Math.PI / 2, 0, rot);
+        dummy.scale.set(2.35, 1.1, 1);
+        dummy.updateMatrix();
+        contactShadows.setMatrixAt(si++, dummy.matrix);
+
+        const tx = nx + Math.cos(rot + Math.PI / 2) * 1.35;
+        const tz = nz + Math.sin(rot + Math.PI / 2) * 1.35;
+        dummy.position.set(tx, -0.472, tz);
+        dummy.rotation.set(-Math.PI / 2, 0, 0);
+        dummy.scale.set(1.3, 1.3, 1);
+        dummy.updateMatrix();
+        contactShadows.setMatrixAt(si++, dummy.matrix);
+      }
+      contactShadows.instanceMatrix.needsUpdate = true;
+      contactShadows.computeBoundingSphere();
+      group.add(contactShadows);
     }
 
     this.root.add(group);

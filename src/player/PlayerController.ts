@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { CollisionWorld } from '../world/CollisionWorld';
 import type { InputManager } from './Input';
 import type { Vec3 } from '../world/layout';
+import { isLagoon, LAND_SUPPORT_Y } from '../world/exterior/IslandSiteLayout';
 
 export const PLAYER_RADIUS = 0.35;
 export const PLAYER_HEIGHT = 1.78;
@@ -86,6 +87,8 @@ export class PlayerController {
   private jumpQueued = false;
   /** Air jumps spent since the visitor last stood on support. */
   private airJumpsUsed = 0;
+  /** Air jumps used since the last landing (a double jump makes it 1). */
+  get airJumpsInUse(): number { return this.airJumpsUsed; }
   /** Cleared on entering flight, set once the visitor has actually cleared
    * the floor -- see FLIGHT_LEAVE_GROUND_MARGIN. */
   private hasLeftGroundInFlight = false;
@@ -180,6 +183,15 @@ export class PlayerController {
     this.developerFlight = false;
     this.eyeLag = 0;
     this.prevEyeLag = 0;
+  }
+
+  /** Return to real support without guessing from the current fall position. */
+  recoverLastSupportedPose(): boolean {
+    const p = this.lastSafe;
+    const support = this.world.supportHeight(p.x, p.z, p.y, 0.05);
+    if (support === null || Math.abs(support - p.y) > 0.05) return false;
+    this.restorePose([p.x, support, p.z], this.yaw, this.pitch);
+    return true;
   }
 
   /** Restore an exact captured pose (position, yaw, pitch) after a world transition. */
@@ -361,7 +373,15 @@ export class PlayerController {
     if (this.yaw < -Math.PI) this.yaw += Math.PI * 2;
   }
 
+  private exteriorLagoonGate: { world: CollisionWorld; sync: () => boolean } | null = null;
+
+  setExteriorLagoonGate(world: CollisionWorld, sync: () => boolean): void {
+    this.exteriorLagoonGate = { world, sync };
+  }
+
   fixedUpdate(dt: number): void {
+    const lagoonGate = this.exteriorLagoonGate?.world === this.world ? this.exteriorLagoonGate : null;
+    const lagoonDiveAvailable = lagoonGate?.sync() ?? false;
     this.prevPosition.copy(this.position);
     this.prevYaw.v = this.yaw;
     this.prevPitch.v = this.pitch;
@@ -382,11 +402,11 @@ export class PlayerController {
     if (this.input.isDown('left')) ix -= 1;
     if (this.input.isDown('right')) ix += 1;
 
-    // The touch stick adds to the same intent, so nothing downstream needs to
-    // know which input the visitor is using.
+    // The touch and gamepad sticks add to the same intent, so nothing
+    // downstream needs to know which input the visitor is using.
     if (!this.input.uiCaptured) {
-      ix += this.input.touchMoveX;
-      iz += this.input.touchMoveY;
+      ix += (this.input.touchMoveX ?? 0) + (this.input.gamepadMoveX ?? 0);
+      iz += (this.input.touchMoveY ?? 0) + (this.input.gamepadMoveY ?? 0);
     }
 
     const len = Math.hypot(ix, iz);
@@ -479,6 +499,17 @@ export class PlayerController {
       this.grounded = false;
     }
 
+    if (lagoonGate && !lagoonDiveAvailable && this.position.y < LAND_SUPPORT_Y - 0.35
+        && isLagoon(this.position.x, this.position.z)) {
+      if (!this.recoverLastSupportedPose()) {
+        const shore = this.world.supportHeight(53.5, 4, 5, 1);
+        if (shore !== null) this.restorePose([53.5, shore, 4], this.yaw, this.pitch);
+      }
+      // The App can still offer a W01 dive when the host admits it, but a
+      // dormant world must never receive accidental falls or portal requests.
+      if (this.grounded) return;
+    }
+
     if (this.grounded && support !== null) this.lastSafe.copy(this.position);
     if (this.grounded) this.airJumpsUsed = 0;
 
@@ -496,7 +527,7 @@ export class PlayerController {
     // Head clearance.
     const ceiling = this.world.ceilingHeight(this.position.x, this.position.z, this.position.y);
     if (Number.isFinite(ceiling) && this.position.y + PLAYER_HEIGHT > ceiling) {
-      this.position.y = Math.max(support ?? this.position.y, ceiling - PLAYER_HEIGHT);
+      this.position.y = support !== null ? Math.max(support, ceiling - PLAYER_HEIGHT) : ceiling - PLAYER_HEIGHT;
       if (this.velocity.y > 0) this.velocity.y = 0;
     }
 
@@ -523,8 +554,8 @@ export class PlayerController {
     if (this.input.isDown('left')) ix -= 1;
     if (this.input.isDown('right')) ix += 1;
     if (!this.input.uiCaptured) {
-      ix += this.input.touchMoveX;
-      iz += this.input.touchMoveY;
+      ix += (this.input.touchMoveX ?? 0) + (this.input.gamepadMoveX ?? 0);
+      iz += (this.input.touchMoveY ?? 0) + (this.input.gamepadMoveY ?? 0);
     }
 
     const len = Math.hypot(ix, iz);
@@ -640,6 +671,15 @@ export class PlayerController {
     out[1] = this.position.y + this.eyeHeight;
     out[2] = this.position.z;
     return out;
+  }
+
+  /** Write alpha-interpolated body position into caller-owned Vector3. */
+  writeInterpolatedPosition(out: THREE.Vector3, alpha: number): THREE.Vector3 {
+    return out.set(
+      lerp(this.prevPosition.x, this.position.x, alpha),
+      lerp(this.prevPosition.y, this.position.y, alpha),
+      lerp(this.prevPosition.z, this.position.z, alpha),
+    );
   }
 
   get forward(): THREE.Vector3 {

@@ -5,7 +5,8 @@
 export type Action =
   | 'forward' | 'back' | 'left' | 'right'
   | 'lookLeft' | 'lookRight' | 'lookUp' | 'lookDown'
-  | 'run' | 'jump' | 'descend' | 'interact' | 'map' | 'journal' | 'passport'
+  | 'run' | 'jump' | 'descend' | 'interact' | 'confirm' | 'uiBack' | 'menu'
+  | 'map' | 'journal' | 'passport' | 'replay'
   | 'settings' | 'diagnostics' | 'accessibility'
   | 'curator' | 'study' | 'thread' | 'command';
 
@@ -31,6 +32,7 @@ const BINDINGS: Record<string, Action> = {
   KeyM: 'map',
   KeyJ: 'journal',
   KeyP: 'passport',
+  KeyL: 'replay',
   KeyO: 'settings',
   KeyC: 'curator',
   KeyY: 'study',
@@ -41,6 +43,27 @@ const BINDINGS: Record<string, Action> = {
 
 /** Degrees per second when looking with the keyboard. */
 export const KEYBOARD_LOOK_SPEED = 110;
+
+/** Radial dead zone for analog gamepad sticks (standard mapping). */
+export const GAMEPAD_STICK_DEADZONE = 0.18;
+
+/** Degrees per second at full right-stick deflection. */
+export const GAMEPAD_LOOK_SPEED = 140;
+
+/** Apply a radial dead zone and rescale the remaining travel smoothly to 0..1. */
+export function applyStickDeadzone(
+  x: number,
+  y: number,
+  deadzone = GAMEPAD_STICK_DEADZONE,
+): { x: number; y: number } {
+  const safeX = Number.isFinite(x) ? x : 0;
+  const safeY = Number.isFinite(y) ? y : 0;
+  const mag = Math.hypot(safeX, safeY);
+  if (mag <= deadzone || deadzone >= 1) return { x: 0, y: 0 };
+  const rescaled = (Math.min(1, mag) - deadzone) / (1 - deadzone);
+  const scale = rescaled / mag;
+  return { x: safeX * scale, y: safeY * scale };
+}
 
 /** Touch-drag pixels are amplified relative to mouse counts at default settings. */
 export const TOUCH_LOOK_BASE_GAIN = 1.6;
@@ -58,9 +81,13 @@ export function touchLookGain(touchSensitivity: number, mouseSensitivity: number
 }
 
 /** Actions that fire once per physical key press rather than being held. */
+/** Keys a focused button uses to activate itself. */
+const ACTIVATION_CODES = new Set(['Enter', 'NumpadEnter', 'Space']);
+
 const EDGE_ACTIONS = new Set<Action>([
-  'jump', 'interact', 'map', 'journal', 'passport', 'settings', 'diagnostics', 'accessibility',
-  'curator', 'study', 'thread', 'command',
+  'jump', 'interact', 'confirm', 'uiBack', 'menu',
+  'map', 'journal', 'passport', 'settings', 'diagnostics', 'accessibility',
+  'curator', 'study', 'thread', 'command', 'replay',
 ]);
 
 function clamp(v: number, lo: number, hi: number): number {
@@ -78,6 +105,11 @@ export class InputManager {
   private readonly edgeHeldCodes = new Set<string>();
   private readonly listeners = new Map<Action, Set<() => void>>();
   private readonly keyboardLookDelta = { dx: 0, dy: 0 };
+  private readonly gamepadLookDelta = { dx: 0, dy: 0 };
+  private readonly gamepadHeld = new Set<Action>();
+  private readonly gamepadButtonPrev = new Map<number, boolean>();
+  private gamepadLookX = 0;
+  private gamepadLookY = 0;
 
   mouseDeltaX = 0;
   mouseDeltaY = 0;
@@ -90,6 +122,11 @@ export class InputManager {
   touchMoveY = 0;
   /** True once any touch has been seen; switches the HUD to touch affordances. */
   touchActive = false;
+  /** Standard gamepad left stick, -1..1 on each axis. Zero when idle/disconnected. */
+  gamepadMoveX = 0;
+  gamepadMoveY = 0;
+  /** True once a connected standard gamepad has been seen. */
+  gamepadActive = false;
 
   /** True while a modal owns input; entering capture discards stale gestures. */
   private capturedByUi = false;
@@ -117,6 +154,8 @@ export class InputManager {
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
     window.addEventListener('blur', this.onBlur);
+    window.addEventListener('gamepadconnected', this.onGamepadConnected);
+    window.addEventListener('gamepaddisconnected', this.onGamepadDisconnected);
     document.addEventListener('pointerlockchange', this.onPointerLockChange);
     document.addEventListener('mousemove', this.onMouseMove);
     canvas.addEventListener('click', this.onCanvasClick);
@@ -156,8 +195,104 @@ export class InputManager {
     return out;
   }
 
+  /** Allocation-free gamepad-look path for the application frame loop. */
+  gamepadLookReusable(dt: number, sensitivity: number): { dx: number; dy: number } {
+    const out = this.gamepadLookDelta;
+    if (this.uiCaptured || (this.gamepadLookX === 0 && this.gamepadLookY === 0)) {
+      out.dx = 0;
+      out.dy = 0;
+      return out;
+    }
+    const step = (GAMEPAD_LOOK_SPEED * dt * Math.PI) / 180;
+    const scale = 1 / (0.0022 * Math.max(0.0001, sensitivity));
+    out.dx = this.gamepadLookX * step * scale;
+    out.dy = this.gamepadLookY * step * scale;
+    return out;
+  }
+
+  /** Poll the first connected standard-mapping gamepad once per frame. */
+  pollGamepad(): void {
+    if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') return;
+    if (
+      typeof document !== 'undefined'
+      && (document.visibilityState === 'hidden'
+        || (typeof document.hasFocus === 'function' && !document.hasFocus()))
+    ) {
+      this.clearGamepadState(false);
+      return;
+    }
+
+    const pads = navigator.getGamepads();
+    let pad: Gamepad | null = null;
+    for (let i = 0; i < pads.length; i++) {
+      const candidate = pads[i];
+      if (candidate && candidate.connected) {
+        pad = candidate;
+        break;
+      }
+    }
+    if (!pad) {
+      this.clearGamepadState(true);
+      return;
+    }
+
+    const move = applyStickDeadzone(pad.axes[0] ?? 0, pad.axes[1] ?? 0);
+    const look = applyStickDeadzone(pad.axes[2] ?? 0, pad.axes[3] ?? 0);
+    this.gamepadMoveX = move.x;
+    this.gamepadMoveY = move.y;
+    this.gamepadLookX = look.x;
+    this.gamepadLookY = look.y;
+
+    const btn = (index: number): boolean => Boolean(pad.buttons[index]?.pressed);
+    const edge = (index: number): boolean => {
+      const pressed = btn(index);
+      const prev = this.gamepadButtonPrev.get(index) ?? false;
+      this.gamepadButtonPrev.set(index, pressed);
+      return pressed && !prev;
+    };
+
+    const crossEdge = edge(0);
+    const circleEdge = edge(1);
+    const squarePressed = btn(2);
+    const squarePrev = this.gamepadButtonPrev.get(2) ?? false;
+    this.gamepadButtonPrev.set(2, squarePressed);
+    const squareEdge = squarePressed && !squarePrev;
+    const optionsEdge = edge(9);
+    const runHeld = btn(6) || btn(10);
+
+    if (
+      move.x !== 0 || move.y !== 0 || look.x !== 0 || look.y !== 0
+      || crossEdge || circleEdge || squarePressed || optionsEdge || runHeld
+    ) {
+      this.gamepadActive = true;
+    }
+
+    if (runHeld && !this.uiCaptured) this.gamepadHeld.add('run');
+    else this.gamepadHeld.delete('run');
+
+    if (squarePressed && !this.uiCaptured) this.gamepadHeld.add('jump');
+    else this.gamepadHeld.delete('jump');
+
+    if (crossEdge) {
+      this.emit(this.uiCaptured ? 'confirm' : 'interact');
+    }
+    if (circleEdge) {
+      this.emit('uiBack');
+    }
+    if (squareEdge && !this.uiCaptured) {
+      this.emit('jump');
+    }
+    if (optionsEdge) {
+      this.emit('menu');
+    }
+  }
+
+  private emit(action: Action): void {
+    for (const fn of this.listeners.get(action) ?? []) fn();
+  }
+
   isDown(action: Action): boolean {
-    return !this.uiCaptured && this.held.has(action);
+    return !this.uiCaptured && (this.held.has(action) || this.gamepadHeld.has(action));
   }
 
   /**
@@ -222,6 +357,8 @@ export class InputManager {
     window.removeEventListener('keydown', this.onKeyDown);
     window.removeEventListener('keyup', this.onKeyUp);
     window.removeEventListener('blur', this.onBlur);
+    window.removeEventListener('gamepadconnected', this.onGamepadConnected);
+    window.removeEventListener('gamepaddisconnected', this.onGamepadDisconnected);
     document.removeEventListener('pointerlockchange', this.onPointerLockChange);
     document.removeEventListener('mousemove', this.onMouseMove);
     this.canvas.removeEventListener('click', this.onCanvasClick);
@@ -238,11 +375,32 @@ export class InputManager {
     this.touchDeltaY = 0;
     this.touchMoveX = 0;
     this.touchMoveY = 0;
+    this.clearGamepadState(false);
     // An interrupted gesture may never deliver touchend/touchcancel.
     // Release ownership so the next finger can claim either control.
     this.moveTouchId = null;
     this.lookTouchId = null;
   }
+
+  private clearGamepadState(clearPrev: boolean): void {
+    this.gamepadMoveX = 0;
+    this.gamepadMoveY = 0;
+    this.gamepadLookX = 0;
+    this.gamepadLookY = 0;
+    this.gamepadHeld.clear();
+    if (clearPrev) {
+      this.gamepadButtonPrev.clear();
+      this.gamepadActive = false;
+    }
+  }
+
+  private readonly onGamepadConnected = (): void => {
+    this.gamepadActive = true;
+  };
+
+  private readonly onGamepadDisconnected = (): void => {
+    this.clearGamepadState(true);
+  };
 
   /**
    * True when a keyboard event belongs to a semantic or custom UI control.
@@ -261,9 +419,15 @@ export class InputManager {
       getAttribute?: (name: string) => string | null;
     } | null;
     const tag = target?.tagName?.toUpperCase() ?? '';
-    return /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(tag)
+    const semantic = /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(tag)
       || Boolean(target?.isContentEditable)
       || target?.getAttribute?.('role') === 'button';
+    // A HUD control that stays on screen while the visitor walks (the Museum
+    // button) gets focus back when its panel closes. Marked
+    // data-game-keys="pass", it owns only its activation keys; movement and
+    // the other museum keys still reach the museum, so walking resumes at once.
+    if (semantic && target?.getAttribute?.('data-game-keys') === 'pass') return ACTIVATION_CODES.has(e.code);
+    return semantic;
   }
 
   private readonly onKeyDown = (e: KeyboardEvent): void => {
@@ -276,6 +440,7 @@ export class InputManager {
       for (const fn of this.listeners.get('command') ?? []) fn();
       return;
     }
+    if (e.metaKey || e.altKey || (e.ctrlKey && e.code !== 'ControlLeft' && e.code !== 'ControlRight')) return;
 
     // A source installation the visitor has engaged takes its own control keys
     // first, exactly as the historical Reliquary did while operating an
@@ -291,6 +456,9 @@ export class InputManager {
     const action = BINDINGS[e.code];
     if (!action) return;
     if (fromSemanticControl) return;
+    if (this.uiCaptured && !['map', 'journal', 'passport', 'settings', 'help', 'thread', 'command'].includes(action)) return;
+    // An engaged installation owns the keyboard: L never replays narration over it.
+    if (action === 'replay' && this.codeCapture) return;
 
     if (EDGE_ACTIONS.has(action)) {
       if (this.edgeHeldCodes.has(e.code)) return;

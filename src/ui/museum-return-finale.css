@@ -1,0 +1,37 @@
+.museum-return-finale {
+  position: absolute;
+  z-index: 9;
+  inset-block-start: max(3.9rem, env(safe-area-inset-top));
+  inset-inline-start: 50%;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  pointer-events: none;
+  padding: .65rem 1.2rem .85rem;
+  border: 1px solid #b89248;
+  border-block-start: 3px double #d2ae62;
+  background: #181410;
+  color: #fff0d0;
+  text-align: center;
+  box-shadow: 0 .35rem 1.2rem #0009;
+}
+
+.museum-return-finale[hidden] { display: none; }
+.museum-return-finale[data-phase="climax"] {
+  border-color: #efd587;
+  background: #2b2213;
+}
+
+.museum-return-finale__kicker {
+  display: block;
+  color: #e3c888;
+  font-size: .75rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.museum-return-finale__label {
+  display: block;
+  font: 600 clamp(1.15rem, 3vw, 1.85rem)/1.15 Georgia, serif;
+}

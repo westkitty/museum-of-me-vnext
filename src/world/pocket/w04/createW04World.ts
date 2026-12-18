@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
-import { addPlatform, addRail, addRamp, inRect, type PocketPreviewHandle } from '../kit/worldKit';
+import { addPlatform, addPocketVistaRing, addRail, addRamp, inRect, type PocketPreviewHandle } from '../kit/worldKit';
+import { buildSettingProps } from '../../props/SettingPropKit';
 import { buildEqStair, buildSequencerBridge } from './w04Mechanisms';
 import { buildW04Scenery, rectGrid } from './w04Scenery';
 import {
@@ -48,6 +49,8 @@ export function createW04WorldFactory(onReady?: (handle: W04PreviewHandle) => vo
     const { scope, root } = ctx;
     const fog = new THREE.FogExp2(0x0a0820, 0.011);
     const scenery = buildW04Scenery(ctx, fog);
+    root.add(buildSettingProps(scope, 'W04'));
+    addPocketVistaRing(ctx, { color: 0x1a1e44, accentColor: 0x38e8ff, kind: 'monolith', minRadius: 56, maxRadius: 86, minY: -6, maxY: 16 });
     // Each caller gets its own material so per-element intensity can differ.
     const glow = (hex: number) => scope.track(new THREE.MeshStandardMaterial({ color: 0x0b0b14, emissive: hex, emissiveIntensity: 1 }));
     const deck = scope.track(new THREE.MeshStandardMaterial({ color: 0x141428, metalness: 0.4, roughness: 0.55 }));
@@ -335,8 +338,8 @@ export function createW04WorldFactory(onReady?: (handle: W04PreviewHandle) => vo
         }
         for (const def of ROUTE_CHECKPOINTS) {
           if (checkpoints.includes(def.id) || !onLanding(def)) continue;
+          if (!ctx.saveCheckpoint()) continue;
           checkpoints.push(def.id);
-          ctx.saveCheckpoint();
           if (def === DECK) ctx.announce('The Beat Deck. Set the EQ console so the bars form a stair.', 7);
           if (def === MEZZANINE) ctx.announce('The Mezzanine. The Stage waits at the top of the ramp.', 6);
           if (def === STAGE) {

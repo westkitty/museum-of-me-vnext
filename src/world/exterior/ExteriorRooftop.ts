@@ -7,6 +7,7 @@ import { INTERACTION_ONLY_LAYER } from '../../interaction/InteractionManager';
 import { canRenderText, createFallbackTexture, createTextTexture } from '../../assets/TextTexture';
 import type { Vec3 } from '../layout';
 import { HotDogMan } from './HotDogMan';
+import { makeImpossibleBloom } from './LivingMuseumReveals';
 import {
   CENTRAL_SPINE_TOP_Y,
   GREENHOUSE_COLLAR_HEIGHT,
@@ -92,6 +93,7 @@ const VISIBILITY_SQ = 120 * 120;
  */
 export class ExteriorRooftop {
   readonly group = new THREE.Group();
+  readonly bloomReveal = new THREE.Group();
   private readonly mats: RooftopMaterials;
   private readonly postTransforms: THREE.Matrix4[] = [];
   private readonly pierTransforms: THREE.Matrix4[] = [];
@@ -842,6 +844,11 @@ export class ExteriorRooftop {
     ferns.instanceMatrix.needsUpdate = true;
     ferns.computeBoundingSphere();
     planters.add(ferns);
+    this.bloomReveal.visible = false;
+    const bloom = makeImpossibleBloom(this.scope, fernPositions);
+    bloom.visible = true;
+    this.bloomReveal.add(bloom);
+    planters.add(this.bloomReveal);
 
     // Central W05 Portal Anchor: raised stone collar + ~3.4 m bioluminescent exotic flower
     const [fx, fy, fz] = GREENHOUSE_FLOWER_CENTER;

@@ -1044,11 +1044,19 @@ html[data-contrast='high'] .hud__lock {
 
 /* Post-title pointer-lock recovery: do not resurrect the full-screen title.
    Touch and Build Mode suppress this small, keyboard-operable affordance. */
-.hud__resume-look {
+/* Bottom-right corner: the Museum tools button and, on desktop when mouse
+   look is released, Resume mouse look beside it. */
+.hud__corner-actions {
   position: absolute;
   bottom: max(1rem, env(safe-area-inset-bottom));
   right: max(1rem, env(safe-area-inset-right));
   z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+.hud__resume-look {
   pointer-events: auto;
   border: 1px solid rgba(244, 209, 164, 0.8);
   border-radius: 3px;
@@ -1208,9 +1216,6 @@ html[data-contrast='high'] .hud__location[data-zone] { border-left-color: #fff; 
 .journal-secrets__hidden { color: var(--parchment-dim); letter-spacing: 0.2em; text-align: center; }
 
 .hud__visitor-menu {
-  position: absolute;
-  right: max(1rem, env(safe-area-inset-right));
-  bottom: max(1rem, env(safe-area-inset-bottom));
   min-height: 44px;
   padding: 0.55rem 0.9rem;
   border: 1px solid var(--gold-bright);

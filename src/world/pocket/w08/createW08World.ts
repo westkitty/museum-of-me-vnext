@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
-import { addLightRig, addPlatform, addRail, addWall, inRect, orientedWall, slabGeometry, type PocketPreviewHandle } from '../kit/worldKit';
+import { addLightRig, addPlatform, addPocketVistaRing, addRail, addWall, inRect, orientedWall, slabGeometry, type PocketPreviewHandle } from '../kit/worldKit';
+import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
+import { buildSettingProps } from '../../props/SettingPropKit';
 import { buildW08Scenery } from './w08Drop';
 import {
   BUBBLE_CRADLE, BUBBLE_RADIUS, BUBBLE_RIDE_RADIUS, BUBBLE_SPEED, BUBBLE_TOP_Y, CROWN, type Crystal, DROP_CENTRE, DROP_RADIUS,
@@ -68,6 +70,10 @@ export function createW08WorldFactory(onReady?: (handle: W08PreviewHandle) => vo
     const { scope, root, collision } = ctx;
     const fog = new THREE.FogExp2(0x8cc4d4, 0.0032);
     const scenery = buildW08Scenery(ctx);
+    const natureWildlife = new NaturePocketWildlife(scope, 'raindrop', SPAWN);
+    root.add(natureWildlife.group);
+    root.add(buildSettingProps(scope, 'W08'));
+    addPocketVistaRing(ctx, { color: 0x6eb6cc, accentColor: 0xe8fcff, kind: 'crystal', minRadius: 52, maxRadius: 82, minY: 2, maxY: 24 });
     addLightRig(ctx, { sky: 0xeaf8ff, ground: 0x2e6070, hemiIntensity: 1.15, sun: 0xfff0d4, sunIntensity: 1.5, sunPosition: poreOf(LENSES[0].poreDir) });
 
     const glass = scope.track(new THREE.MeshStandardMaterial({ color: 0x9cd6ea, transparent: true, opacity: 0.9, roughness: 0.08, metalness: 0.05, emissive: 0x1a6684, emissiveIntensity: 0.4 }));
@@ -524,7 +530,7 @@ export function createW08WorldFactory(onReady?: (handle: W08PreviewHandle) => vo
           const remaining = padTarget - padZ;
           const stepZ = r ? remaining : Math.sign(remaining) * Math.min(Math.abs(remaining), PAD_SPEED * dt);
           padZ += stepZ;
-          if (onPadNow) p.z += stepZ;
+          if (onPadNow) player.shift(0, 0, stepZ);
           if (padZ === padTarget) {
             if (onPadNow) {
               padCrossings++;
@@ -551,13 +557,17 @@ export function createW08WorldFactory(onReady?: (handle: W08PreviewHandle) => vo
           // The rider stays inside the bubble's membrane and on its floor.
           const dx = p.x - BUBBLE_CRADLE[0], dz = p.z - BUBBLE_CRADLE[2];
           const d = Math.hypot(dx, dz);
+          let shiftX = 0, shiftZ = 0, shiftY = 0;
           if (d > BUBBLE_RIDE_RADIUS) {
-            p.x = BUBBLE_CRADLE[0] + (dx / d) * BUBBLE_RIDE_RADIUS;
-            p.z = BUBBLE_CRADLE[2] + (dz / d) * BUBBLE_RIDE_RADIUS;
+            shiftX = BUBBLE_CRADLE[0] + (dx / d) * BUBBLE_RIDE_RADIUS - p.x;
+            shiftZ = BUBBLE_CRADLE[2] + (dz / d) * BUBBLE_RIDE_RADIUS - p.z;
           }
           if (p.y < bubbleY) {
-            p.y = bubbleY;
+            shiftY = bubbleY - p.y;
             if (player.velocity.y < 0) player.velocity.y = 0;
+          }
+          if (shiftX !== 0 || shiftY !== 0 || shiftZ !== 0) {
+            player.shift(shiftX, shiftY, shiftZ);
           }
           if (r) player.restorePose([p.x, bubbleY, p.z], player.yaw, player.pitch);
           if (bubbleY >= BUBBLE_TOP_Y) {
@@ -581,8 +591,8 @@ export function createW08WorldFactory(onReady?: (handle: W08PreviewHandle) => vo
         for (const t of TERRACES) {
           if (checkpoints.includes(t.id)) continue;
           if (!player.grounded || !inRect(t, p.x, p.z) || Math.abs(p.y - t.y) > 0.3) continue;
+          if (!ctx.saveCheckpoint()) continue;
           checkpoints.push(t.id);
-          ctx.saveCheckpoint();
           if (t.id === 'crown') crownReached = true;
           ctx.announce(terraceMessages[t.id], 7);
         }
@@ -600,6 +610,7 @@ export function createW08WorldFactory(onReady?: (handle: W08PreviewHandle) => vo
         time += dt;
         const r = reduced();
         scenery.update(time, finaleProgress, optionalFound, r);
+        natureWildlife.update(dt, r);
         padGroup.position.set(PAD_X, T1.y - 0.12, padZ);
         bubbleGroup.position.set(BUBBLE_CRADLE[0], bubbleY, BUBBLE_CRADLE[2]);
         bubbleMat.opacity = bubble === 'asleep' ? 0.1 : 0.2 + (r ? 0 : 0.04 * Math.sin(time * 2.2));

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
-import { addLightRig, addPlatform, gradientSkyDome, seededRandom, type PocketPreviewHandle } from '../kit/worldKit';
+import { addLightRig, addPlatform, addPocketVistaRing, gradientSkyDome, seededRandom, type PocketPreviewHandle } from '../kit/worldKit';
+import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
+import { buildSettingProps } from '../../props/SettingPropKit';
 import { chooseDexterPose, selectDexterCharacter, type DexterRigStatus } from './dexterCharacter';
 
 export interface W10Snapshot {
@@ -38,11 +40,15 @@ export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => vo
     const windMat = scope.track(new THREE.MeshBasicMaterial({ color: 0xb4e2d5, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false }));
     gradientSkyDome(ctx, { zenith: 0x34648c, horizon: 0xb7d7c8, nadir: 0x6a9376 }, 480);
     addLightRig(ctx, { sky: 0xd7ecdd, ground: 0x425d50, hemiIntensity: 1.5, sun: 0xffe7ac, sunIntensity: 1.6, sunPosition: [-40, 90, 55] });
+    addPocketVistaRing(ctx, { color: 0x4b685a, accentColor: 0xd7bf78, kind: 'monolith', minRadius: 86, maxRadius: 126, minY: -4, maxY: 24, center: [0, 0, -25] });
     const fog = new THREE.FogExp2(0xa7c5b4, 0.003);
 
     // Actual walkable wilderness, launch plateau, climb summit and final landing.
     const valley = new THREE.Mesh(scope.track(new THREE.PlaneGeometry(90, 82, 1, 1)), grass);
     valley.rotation.x = -Math.PI / 2; valley.position.set(0, -0.03, -15); valley.raycast = () => {}; root.add(valley);
+    const natureWildlife = new NaturePocketWildlife(scope, 'wild-island', SPAWN);
+    root.add(natureWildlife.group);
+    root.add(buildSettingProps(scope, 'W10'));
     collision.addFloor(-45, 45, -56, 26, 0);
     addPlatform(ctx, rock, { minX: -13, maxX: 13, minZ: 23, maxZ: 46, y: 12, depth: 12 });
     addPlatform(ctx, rock, { minX: 8, maxX: 22, minZ: -56, maxZ: -31, y: 8, depth: 8 });
@@ -164,7 +170,7 @@ export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => vo
     let hasGlider = false, climbing = false, updraft = false, shrineOpen = false, optionalFound = false;
     let stamina = 100, panoramaProgress = 0, completeRequested = false, arrivalAnnounced = false, eligible = false;
     const checkpoints: string[] = [];
-    const checkpoint = (id: string) => { if (!checkpoints.includes(id)) { checkpoints.push(id); ctx.saveCheckpoint(); } };
+    const checkpoint = (id: string) => { if (!checkpoints.includes(id) && ctx.saveCheckpoint()) checkpoints.push(id); };
     const use = () => {
       if (input.uiCaptured || completeRequested) return;
       const p = player.position;
@@ -197,6 +203,7 @@ export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => vo
       if (near(0, 3, -103, 5) && eligible) { completeRequested = true; ctx.requestComplete(); }
     };
     const offInteract = input.on('interact', use);
+    scope.track({ dispose: offInteract });
     onReady?.({ getSnapshot: (): W10Snapshot => ({ hasGlider, gliding: hasGlider && !player.grounded && !updraft, climbing, stamina, updraft, blockSteps: [...blockSteps], shrineOpen, checkpoints: [...checkpoints], optionalFound, panoramaProgress, completeRequested, rigStatus: character.status }) });
     return {
       spawnPosition: SPAWN,
@@ -217,10 +224,11 @@ export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => vo
         if (p.y < 0.5 && p.z < 20 && p.z > -22) checkpoint('valley-camp');
         if (p.y > 7.7 && p.z < -32 && p.z > -56) checkpoint('shrine-ledge');
         if (p.y > 2.7 && p.z < -85) checkpoint('far-overlook');
+        if (climbing && Math.hypot(p.x - 15, p.z + 28) > 6) climbing = false;
         if (climbing) {
           player.velocity.y = 0;
-          // Forward is the key or a firm push of the touch stick (up is negative).
-          const climbHeld = input.isDown('forward') || (!input.uiCaptured && input.touchMoveY < -0.35);
+          // Forward is the key or a firm push of the touch/gamepad stick (up is negative).
+          const climbHeld = input.isDown('forward') || (!input.uiCaptured && (input.touchMoveY < -0.35 || input.gamepadMoveY < -0.35));
           if (climbHeld && stamina > 0) {
             player.shift(0, dt * 3.2, 0); stamina = Math.max(0, stamina - dt * 13);
           } else stamina = Math.min(100, stamina + dt * 24);
@@ -245,6 +253,7 @@ export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => vo
         const v = player.velocity;
         const pose = chooseDexterPose({ grounded: player.grounded, climbing, hasGlider, speed: Math.hypot(v.x, v.z), verticalSpeed: v.y });
         character.update(player.position, player.yaw, pose, dt, ctx.reducedMotion());
+        natureWildlife.update(dt, ctx.reducedMotion());
         windRibbons.forEach((ribbon, i) => { ribbon.rotation.z += ctx.reducedMotion() ? 0 : dt * (0.1 + i * 0.03); });
         crown.scale.setScalar(1 + panoramaProgress * 1.2);
         exit.scale.setScalar(1 + panoramaProgress * 0.5);

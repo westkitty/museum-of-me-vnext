@@ -89,6 +89,14 @@ export class AssetManager {
   attachRenderer(renderer: THREE.WebGLRenderer, transcoderPath = './ktx2/'): void {
     // File-backed assets are not needed for the first shell frame. Remember the
     // renderer now and import/construct decoder modules only on the first file load.
+    if (this.renderer && this.renderer !== renderer) {
+      this.ktx2?.dispose();
+      this.draco?.dispose();
+      this.ktx2 = null;
+      this.draco = null;
+      this.gltf = null;
+      this.fileLoaderReady = null;
+    }
     this.renderer = renderer;
     this.transcoderPath = transcoderPath;
   }

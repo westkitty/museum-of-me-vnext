@@ -1,4 +1,4 @@
-import { CollisionWorld } from '../CollisionWorld';
+import type { CollisionWorld, Wall } from '../CollisionWorld';
 import type { Vec3 } from '../layout';
 
 /** Authored site coordinates (X,Z), clockwise in the top-down Y-up view. */
@@ -292,7 +292,8 @@ export function addIslandSupport(collision: CollisionWorld): number {
 // Above the ~2.0 m double-jump apex (1.18 m jump + 0.82 m air jump) with margin.
 export const LAGOON_EDGE_HEIGHT = 2.3;
 export const LAGOON_EDGE_THICKNESS = 0.3;
-export function addLagoonEdge(collision: CollisionWorld): number {
+function lagoonEdgeWalls(): Wall[] {
+  const walls: Wall[] = [];
   for (let i = 0; i < LAGOON_OUTLINE.length; i++) {
     const [ax, az] = LAGOON_OUTLINE[i];
     const [bx, bz] = LAGOON_OUTLINE[(i + 1) % LAGOON_OUTLINE.length];
@@ -305,7 +306,7 @@ export function addLagoonEdge(collision: CollisionWorld): number {
     const cx = (ax + bx) / 2, cz = (az + bz) / 2;
     const broadX = Math.abs(ux) * halfX + Math.abs(uz) * halfT;
     const broadZ = Math.abs(uz) * halfX + Math.abs(ux) * halfT;
-    collision.add({
+    walls.push({
       kind: 'wall',
       minX: cx - broadX, maxX: cx + broadX,
       minY: LAND_SUPPORT_Y, maxY: LAND_SUPPORT_Y + LAGOON_EDGE_HEIGHT,
@@ -313,5 +314,17 @@ export function addLagoonEdge(collision: CollisionWorld): number {
       oriented: { centerX: cx, centerZ: cz, halfX, halfZ: halfT, yaw: Math.atan2(-uz, ux) },
     });
   }
-  return LAGOON_OUTLINE.length;
+  return walls;
+}
+export function addLagoonEdge(collision: CollisionWorld): number {
+  const walls = lagoonEdgeWalls();
+  for (const wall of walls) collision.add(wall);
+  return walls.length;
+}
+/** Dormant W01 retains the bank; playable W01 uses the same outline as a dive. */
+export function setLagoonEdge(collision: CollisionWorld, enabled: boolean): void {
+  const walls = enabled ? lagoonEdgeWalls() : [];
+  for (let i = 0; i < LAGOON_OUTLINE.length; i++) {
+    collision.setDynamicWall(`lagoon-edge:${i}`, walls[i] ?? null);
+  }
 }

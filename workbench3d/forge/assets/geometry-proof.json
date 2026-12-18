@@ -1,0 +1,57 @@
+{
+  "not_physically_printed": true,
+  "placed_in_museum": false,
+  "plate_total_clearance_mm": 0.4,
+  "assets": {
+    "nameplate_base.stl": {
+      "dimensions_mm": [
+        70.0,
+        28.0,
+        6.0
+      ],
+      "volume_mm3": 8699.76003,
+      "watertight": true,
+      "sha256": "09d22d047f87becf931e5f3fb57b402cd54e8827bc7e4ea2b031d9f6741363a6"
+    },
+    "nameplate_insert.stl": {
+      "dimensions_mm": [
+        62.0,
+        16.0,
+        2.8
+      ],
+      "volume_mm3": 2777.6,
+      "watertight": true,
+      "sha256": "5449ff00d4f1d8adcbbd959ece675b98f420fdcb3ef14e2b2e86d150457d5d8a"
+    },
+    "door-industrial.glb": {
+      "dimensions_xyz_m": [
+        3.4,
+        3.3,
+        0.62
+      ],
+      "basis": "Y up",
+      "parts": 7,
+      "sha256": "34bd58938c4bafa61db8ef1fa0357e5450c8d8c7868b65c6bb6aacf4dcb5c076"
+    },
+    "door-botanical.glb": {
+      "dimensions_xyz_m": [
+        3.4,
+        3.3,
+        0.62
+      ],
+      "basis": "Y up",
+      "parts": 13,
+      "sha256": "7b31103c01ce3015ffe4ceac4149cee07e22f0a64d2d7122486ad4fac9aeba8f"
+    },
+    "door-archive.glb": {
+      "dimensions_xyz_m": [
+        3.4,
+        3.3,
+        0.62
+      ],
+      "basis": "Y up",
+      "parts": 6,
+      "sha256": "eb1affc62e9511253d1905070a831adac5aa029009d84b224c9724e39ee0895e"
+    }
+  }
+}

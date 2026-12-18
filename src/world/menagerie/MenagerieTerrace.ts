@@ -213,10 +213,9 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
 
     this.app.exteriorWorld.rooftop.setMenagerieGateOpen(true);
     this.app.exteriorWorld.root.add(this.root);
+    this.syncVisibility();
 
-    if (import.meta.env.DEV) {
-      window.__museumMenagerieTerrace = this;
-    }
+    window.__museumMenagerieTerrace = this;
   }
 
   private box(
@@ -637,8 +636,25 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
     return 'medium';
   }
 
+  private syncVisibility(): boolean {
+    if (this.app.activeWorld !== 'exterior') {
+      this.root.visible = false;
+      return false;
+    }
+    const p = this.app.player.position;
+    // From ground level south of the museum center (z > 0, y < 12), the north
+    // rooftop Menagerie terrace (z = -20..-98, y = 18.6) is completely occluded
+    // behind the museum building and central dome. Key off authoritative player
+    // position (camera trails by one frame across world switches) while keeping
+    // elevated aerial/top-down cameras (camera.y >= 16) visible.
+    const occludedBehindMuseum = p.z > 0 && p.y < 12 && this.app.camera.position.y < 16;
+    this.root.visible = !occludedBehindMuseum;
+    return this.root.visible;
+  }
+
   update(dt: number): void {
     if (this.disposed) return;
+    if (!this.syncVisibility()) return;
     const safeDt = Math.min(dt, 0.1);
     this.elapsed += safeDt;
     const camPos = this.app.camera.position;
@@ -726,7 +742,7 @@ export class MenagerieTerrace implements MenagerieTerraceHandle {
     this.scope.dispose();
     this.habitats.clear();
 
-    if (import.meta.env.DEV && window.__museumMenagerieTerrace === this) {
+    if (window.__museumMenagerieTerrace === this) {
       delete window.__museumMenagerieTerrace;
     }
   }

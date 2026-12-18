@@ -31,12 +31,12 @@ varying vec3 vN;
 varying vec3 vW;
 void main() {
   vec3 V = normalize(cameraPosition - vW);
-  float f = pow(1.0 - abs(dot(V, vN)), 2.2);
-  float band = 0.5 + 0.5 * sin(vW.y * 0.32 + uTime * 0.5 + sin(vW.x * 0.18 + uTime * 0.27) * 2.2 + cos(vW.z * 0.21) * 1.4);
-  float caustic = smoothstep(0.86, 1.0, band) * 0.22;
+  float f = 0.02 + 0.98 * pow(1.0 - abs(dot(V, vN)), 5.0);
+  float band = 0.5 + 0.5 * sin(vW.y * 0.42 + uTime * 0.55 + sin(vW.x * 0.24 + uTime * 0.31) * 2.4 + cos(vW.z * 0.27) * 1.6);
+  float caustic = smoothstep(0.84, 1.0, band) * 0.24;
   vec3 tint = mix(uTint, uMergeTint, uMerge);
-  vec3 col = mix(tint, uRim, f * 0.8) + caustic * uRim;
-  float a = clamp(0.1 + uMerge * 0.22 + f * 0.4 + caustic * 0.25, 0.0, 0.8);
+  vec3 col = mix(tint, uRim, f * 0.85) + caustic * uRim;
+  float a = clamp(0.10 + uMerge * 0.22 + f * 0.44 + caustic * 0.26, 0.0, 0.82);
   gl_FragColor = vec4(col, a);
 }`;
 

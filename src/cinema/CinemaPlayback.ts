@@ -168,14 +168,17 @@ export class CinemaPlayback {
   async play(): Promise<boolean> {
     const video = this.video;
     if (!video || this.status === 'loading' || this.status === 'error' || this.status === 'empty') return false;
+    const token = this.loadToken;
     if (this.status === 'ended') video.currentTime = 0;
     video.muted = !this.sound;
     try {
       await video.play();
+      if (token !== this.loadToken || this.video !== video) return false;
       this.status = 'playing';
       this.emit();
       return true;
     } catch (error) {
+      if (token !== this.loadToken || this.video !== video) return false;
       // A browser can refuse play() (e.g. a policy it applies to this page).
       this.status = 'paused';
       this.errorMessage = `The browser would not start this film: ${error instanceof Error ? error.message : String(error)}`;
