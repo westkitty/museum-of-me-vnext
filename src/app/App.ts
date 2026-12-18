@@ -235,6 +235,7 @@ export class App implements LoopCallbacks {
     // Exterior world context: island terrain, shoreline, water, lanterns, and outdoor collider
     this.exteriorWorld = new ExteriorWorld(this.renderer.quality.tier, this.assets);
     this.renderer.scene.add(this.exteriorWorld.root);
+    this.exteriorWorld.livingMuseum.connect(this.passport);
     this.exteriorWorld.root.add(this.wayfinding.group);
     this.secrets.attachObjects('exterior', this.exteriorWorld.root, this.exteriorWorld.scope,
       (id, control) => this.interaction.register(id, control));

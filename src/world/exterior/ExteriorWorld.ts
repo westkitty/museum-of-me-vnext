@@ -18,6 +18,7 @@ import { ObsidianSphereEntrance } from './ObsidianSphereEntrance';
 import { ExteriorLighthouse } from './ExteriorLighthouse';
 import { IslandVisitors } from './IslandVisitors';
 import { ExteriorRooftop } from './ExteriorRooftop';
+import { LivingMuseumReveals } from './LivingMuseumReveals';
 import { ExteriorObservatory } from './ExteriorObservatory';
 import { ExteriorRootboundHollow } from './ExteriorRootboundHollow';
 import { ExteriorDistantIslands } from './ExteriorDistantIslands';
@@ -77,6 +78,7 @@ export class ExteriorWorld {
   readonly distantIslands: ExteriorDistantIslands;
   /** Rooftop Cafe, Hot Dog Stand, Glass Greenhouse, Flight Pad II, and West Flank Ascent (ISLAND-03). */
   readonly rooftop: ExteriorRooftop;
+  readonly livingMuseum: LivingMuseumReveals;
   readonly islandVisitors: IslandVisitors;
   private readonly lagoonDiveMarker: THREE.Group;
   private readonly fernPassageMarker: THREE.Group;
@@ -174,6 +176,8 @@ export class ExteriorWorld {
     this.root.add(this.distantIslands.root);
     this.rooftop = new ExteriorRooftop(this.scope, this.collision);
     this.root.add(this.rooftop.group);
+    this.livingMuseum = new LivingMuseumReveals(this.scope, this.signatureFeatures.sundialGnomon, this.rooftop.bloomReveal);
+    this.root.add(this.livingMuseum.root);
     if (assets) this.rooftop.hotDogMan.setLoader(assets);
     this.islandVisitors = new IslandVisitors(this.scope, this.collision, qualityTier, assets);
     this.root.add(this.islandVisitors.group);
@@ -467,10 +471,12 @@ export class ExteriorWorld {
     this.rootboundHollow.update(dt, reducedMotion);
     this.distantIslands.update(dt, reducedMotion);
     this.rooftop.update(dt, eye, reducedMotion);
+    this.livingMuseum.update(dt, reducedMotion);
     this.islandVisitors.update(eye);
   }
 
   dispose(): void {
+    this.livingMuseum.dispose();
     this.scope.dispose();
   }
 }

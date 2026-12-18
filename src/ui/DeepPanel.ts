@@ -3,11 +3,13 @@ import { el } from './dom';
 import { EXHIBITS_BY_ID } from '../content/collection.generated';
 import { museumLink } from '../content/collectionLinks';
 import type { Journal } from '../state/Journal';
+import { lecternCards } from '../content/lecternCards';
 import { exhibitReading, type ExhibitReadingContext } from './ExhibitReading';
 
 /** Interpretation layer 3, including project history and source references. */
 export class DeepPanel extends Panel {
   private exhibitId: string | null = null;
+  private lecternPage: number | null = null;
 
   constructor(
     private readonly journal: Journal,
@@ -19,6 +21,7 @@ export class DeepPanel extends Panel {
 
   openFor(exhibitId: string): void {
     this.exhibitId = exhibitId;
+    this.lecternPage = null;
     if (!this.isOpen) {
       this.open();
       return;
@@ -39,8 +42,37 @@ export class DeepPanel extends Panel {
       return;
     }
     this.setHeading(record.title, record.copy.subtitle);
+    if (this.lecternPage !== null) {
+      const cards = lecternCards(record.copy);
+      const page = this.lecternPage;
+      const card = cards[page];
+      if (!card) return;
+      const heading = el('h3', { text: card.heading, tabindex: '-1' });
+      const turn = (next: number | null) => {
+        this.lecternPage = next;
+        this.render();
+        this.body.scrollTop = 0;
+        this.content.scrollTop = 0;
+        this.body.querySelector<HTMLElement>('[data-lectern-focus]')?.focus();
+      };
+      heading.setAttribute('data-lectern-focus', '');
+      this.setContent(el('section', { class: 'exhibit-lectern-card', 'aria-label': 'Large-print lectern' },
+        el('p', { text: 'Card ' + (page + 1) + ' of ' + cards.length }),
+        heading,
+        el('p', { class: 'exhibit-lectern-card__copy', text: card.text }),
+        el('div', { class: 'exhibit-reading__actions' },
+          page > 0 && el('button', { class: 'panel__close', type: 'button', text: 'Previous card', onclick: () => turn(page - 1) }),
+          page < cards.length - 1 && el('button', { class: 'panel__close', type: 'button', text: 'Next card', onclick: () => turn(page + 1) }),
+          el('button', { class: 'panel__close', type: 'button', text: 'Back to full reading', onclick: () => turn(null) }),
+        ),
+      ));
+      return;
+    }
     const bookmarked = this.journal.bookmarks().some((entry) => entry.exhibitId === record.id);
     const actions = el('div', { class: 'exhibit-reading__actions' },
+      el('button', { type: 'button', class: 'panel__close', text: 'Open large-print lectern', 'data-lectern-focus': '',
+        onclick: () => { this.lecternPage = 0; this.render(); this.body.scrollTop = 0; this.content.scrollTop = 0;
+          this.body.querySelector<HTMLElement>('[data-lectern-focus]')?.focus(); } }),
       this.guideTo && el('button', { type: 'button', class: 'panel__close', text: 'Guide me there', onclick: () => {
         this.close();
         this.guideTo?.(record.id);

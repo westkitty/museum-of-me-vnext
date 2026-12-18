@@ -3,6 +3,7 @@ import { el } from './dom';
 import type { Passport } from '../state/Passport';
 import type { PocketWorldRegistry } from '../world/pocket/PocketWorldRegistry';
 import type { PocketWorldDefinition, StampedWorldId } from '../world/pocket/types';
+import { exteriorRevealState, MOUNTED_REVEALS } from '../world/exterior/LivingMuseumReveals';
 import './pocket.css';
 
 /**
@@ -81,6 +82,19 @@ export class PassportPanel extends Panel {
     if (bonus) {
       nodes.push(this.renderBonusCard(bonus));
     }
+
+    const reveals = exteriorRevealState(this.passport);
+    nodes.push(el('details', { class: 'passport-reveals' },
+      el('summary', { text: 'What changed outside?' }),
+      el('p', { class: 'panel__note', text: 'The Museum responds to completed returns, not just visits.' }),
+      el('ul', {}, ...reveals.worlds.map((world) => {
+        const mounted = MOUNTED_REVEALS.some(id => id === world.id);
+        const outcome = world.complete
+          ? (mounted ? 'Visible outside' : 'Complete · exterior effect not staged in this build')
+          : world.visited ? 'Visited · not completed' : 'Not completed';
+        return el('li', { text: world.id + ' · ' + world.title + ': ' + outcome });
+      })),
+    ));
 
     const footerActions: Array<Node> = [
       el('p', {
