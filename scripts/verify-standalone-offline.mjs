@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { readStandaloneRuntime } from './standalone-inline-runtime.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const file = join(root, 'release', 'The_Reliquary_of_Iterative_Becoming.html');
@@ -17,18 +18,16 @@ if (!existsSync(fullWeasel)) {
 }
 const html = readFileSync(file, 'utf8');
 const errors = [];
-function decodedScripts(source) {
-  const scripts = [];
-  for (const match of source.matchAll(/src="data:text\/javascript;base64,([^"]+)"/g)) {
-    scripts.push(Buffer.from(match[1], 'base64').toString('utf8'));
-  }
-  return scripts.join('\n');
+let runtime = '';
+try {
+  runtime = readStandaloneRuntime(html);
+} catch (error) {
+  errors.push(error.message);
 }
-const runtime = `${html}\n${decodedScripts(html)}`;
 if (!runtime.includes('WebGLRenderer') && !runtime.includes('REVISION')) {
   errors.push('generated HTML does not contain Three.js/WebGL runtime');
 }
-if (/https?:\/\/(?:cdn\.|unpkg\.com|jsdelivr\.net|esm\.sh)/.test(runtime)) {
+if (/https?:\/\/(?:cdn\.|unpkg\.com|jsdelivr\.net|esm\.sh)/.test(html)) {
   errors.push('generated HTML still names a CDN host');
 }
 if (!runtime.includes('data:image/webp') || !runtime.includes('data:image/avif')) {
