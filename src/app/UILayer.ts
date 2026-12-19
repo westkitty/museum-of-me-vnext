@@ -27,6 +27,7 @@ import { PassportPanel } from '../ui/PassportPanel';
 import { PocketTransition } from '../ui/PocketTransition';
 import { PASSPORT_KEY, type PassportExitOutcome } from '../state/Passport';
 import { MuseumReturnFinale, isFinaleQuietPlace } from '../world/pocket/MuseumReturnFinale';
+import { CourtyardReturnFinale, canSeeCourtyardFinale, canStartCourtyardFinale } from '../world/exterior/CourtyardReturnFinale';
 import { MuseumReturnFinaleNotice } from '../ui/MuseumReturnFinaleNotice';
 import { JOURNAL_KEY } from '../state/Journal';
 import { persistenceHealth } from '../state/PersistenceHealth';
@@ -51,6 +52,7 @@ export class UILayer {
   readonly passport: PassportPanel;
   readonly pocketTransition: PocketTransition;
   private readonly returnFinale: MuseumReturnFinale;
+  private readonly courtyardFinale: CourtyardReturnFinale;
   private readonly returnFinaleNotice: MuseumReturnFinaleNotice;
   readonly map: MapPanel;
   readonly visitorMenu: VisitorMenuPanel;
@@ -112,6 +114,7 @@ export class UILayer {
         guideToEntrance: () => this.mapGuide(MUSEUM_ENTRANCE_TARGET),
       });
     this.returnFinale = new MuseumReturnFinale(app.passport);
+    this.courtyardFinale = new CourtyardReturnFinale(app.exteriorWorld.root);
     this.returnFinaleNotice = new MuseumReturnFinaleNotice();
     this.pocketTransition = new PocketTransition({
       camera: app.camera, input, player: app.player, reducedMotion: () => app.preferences.reducedMotion,
@@ -654,7 +657,10 @@ export class UILayer {
     const { passport, pocketHost } = this.app;
     if (this.stampsSeen >= 0 && passport.earnedCount > this.stampsSeen) this.app.narrationTriggers?.report('stamp');
     this.stampsSeen = passport.earnedCount;
-    if (this.returnFinale.syncPassport()) this.returnFinaleNotice.setFrame(null);
+    if (this.returnFinale.syncPassport()) {
+      this.returnFinaleNotice.setFrame(null);
+      this.courtyardFinale.show(null);
+    }
     this.hud.setPassportStatus(passport.unlockedUi, passport.earnedCount, passport.totalStamps);
     this.hud.setPocketWorldState(pocketHost.isActive);
     if (pocketHost.isActive) {
@@ -732,10 +738,16 @@ export class UILayer {
   }
 
   presentEarnedReturn(outcome: PassportExitOutcome): void {
-    const frame = this.returnFinale.beginAfterReturn(outcome, this.finaleIsQuiet());
+    const frame = this.returnFinale.beginAfterReturn(outcome, this.finaleIsQuiet(), this.atFinaleViewingArea());
     if (!frame) return;
     this.returnFinaleNotice.setFrame(frame);
-    this.mirror.announce('The Eleventh Wonder unlocked. The Passport remembers all ten stamps and the lighthouse.');
+    const invitation = frame.phase === 'waiting' ? ' Visit the Arrival Courtyard for the ceremony.' : '';
+    this.mirror.announce('The Eleventh Wonder unlocked. The Passport remembers all ten stamps and the lighthouse.' + invitation);
+  }
+
+  private atFinaleViewingArea(): boolean {
+    const { x, y, z } = this.app.player.position;
+    return this.app.activeWorld === 'exterior' && canStartCourtyardFinale(x, y, z);
   }
 
   private finaleIsQuiet(): boolean {
@@ -747,7 +759,10 @@ export class UILayer {
   update(dt: number): void {
     if (this.returnFinale.active) {
       if (this.app.pocketHost.isActive) this.returnFinale.cancel();
-      this.returnFinaleNotice.setFrame(this.returnFinale.advance(dt, this.finaleIsQuiet()));
+      this.returnFinaleNotice.setFrame(this.returnFinale.advance(dt, this.finaleIsQuiet(), this.atFinaleViewingArea()));
+      const { x, y, z } = this.app.player.position;
+      const show = this.app.activeWorld === 'exterior' && canSeeCourtyardFinale(x, y, z);
+      this.courtyardFinale.show(show ? this.returnFinale.visualFrame : null);
     }
     this.hudElapsed += dt;
     if (this.hudElapsed < 1 / 30) return;
@@ -814,6 +829,7 @@ export class UILayer {
     window.removeEventListener('storage', this.onVisitThreadStorage);
     for (const off of this.unbind) off();
     this.returnFinale.cancel();
+    this.courtyardFinale.dispose();
     this.returnFinaleNotice.dispose();
     this.pocketTransition.dispose();
     this.passport.dispose();

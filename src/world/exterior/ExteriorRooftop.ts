@@ -8,6 +8,7 @@ import { canRenderText, createFallbackTexture, createTextTexture } from '../../a
 import type { Vec3 } from '../layout';
 import { HotDogMan } from './HotDogMan';
 import { makeImpossibleBloom } from './LivingMuseumReveals';
+import { GreenhouseMemoryTrail } from './GreenhouseMemoryTrail';
 import {
   CENTRAL_SPINE_TOP_Y,
   GREENHOUSE_COLLAR_HEIGHT,
@@ -94,6 +95,7 @@ const VISIBILITY_SQ = 120 * 120;
 export class ExteriorRooftop {
   readonly group = new THREE.Group();
   readonly bloomReveal = new THREE.Group();
+  private memoryTrail!: GreenhouseMemoryTrail;
   private readonly mats: RooftopMaterials;
   private readonly postTransforms: THREE.Matrix4[] = [];
   private readonly pierTransforms: THREE.Matrix4[] = [];
@@ -847,7 +849,8 @@ export class ExteriorRooftop {
     this.bloomReveal.visible = false;
     const bloom = makeImpossibleBloom(this.scope, fernPositions);
     bloom.visible = true;
-    this.bloomReveal.add(bloom);
+    this.memoryTrail = new GreenhouseMemoryTrail(this.scope);
+    this.bloomReveal.add(bloom, this.memoryTrail.root);
     planters.add(this.bloomReveal);
 
     // Central W05 Portal Anchor: raised stone collar + ~3.4 m bioluminescent exotic flower
@@ -1400,6 +1403,7 @@ export class ExteriorRooftop {
 
   update(dt: number, eye: readonly [number, number, number], reducedMotion: boolean): void {
     this.hotDogMan.update(dt, eye, reducedMotion);
+    this.memoryTrail.update(dt, eye, reducedMotion, this.bloomReveal.visible);
     const dx = eye[0] + 12;
     const dz = eye[2] - 26;
     const nearRoof = dx * dx + dz * dz <= VISIBILITY_SQ;
