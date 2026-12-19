@@ -83,6 +83,38 @@ describe('Forge exterior reveals', () => {
     scope.dispose();
   });
 
+  it('links the two W03 dial faces to the same motion-free fallback and reuses their geometry', () => {
+    const passport = new Passport(null);
+    const scope = new ResourceScope('forge-linked-w03-dials');
+    const reveal = new LivingMuseumReveals(scope, new THREE.Group(), new THREE.Group());
+    reveal.connect(passport);
+    expect(reveal.root.getObjectByName('forge-w03-clock-dial-left')).toBeUndefined();
+    passport.recordExit('W03', true);
+    const left = reveal.root.getObjectByName('forge-w03-clock-dial-left')!;
+    const right = reveal.root.getObjectByName('forge-w03-clock-dial-right')!;
+    expect((left.children[0] as THREE.Mesh).geometry).toBe((right.children[0] as THREE.Mesh).geometry);
+    expect((left.children[2] as THREE.InstancedMesh).count).toBe(12);
+    const angles = () => [left, right].map(face =>
+      ['forge-w03-minute', 'forge-w03-hour'].map(name => face.getObjectByName(name)!.rotation.z),
+    );
+    const idle = angles();
+    expect(idle[0]).toEqual(idle[1]);
+    reveal.update(0.1, false);
+    const moving = angles();
+    expect(moving[0]).toEqual(moving[1]);
+    expect(moving[0]).not.toEqual(idle[0]);
+    expect((idle[0][0] - moving[0][0]) / (idle[0][1] - moving[0][1])).toBeCloseTo(12);
+    reveal.update(0.1, true);
+    expect(angles()).toEqual(idle);
+    reveal.update(0.1, true);
+    expect(angles()).toEqual(idle);
+    passport.clear();
+    expect(reveal.root.getObjectByName('forge-w03-mechanical-heartbeat')!.visible).toBe(false);
+    reveal.dispose();
+    scope.dispose();
+    expect(scope.size).toBe(0);
+  });
+
   it('keeps foliage localized to existing greenhouse perimeters and away from the south door', () => {
     const scope = new ResourceScope('forge-bloom-envelope');
     const { minX, maxX, minZ } = ROOF_GREENHOUSE_SHELL;

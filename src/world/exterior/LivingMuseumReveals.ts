@@ -263,6 +263,50 @@ function buildHeartbeat(scope: ResourceScope, base: THREE.Vector3) {
   lever.add(arm);
   machine.add(lead, follow, lever);
   group.add(machine);
+  // Rebuild the Forge Clockwork study's linked dial idea at the real
+  // Causality assembly, rather than importing its synthetic courtyard.
+  // Both indicators share geometry and the existing 48-beat drive.
+  const dialBack = scope.track(new THREE.CircleGeometry(0.149, 24));
+  const dialRim = scope.track(new THREE.RingGeometry(0.142, 0.162, 24));
+  const dialTicks = scope.track(new THREE.BoxGeometry(0.010, 0.022, 0.009));
+  const dialHand = scope.track(new THREE.BoxGeometry(0.011, 0.105, 0.012));
+  const dialInk = material(scope, 0x182733, 0x0b1a24);
+  const dialGold = material(scope, 0xffd898, 0xd99a4e);
+  const perimeter = new THREE.Object3D();
+  const tickMatrices: THREE.Matrix4[] = [];
+  for (let index = 0; index < 12; index++) {
+    const tick = index * Math.PI / 6;
+    perimeter.position.set(0.117 * Math.sin(tick), 0.117 * Math.cos(tick), 0.017);
+    perimeter.rotation.z = -tick;
+    perimeter.scale.set(1, index % 3 === 0 ? 1.35 : 0.72, 1);
+    perimeter.updateMatrix();
+    tickMatrices.push(perimeter.matrix.clone());
+  }
+  const indicators = [-0.42, 0.20].map((x, index) => {
+    const face = named(index === 0 ? 'forge-w03-clock-dial-left' : 'forge-w03-clock-dial-right');
+    face.position.set(x, 0.48, 0.14);
+    const field = new THREE.Mesh(dialBack, dialInk);
+    const ring = new THREE.Mesh(dialRim, dialGold);
+    ring.position.z = 0.006;
+    const ticks = scope.track(new THREE.InstancedMesh(dialTicks, dialGold, tickMatrices.length));
+    tickMatrices.forEach((matrix, tick) => ticks.setMatrixAt(tick, matrix));
+    ticks.instanceMatrix.needsUpdate = true;
+    ticks.computeBoundingSphere();
+    const minute = named('forge-w03-minute');
+    const hour = named('forge-w03-hour');
+    const minuteNeedle = new THREE.Mesh(dialHand, dialGold);
+    const hourNeedle = new THREE.Mesh(dialHand, brass);
+    minuteNeedle.position.y = 0.045;
+    hourNeedle.position.y = 0.027;
+    hourNeedle.scale.set(1.42, 0.68, 1);
+    minute.position.z = 0.028;
+    hour.position.z = 0.023;
+    minute.add(minuteNeedle);
+    hour.add(hourNeedle);
+    face.add(field, ring, ticks, minute, hour);
+    machine.add(face);
+    return { minute, hour };
+  });
   const glow = [new THREE.MeshBasicMaterial({ color: 0xf5bd73, transparent: true, opacity: 0.46, depthWrite: false }), new THREE.MeshBasicMaterial({ color: 0xf5bd73, transparent: true, opacity: 0.46, depthWrite: false })].map(m => scope.track(m));
   const glazing = scope.track(new THREE.PlaneGeometry(3.02, 1.72));
   // Inset windows, not scene-wide lighting or a flash.
@@ -296,6 +340,11 @@ function buildHeartbeat(scope: ResourceScope, base: THREE.Vector3) {
     lead.rotation.z = -beat * 0.44;
     follow.rotation.z = beat * 0.44 * 20 / 13;
     lever.rotation.z = quiet ? 0 : 0.18 * Math.sin(beat);
+    for (const { minute, hour } of indicators) {
+      // Presentation-only display. Quiet mode pins two matching readable hands.
+      minute.rotation.z = Math.PI / 3 - (quiet ? 0 : beat / 12);
+      hour.rotation.z = -Math.PI / 3 - (quiet ? 0 : beat / 144);
+    }
     const frame = Math.floor(t * PRESENTATION_SAMPLES_PER_SECOND);
     if (frame !== lastFrame || quiet !== lastQuiet) {
       const sec = frame / PRESENTATION_SAMPLES_PER_SECOND;

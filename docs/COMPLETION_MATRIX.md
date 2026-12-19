@@ -1,5 +1,7 @@
 # Museum of Me — Completion Matrix and Outstanding-Work Queue
 
+**Museum Forge follow-up, 2026-12-19 (release candidate):** Active destination parity is 11/11 at the verified Dec 18 baseline. The next change replaces the one-off physical-finale gap with a scoped courtyard presentation, extends the existing W05 bloom with wayfinding, and adds two synchronized dials to W03. The scene-level reduced-motion checks cover the ten mounted rewards (W01–W09 and L01), not ten human or physical-device return journeys. The natural first-second visual return test remains unverified. W10 retains the previous Dexter rig. [Detailed evidence and exclusions](MUSEUM_FORGE_FOLLOWUP_20261219.md).
+
 **WorldsVault Phases 2–3, 2026-12-13 (branch, development opt-in only):** crystalline uplift and streaming Azure currents with coupled crystal optics implemented; matched before/after, motion sequences, optics comparison and capped/uncapped M1 timings recorded; owner visual acceptance PENDING; not production. [Evidence](evidence/worldsvault-resonance-20261213/README.md).
 
 **WorldsVault Phase 1 graybox, 2026-12-13 (local, uncommitted, development opt-in only):** walkable NE-doorway → spiral → concealed seam → causeway → plinth graybox with placeholder facet imagery; automated and Chrome/Metal dev-server evidence PASS; owner visual review of scale and reveal PENDING; not an exhibit slot, not production. [Record](worldsvault/WORLDSVAULT_GRAYBOX.md).

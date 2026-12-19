@@ -6,11 +6,13 @@
   "project_name": "Museum of Me — The Reliquary of Iterative Becoming vNext",
   "project_root": "/Users/andrew/museum of me/museum-of-me-vnext",
   "schema_version": 1,
-  "state_revision": 147,
-  "last_updated": "2026-12-04",
+  "state_revision": 148,
+  "last_updated": "2026-12-19",
   "linked_parent_state": "Museum_of_Me_vNext_Workspace/.../03_build_plan/OPERATIONAL_STATE_build_plan.md"
 }
 -->
+
+**Museum Forge follow-up (2026-12-19, release candidate):** The published baseline is [PR #110](https://github.com/westkitty/museum-of-me-vnext/pull/110), squash commit `241b41eb2691b0272be0316cd19685ba2dd76265`. All eleven destinations and the prior approved narration and W10 rig carry forward. This candidate adds W05's decorative greenhouse trail and W03's linked clocks, and makes the existing one-shot completion ceremony an optional physical display at the Arrival Courtyard. It does not change progression, audio, collision, saved records, or empty-to-active feature flags. See [the Forge follow-up evidence](docs/MUSEUM_FORGE_FOLLOWUP_20261219.md) for verified scope and open checks. Earlier dormant-world references below describe historical checkpoints, not the current published baseline.
 
 **WorldsVault Phases 2–3 (2026-12-13, branch `feat/worldsvault-graybox`, not merged):** the development-only WorldsVault is now a dark-azure crystalline geode with streaming Azure currents: plane-clipped quartz morphology (51.8° rhombohedral terminations, phantoms, striations, fractures), bounded internal optics (native transmission measured ≈ 2× cost and rejected), one current model driving Threads, branches, coupled crystal interiors, glints, tunnel-wall glow, causeway inlays and a GPU spark pool; reduced motion gives steady light without sparks. Route, seam, collision, facets, activation and production exclusion unchanged. VERIFIED on M1 Chrome/Metal dev server: capped 60 fps, p95 ≤ 17.7 ms on every tier; walk-line/floor/facet-sightline containment tests. [Phase 2](docs/worldsvault/WORLDSVAULT_CRYSTALLINE.md) · [Phase 3](docs/worldsvault/AZURE_RESONANCE.md) · [evidence](docs/evidence/worldsvault-resonance-20261213/README.md). Owner visual acceptance, device, CI, merge, deployment: pending.
 
