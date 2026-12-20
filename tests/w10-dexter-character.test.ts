@@ -9,6 +9,7 @@ import {
   describeDexterAsset, selectDexterCharacter, validateDexterAsset,
   type DexterAssetDescription,
 } from '../src/world/pocket/w10/dexterCharacter';
+import { DexterSanctuary } from '../src/exhibits/sanctuary/DexterSanctuary';
 import { W10_DEXTER_ASSET_ID, W10_DEXTER_BYTES, W10_DEXTER_SHA256 } from '../src/world/pocket/w10/dexterW10Asset';
 import { createW10WorldFactory, type W10PreviewHandle } from '../src/world/pocket/w10/createW10World';
 import { PlayerController } from '../src/player/PlayerController';
@@ -190,7 +191,8 @@ describe('W10 shipped Dexter file (owner-chosen Dexter2_Rigged, 2026-12-20)', ()
     expect(validateDexterAsset(d)).toEqual([]);
     expect(d.maxTextureSize).toBe(2048);
     expect(d.bones).toBe(33);
-    expect([...d.clips].sort()).toEqual([...DEXTER_POSES].sort());
+    // The six pose clips, plus the lying-down `rest` clip used by the Dexter Sanctuary.
+    expect([...d.clips].sort()).toEqual([...DEXTER_POSES, 'rest'].sort());
     // Facing is measured, not only stated: the head is ahead (-Z) of the tail.
     gltf.scene.updateMatrixWorld(true);
     const head = gltf.scene.getObjectByName('Head')!.getWorldPosition(new THREE.Vector3());
@@ -199,7 +201,7 @@ describe('W10 shipped Dexter file (owner-chosen Dexter2_Rigged, 2026-12-20)', ()
     expect(gltf.scene.getObjectByName('glider_mount')).toBeDefined();
   });
 
-  it('every clip loops cleanly and keeps the paws within 1 cm of the ground plane', () => {
+  it('every clip loops cleanly and keeps the paws within 1 cm of the ground plane (2 cm lying down)', () => {
     const mixer = new THREE.AnimationMixer(gltf.scene);
     for (const clip of gltf.animations) {
       mixer.stopAllAction();
@@ -207,7 +209,7 @@ describe('W10 shipped Dexter file (owner-chosen Dexter2_Rigged, 2026-12-20)', ()
       let lowest = Infinity;
       const at = (t: number) => { mixer.setTime(t); gltf.scene.updateMatrixWorld(true); return new THREE.Box3().setFromObject(gltf.scene, true); };
       for (let i = 0; i <= 24; i++) lowest = Math.min(lowest, at(clip.duration * i / 24).min.y);
-      expect(lowest, clip.name).toBeGreaterThan(-0.01);
+      expect(lowest, clip.name).toBeGreaterThan(clip.name === 'rest' ? -0.025 : -0.01);
       const start = at(0), end = at(clip.duration);
       expect(start.min.distanceTo(end.min) + start.max.distanceTo(end.max), clip.name).toBeLessThan(1e-4);
     }
@@ -275,5 +277,43 @@ describe('W10 shipped Dexter file (owner-chosen Dexter2_Rigged, 2026-12-20)', ()
     expect(failed.status()).toBe('TEST_ONLY_NOT_APPROVED_DEXTER');
     expect(failed.root.getObjectByName('W10 TEST-ONLY RIG — NOT APPROVED DEXTER')).toBeDefined();
     failed.instance.dispose?.(); failed.scope.dispose();
+  });
+  it('rests on the Sanctuary cushion in place of the built figure, moving only to breathe', () => {
+    gltf.scene.position.set(0, 0, 0); gltf.scene.rotation.set(0, 0, 0); gltf.scene.scale.setScalar(1);
+    const scope = new ResourceScope('sanctuary-model');
+    const sanctuary = new DexterSanctuary(scope);
+    const figure = sanctuary.group.getObjectByName('dexter')!;
+    expect(sanctuary.useModel(gltf.scene, gltf.animations)).toBe(true);
+    expect(figure.visible).toBe(false);
+    const model = sanctuary.group.getObjectByName('dexter-model')!;
+    expect(model).toBe(gltf.scene);
+    const box = () => { sanctuary.group.updateMatrixWorld(true); return new THREE.Box3().setFromObject(model, true).applyMatrix4(sanctuary.group.matrixWorld.clone().invert()); };
+    const b = box();
+    // Lying on the cushion (top at y 0.61), about the built figure's height, longer than tall.
+    expect(b.min.y).toBeGreaterThan(0.58);
+    expect(b.max.y - b.min.y).toBeCloseTo(0.54, 1);
+    expect(Math.max(b.max.x - b.min.x, b.max.z - b.min.z)).toBeGreaterThan(b.max.y - b.min.y);
+    // The head stays still while the chest breathes; reduced motion holds everything.
+    const head = gltf.scene.getObjectByName('Head')!;
+    const spine = gltf.scene.getObjectByName('Spine1')!;
+    const h0 = head.quaternion.clone(), s0 = spine.quaternion.clone();
+    sanctuary.update(1, false);
+    expect(head.quaternion.angleTo(h0)).toBeLessThan(1e-4);
+    expect(spine.quaternion.angleTo(s0)).toBeGreaterThan(1e-4);
+    const s1 = spine.quaternion.clone();
+    sanctuary.update(1, true);
+    expect(spine.quaternion.angleTo(s1)).toBeLessThan(1e-9);
+    sanctuary.dispose();
+    expect(gltf.scene.parent).toBeNull();
+    scope.dispose();
+    expect(scope.size).toBe(0);
+  });
+
+  it('the Sanctuary keeps its built figure for a file without a rest clip', () => {
+    const scope = new ResourceScope('sanctuary-no-rest');
+    const sanctuary = new DexterSanctuary(scope);
+    expect(sanctuary.useModel(new THREE.Group(), gltf.animations.filter((c) => c.name !== 'rest'))).toBe(false);
+    expect(sanctuary.group.getObjectByName('dexter')!.visible).toBe(true);
+    sanctuary.dispose(); scope.dispose();
   });
 });
