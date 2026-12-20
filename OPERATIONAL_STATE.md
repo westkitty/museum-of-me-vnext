@@ -6,11 +6,13 @@
   "project_name": "Museum of Me — The Reliquary of Iterative Becoming vNext",
   "project_root": "/Users/andrew/museum of me/museum-of-me-vnext",
   "schema_version": 1,
-  "state_revision": 149,
+  "state_revision": 150,
   "last_updated": "2026-12-20",
   "linked_parent_state": "Museum_of_Me_vNext_Workspace/.../03_build_plan/OPERATIONAL_STATE_build_plan.md"
 }
 -->
+
+**W10 Dexter (2026-12-20, branch `claude/w10-dexter2-model`, PR #112):** The owner chose `Dexter2_Rigged`; it is fitted to `DEXTER_ASSET_CONTRACT` (0.85 m, faces −Z, 2048 px, six pose clips plus `rest`, 840 KB) and W10 now loads it through the seam, keeping the labelled test-only rig as the fallback. At the owner's request the Dexter Sanctuary (Stink Weasel Den) shows the same model lying on its cushion (`rest` clip, breathing only), with the built figure as fallback. Unit evidence and open checks: [provenance](docs/W10_DEXTER_ASSET_PROVENANCE.md). Owner framing review, browser journeys on a real GPU, device performance, CI, merge and deployment: pending.
 
 **Museum Forge reconciliation (2026-12-20):** Starting checkpoint main `8f8f353f7988048d6224b663df012d0b426cd930`, Pages `26412b4eeeb7dd785bf3556f63952cdc044950b0`, shared tree `e99b3d02e069dbfbf16fd3c5d7d008433b22d9d2` (rollback reference). All 28 Museum-intended Dex//Forge focus items reconciled in [the ledger](docs/MUSEUM_FORGE_RECONCILIATION_20261220.md); neither Forge branch merged (content already in main via PRs #110/#111). New visitor work: W10 Hero's Return Southern Arrival Pier Memorial (approved staging elements only, Passport-gated, quiet-still, no collider/route/save change), Passport W10 location truthfulness, return-tour pier stop, 11/11 quiet coverage, and the authored unseeded 100-17 W01 return proof (Metal/GPU run still open; software GL measured 0.4 fps). Existing W10 rig/cue, one-shot finale, 11 destinations, 35 exhibits, saves and approved narration preserved. Blocked: approved Dexter rig, Standalone Build Index text, narration V4 approval.
 

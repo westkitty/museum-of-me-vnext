@@ -84,7 +84,8 @@ export async function w10Route(page: Page, v: Visitor, dir: Shots): Promise<void
   const snap = () => snapshot<W10Snapshot>(page, 'W10');
   const shot = shooter(page, dir);
   await page.waitForTimeout(500);
-  expect((await snap()).rigStatus).toBe('TEST_ONLY_NOT_APPROVED_DEXTER');
+  // W10 loads the owner-approved Dexter before the world starts (docs/W10_DEXTER_ASSET_PROVENANCE.md).
+  expect((await snap()).rigStatus).toBe('OWNER_APPROVED_DEXTER');
   await shot('02-arrival-plateau');
   await v.walkTo(0, 32, { tolerance: 0.7 });
   await v.interact();
