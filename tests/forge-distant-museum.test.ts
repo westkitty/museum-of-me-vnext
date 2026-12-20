@@ -4,9 +4,9 @@ import { ResourceScope } from '../src/assets/ResourceScope';
 import { Passport } from '../src/state/Passport';
 import { evaluatePrismaticCourtyard, planSkyProcessionCrossings } from '../src/next50/worldLabsB';
 import { CollisionWorld } from '../src/world/CollisionWorld';
-import { DistantMuseumReveals, ARRIVAL_PRISMS } from '../src/world/exterior/DistantMuseumReveals';
+import { DistantMuseumReveals, ARRIVAL_PRISMS, HERO_RETURN_ANCHOR } from '../src/world/exterior/DistantMuseumReveals';
 import { ExteriorLighthouse } from '../src/world/exterior/ExteriorLighthouse';
-import { isSiteLand, LIGHTHOUSE_PENINSULA_CENTER, OBSERVATORY_CENTER } from '../src/world/exterior/IslandSiteLayout';
+import { distanceToPaths, isSiteLand, LIGHTHOUSE_PENINSULA_CENTER, OBSERVATORY_CENTER, PIER_JUNCTION } from '../src/world/exterior/IslandSiteLayout';
 import { LivingMuseumReveals } from '../src/world/exterior/LivingMuseumReveals';
 import { ENTRANCE_PORTAL_Z } from '../src/world/layout';
 
@@ -70,6 +70,55 @@ describe('Distant Museum exterior mounts', () => {
     passport.clear();
     expect(beam.material.opacity).toBe(baseline);
     expect(distant.root.children.every(child => !child.visible)).toBe(true);
+    reveal.dispose();
+    scope.dispose();
+  });
+
+  it("mounts Hero's Return only from the earned W10 stamp, on land beside the pier path, reset-safe", () => {
+    const scope = new ResourceScope('hero-return-fixture');
+    const passport = new Passport(null);
+    const lighthouse = new ExteriorLighthouse(scope, new CollisionWorld());
+    const distant = new DistantMuseumReveals(scope, lighthouse.group);
+    const reveal = new LivingMuseumReveals(scope, new THREE.Group(), new THREE.Group(), distant);
+    reveal.connect(passport);
+    // A visit without completion earns nothing and mounts nothing.
+    passport.recordExit('W10', false, 1);
+    expect(distant.root.getObjectByName('forge-w10-heros-return')).toBeUndefined();
+
+    passport.recordExit('W10', true, 2);
+    const hero = distant.root.getObjectByName('forge-w10-heros-return')!;
+    expect(hero.visible).toBe(true);
+    expect(hero.position.toArray()).toEqual([...HERO_RETURN_ANCHOR]);
+    expect(HERO_RETURN_ANCHOR).toEqual([PIER_JUNCTION[0] + 6, -0.5, PIER_JUNCTION[1] + 8]);
+    expect(isSiteLand(HERO_RETURN_ANCHOR[0], HERO_RETURN_ANCHOR[2])).toBe(true);
+    // Beside, not on, the visitor path: no route or collider is claimed.
+    expect(distanceToPaths(HERO_RETURN_ANCHOR[0], HERO_RETURN_ANCHOR[2])).toBeGreaterThan(3);
+    for (const name of ['forge-w10-stone-memorial', 'forge-w10-cedar', 'forge-w10-banner-west', 'forge-w10-banner-east']) {
+      expect(hero.getObjectByName(name), name).toBeDefined();
+    }
+    let meshes = 0;
+    hero.traverseVisible((obj) => { if (obj instanceof THREE.Mesh) meshes++; });
+    expect(meshes).toBeGreaterThan(10);
+
+    // Revisit/re-earn is idempotent: one memorial, one stamp.
+    passport.recordExit('W10', true, 3);
+    expect(passport.earnedCount).toBe(1);
+    expect(distant.root.children.filter(child => child.name === 'forge-w10-heros-return')).toHaveLength(1);
+
+    // Quiet holds the banners still; normal mode sways them.
+    const eye = [0, 1.65, PIER_JUNCTION[1]] as const;
+    reveal.update(0.5, true, eye);
+    const cloth = hero.getObjectByName('forge-w10-banner-west')!.getObjectByName('forge-w10-banner-cloth')!;
+    expect(cloth.rotation.z).toBe(0);
+    expect(cloth.rotation.y).toBe(0);
+    reveal.update(0.5, false, eye);
+    reveal.update(0.5, false, eye);
+    expect(Math.abs(cloth.rotation.z) + Math.abs(cloth.rotation.y)).toBeGreaterThan(0);
+    reveal.update(0.1, true, eye);
+    expect(cloth.rotation.z).toBe(0);
+
+    passport.clear();
+    expect(hero.visible).toBe(false);
     reveal.dispose();
     scope.dispose();
   });
