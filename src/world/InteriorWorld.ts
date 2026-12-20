@@ -113,7 +113,12 @@ export class InteriorWorld {
     if (typeof this.app.assets?.load === 'function') {
       registerW10DexterAsset();
       void this.app.assets.load(W10_DEXTER_ASSET_ID, this.scope).then(
-        (loaded) => { if (!this.scope.isDisposed) this.sanctuary.useModel(loaded.object, loaded.animations); },
+        async (loaded) => {
+          // Compile the model's skinned shader before it can be drawn, so it never
+          // compiles inside a visible frame (tests/browser/stability.e2e.ts).
+          if (this.scope.isDisposed || !await this.app.renderer.prewarmObject(loaded.object)) return;
+          if (!this.scope.isDisposed) this.sanctuary.useModel(loaded.object, loaded.animations);
+        },
         (error: unknown) => { if (!this.scope.isDisposed) console.warn('[Sanctuary] Dexter model did not load; keeping the built figure', error); },
       );
     }

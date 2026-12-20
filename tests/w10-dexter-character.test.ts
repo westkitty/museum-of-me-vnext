@@ -316,4 +316,12 @@ describe('W10 shipped Dexter file (owner-chosen Dexter2_Rigged, 2026-12-20)', ()
     expect(sanctuary.group.getObjectByName('dexter')!.visible).toBe(true);
     sanctuary.dispose(); scope.dispose();
   });
+
+  it('the museum compiles the Sanctuary model before it shows it, so no shader compiles in a visible frame', () => {
+    const source = readFileSync(new URL('../src/world/InteriorWorld.ts', import.meta.url), 'utf8');
+    const warm = source.indexOf('this.app.renderer.prewarmObject(loaded.object)');
+    const show = source.indexOf('this.sanctuary.useModel(loaded.object, loaded.animations)');
+    expect(warm).toBeGreaterThan(-1);
+    expect(show).toBeGreaterThan(warm);
+  });
 });
