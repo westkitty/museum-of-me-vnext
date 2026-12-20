@@ -6,11 +6,14 @@
   "project_name": "Museum of Me — The Reliquary of Iterative Becoming vNext",
   "project_root": "/Users/andrew/museum of me/museum-of-me-vnext",
   "schema_version": 1,
-  "state_revision": 148,
-  "last_updated": "2026-12-19",
+  "state_revision": 149,
+  "last_updated": "2026-12-20",
   "linked_parent_state": "Museum_of_Me_vNext_Workspace/.../03_build_plan/OPERATIONAL_STATE_build_plan.md"
 }
 -->
+
+**Museum Forge reconciliation (2026-12-20):** Starting checkpoint main `8f8f353f7988048d6224b663df012d0b426cd930`, Pages `26412b4eeeb7dd785bf3556f63952cdc044950b0`, shared tree `e99b3d02e069dbfbf16fd3c5d7d008433b22d9d2` (rollback reference). All 28 Museum-intended Dex//Forge focus items reconciled in [the ledger](docs/MUSEUM_FORGE_RECONCILIATION_20261220.md); neither Forge branch merged (content already in main via PRs #110/#111). New visitor work: W10 Hero's Return Southern Arrival Pier Memorial (approved staging elements only, Passport-gated, quiet-still, no collider/route/save change), Passport W10 location truthfulness, return-tour pier stop, 11/11 quiet coverage, and the authored unseeded 100-17 W01 return proof (Metal/GPU run still open; software GL measured 0.4 fps). Existing W10 rig/cue, one-shot finale, 11 destinations, 35 exhibits, saves and approved narration preserved. Blocked: approved Dexter rig, Standalone Build Index text, narration V4 approval.
+
 
 **Museum Forge follow-up (2026-12-19, release candidate):** The published baseline is [PR #110](https://github.com/westkitty/museum-of-me-vnext/pull/110), squash commit `241b41eb2691b0272be0316cd19685ba2dd76265`. All eleven destinations and the prior approved narration and W10 rig carry forward. This candidate adds W05's decorative greenhouse trail and W03's linked clocks, and makes the existing one-shot completion ceremony an optional physical display at the Arrival Courtyard. It does not change progression, audio, collision, saved records, or empty-to-active feature flags. See [the Forge follow-up evidence](docs/MUSEUM_FORGE_FOLLOWUP_20261219.md) for verified scope and open checks. Earlier dormant-world references below describe historical checkpoints, not the current published baseline.
 
