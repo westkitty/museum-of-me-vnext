@@ -13,9 +13,9 @@ describe('Museum return tour', () => {
   const world = new ExteriorWorld('low');
   afterAll(() => world.dispose());
 
-  it('links three authored trail viewpoints over the real exterior collision graph', () => {
-    for (const from of ['W01', 'W02', 'W03']) {
-      for (const to of ['W01', 'W02', 'W03']) {
+  it('links four authored trail viewpoints over the real exterior collision graph', () => {
+    for (const from of ['W01', 'W02', 'W03', 'W10']) {
+      for (const to of ['W01', 'W02', 'W03', 'W10']) {
         if (from === to) continue;
         const origin = exteriorReturnTourDestination(from)!;
         const route = planExteriorReturnTourRoute(origin, to, world.collision);
