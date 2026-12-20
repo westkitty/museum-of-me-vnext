@@ -1,5 +1,7 @@
 # W10 Dexter model: production handoff (2026-11-26, V6)
 
+> **Update 2026-12-20:** the owner chose `Dexter2_Rigged` for W10. It is fitted to the contract below, has all six clips, and is wired through the seam (`loadW10DexterCandidate` in `createW10World.ts`). Provenance and open checks: [W10_DEXTER_ASSET_PROVENANCE.md](../W10_DEXTER_ASSET_PROVENANCE.md). The rest of this document is the original handoff.
+
 **Status: no approved Dexter model exists.** W10 (Breath of the Weasel) plays with a temporary quadruped named `W10 TEST-ONLY RIG — NOT APPROVED DEXTER`. Its snapshot reports `rigStatus: 'TEST_ONLY_NOT_APPROVED_DEXTER'`. It is a silhouette and camera stand-in only. It is not Dexter, and no generic dog or stock animal will be substituted.
 
 This document covers only what an approved model must meet technically and how it will be wired in. **Dexter's likeness, markings, palette, proportions, expression and personality are the owner's to define.** Nothing here proposes them.

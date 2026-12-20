@@ -6,11 +6,13 @@
   "project_name": "Museum of Me — The Reliquary of Iterative Becoming vNext",
   "project_root": "/Users/andrew/museum of me/museum-of-me-vnext",
   "schema_version": 1,
-  "state_revision": 148,
-  "last_updated": "2026-12-19",
+  "state_revision": 149,
+  "last_updated": "2026-12-20",
   "linked_parent_state": "Museum_of_Me_vNext_Workspace/.../03_build_plan/OPERATIONAL_STATE_build_plan.md"
 }
 -->
+
+**W10 Dexter (2026-12-20, branch `claude/w10-dexter2-model`, draft PR, not merged):** The owner chose `Dexter2_Rigged`; it is fitted to `DEXTER_ASSET_CONTRACT` (0.85 m, faces −Z, 2048 px, six clips, 816 KB) and W10 now loads it through the seam, keeping the labelled test-only rig as the fallback. Unit evidence and open checks: [provenance](docs/W10_DEXTER_ASSET_PROVENANCE.md). Owner framing review, browser journeys on a real GPU, device performance, CI, merge and deployment: pending.
 
 **Museum Forge follow-up (2026-12-19, release candidate):** The published baseline is [PR #110](https://github.com/westkitty/museum-of-me-vnext/pull/110), squash commit `241b41eb2691b0272be0316cd19685ba2dd76265`. All eleven destinations and the prior approved narration and W10 rig carry forward. This candidate adds W05's decorative greenhouse trail and W03's linked clocks, and makes the existing one-shot completion ceremony an optional physical display at the Arrival Courtyard. It does not change progression, audio, collision, saved records, or empty-to-active feature flags. See [the Forge follow-up evidence](docs/MUSEUM_FORGE_FOLLOWUP_20261219.md) for verified scope and open checks. Earlier dormant-world references below describe historical checkpoints, not the current published baseline.
 

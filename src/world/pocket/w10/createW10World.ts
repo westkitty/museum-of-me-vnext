@@ -3,7 +3,11 @@ import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from
 import { addLightRig, addPlatform, addPocketVistaRing, gradientSkyDome, seededRandom, type PocketPreviewHandle } from '../kit/worldKit';
 import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
 import { buildSettingProps } from '../../props/SettingPropKit';
-import { chooseDexterPose, selectDexterCharacter, type DexterRigStatus } from './dexterCharacter';
+import {
+  W10_DEXTER_APPROVAL, chooseDexterPose, createApprovedDexter, describeDexterAsset, selectDexterCharacter,
+  type DexterCandidate, type DexterRigStatus,
+} from './dexterCharacter';
+import { W10_DEXTER_ASSET_ID, W10_DEXTER_BYTES, registerW10DexterAsset } from './dexterW10Asset';
 
 export interface W10Snapshot {
   readonly hasGlider: boolean;
@@ -26,9 +30,37 @@ const FALL_Y = -8;
 const GLIDE_SINK = 0.85;
 const GLIDE_SPEED = 5.5;
 
-/** W10 wilderness mechanics with a clearly marked temporary character rig. */
+/**
+ * W10 wilderness mechanics. With an asset manager, the world first loads the
+ * owner-approved Dexter and offers it to the seam; without one (unit tests), or
+ * if the file cannot load, the seam keeps the labelled test-only rig.
+ */
 export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => void): PocketWorldFactory {
-  return (ctx: PocketWorldContext, signal: AbortSignal): PocketWorldInstance => {
+  return (ctx: PocketWorldContext, signal: AbortSignal): PocketWorldInstance | Promise<PocketWorldInstance> => {
+    if (signal.aborted) throw new DOMException('W10 load aborted', 'AbortError');
+    if (typeof ctx.assets?.load !== 'function') return buildW10World(ctx, signal, onReady);
+    return loadW10DexterCandidate(ctx, signal).then(
+      (candidate) => buildW10World(ctx, signal, onReady, candidate),
+      (error: unknown) => {
+        if (signal.aborted) throw new DOMException('W10 load aborted', 'AbortError');
+        console.warn('[W10] Dexter model did not load; using the test-only rig', error);
+        return buildW10World(ctx, signal, onReady);
+      },
+    );
+  };
+}
+
+/** Load the shipped Dexter and describe it for the seam's contract check. */
+export async function loadW10DexterCandidate(ctx: PocketWorldContext, signal: AbortSignal): Promise<DexterCandidate> {
+  registerW10DexterAsset();
+  const loaded = await ctx.assets.load(W10_DEXTER_ASSET_ID, ctx.scope, { signal });
+  const description = describeDexterAsset(loaded.object, loaded.animations, loaded.bytes || W10_DEXTER_BYTES, true);
+  return { character: createApprovedDexter(loaded.object, loaded.animations), description, approval: W10_DEXTER_APPROVAL };
+}
+
+function buildW10World(
+  ctx: PocketWorldContext, signal: AbortSignal, onReady?: (handle: W10PreviewHandle) => void, candidate?: DexterCandidate,
+): PocketWorldInstance {
     if (signal.aborted) throw new DOMException('W10 load aborted', 'AbortError');
     const { root, scope, collision, player, input } = ctx;
     const grass = scope.track(new THREE.MeshStandardMaterial({ color: 0x547d58, roughness: 0.95, flatShading: true }));
@@ -161,10 +193,11 @@ export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => vo
     const exit = new THREE.Mesh(scope.track(new THREE.IcosahedronGeometry(0.8, 1)), gold);
     exit.position.set(0, 4.4, -103); root.add(exit);
 
-    // The character goes through the Dexter seam. No candidate is offered: there is no
-    // approved Dexter model, and no stand-in animal (docs/plans/W10_DEXTER_MODEL_HANDOFF.md),
-    // so the seam returns the labelled test-only rig.
-    const { character } = selectDexterCharacter(scope);
+    // The character goes through the Dexter seam. The owner-approved Dexter is used only
+    // when it meets the contract; otherwise the seam returns the labelled test-only rig
+    // (docs/plans/W10_DEXTER_MODEL_HANDOFF.md) and says why.
+    const { character, rejected } = selectDexterCharacter(scope, candidate);
+    if (candidate && rejected.length) console.warn('[W10] Dexter candidate rejected:', rejected.join('; '));
     root.add(character.object);
 
     let hasGlider = false, climbing = false, updraft = false, shrineOpen = false, optionalFound = false;
@@ -271,5 +304,4 @@ export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => vo
         collision.setDynamicWall('w10-block-0', null); collision.setDynamicWall('w10-block-1', null);
       },
     };
-  };
 }
