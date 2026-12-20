@@ -327,6 +327,7 @@ export const EXTERIOR_RETURN_STOPS = [
   { id: 'W01', label: 'East Lagoon overlook', at: [47, LAND_SUPPORT_Y, 4] },
   { id: 'W02', label: 'Western Fern Ravine trail', at: [-145, LAND_SUPPORT_Y, 8] },
   { id: 'W03', label: 'Sundial footpath', at: [-44, LAND_SUPPORT_Y, 118] },
+  { id: 'W10', label: 'Southern Arrival Pier memorial', at: [0, LAND_SUPPORT_Y, 184] },
 ] as const satisfies readonly { id: string; label: string; at: Vec3 }[];
 
 export function exteriorReturnTourDestination(id: string): Vec3 | undefined {

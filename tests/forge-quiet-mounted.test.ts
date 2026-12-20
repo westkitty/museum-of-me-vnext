@@ -20,6 +20,7 @@ const REWARDS = {
   W07: 'forge-w07-impossible-delivery',
   W08: 'forge-w08-prismatic-courtyard',
   W09: 'forge-w09-celestial-resurrection',
+  W10: 'forge-w10-heros-return',
   L01: 'forge-l01-guardian-of-the-horizon',
 } as const satisfies Partial<Record<PocketWorldId, string>>;
 const IDS = Object.keys(REWARDS) as Array<keyof typeof REWARDS>;
@@ -49,7 +50,7 @@ function lookState(root: THREE.Object3D): unknown[] {
 }
 
 describe('100-18 quiet completion: unit fixture of actual mounted reward owners', () => {
-  it('holds all ten mounted scenes, retains positive visible geometry, and keeps W10 unclaimed', () => {
+  it('holds all eleven mounted scenes and retains positive visible geometry', () => {
     const passport = new Passport(null);
     const scope = new ResourceScope('forge-quiet-test');
     const lighthouse = new ExteriorLighthouse(scope, new CollisionWorld());
@@ -96,14 +97,14 @@ describe('100-18 quiet completion: unit fixture of actual mounted reward owners'
       for (let i = 0; i < 40; i++) update(true, i % 2 ? OTHER_EYE : OBSERVATORY_EYE);
       for (const id of IDS) expect(lookState(find(id)!), id).toEqual(baseline.get(id));
       expect(optical.material.opacity).toBe(opticalQuiet);
-      expect(passport.earnedCount).toBe(9);
+      expect(passport.earnedCount).toBe(10);
       expect(passport.hasBonusCompleted()).toBe(true);
       expect(passport.hasStamp('L01')).toBe(false);
-      expect(passport.hasStamp('W10')).toBe(false);
+      expect(passport.hasStamp('W10')).toBe(true);
 
       // Positive controls separate a deliberately static quiet contract from a dead update.
       for (let i = 0; i < 12; i++) update(false, i % 2 ? OTHER_EYE : OBSERVATORY_EYE);
-      for (const id of ['W01', 'W02', 'W03', 'W04', 'W06', 'W07', 'W09'] as const) {
+      for (const id of ['W01', 'W02', 'W03', 'W04', 'W06', 'W07', 'W09', 'W10'] as const) {
         expect(lookState(find(id)!), id).not.toEqual(baseline.get(id));
       }
       const prism = ARRIVAL_PRISMS[0];

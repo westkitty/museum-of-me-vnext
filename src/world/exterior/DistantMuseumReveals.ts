@@ -2,11 +2,14 @@ import * as THREE from 'three';
 import type { ResourceScope } from '../../assets/ResourceScope';
 import type { Passport } from '../../state/Passport';
 import { ENTRANCE_PORTAL_Z, GROUND_Y, type Vec3 } from '../layout';
-import { isSiteLand, LIGHTHOUSE_PENINSULA_CENTER, OBSERVATORY_CENTER } from './IslandSiteLayout';
+import {
+  isSiteLand, LAND_SUPPORT_Y, LIGHTHOUSE_PENINSULA_CENTER, OBSERVATORY_CENTER, PIER_JUNCTION,
+} from './IslandSiteLayout';
 import {
   analyzeGuardianSightlines,
   DEFAULT_SKY_PROCESSION_TRACKS,
   evaluateCelestialDial,
+  evaluateHerosReturnStaging,
   type PrismaticEmitterSpec,
 } from '../../next50/worldLabsB';
 
@@ -174,6 +177,110 @@ function makeLighthouse(scope: ResourceScope, lighthouse: THREE.Object3D) {
   return { root, setActive, update };
 }
 
+/**
+ * 100-13 Hero's Return: the approved staging elements only — a cedar, a
+ * weathered stone memorial, and green-and-gold banners at the Southern
+ * Arrival Pier anchor. No Dexter likeness, no new rig, no canonical event,
+ * no collider or route change: a visual-only persistent cosmetic driven by
+ * the existing Passport W10 stamp. Quiet mode holds the banners still
+ * (0 Hz, inside the staging kit's 0.1 Hz reduced-motion cap).
+ */
+export const HERO_RETURN_ANCHOR: Vec3 = [PIER_JUNCTION[0] + 6, LAND_SUPPORT_Y, PIER_JUNCTION[1] + 8];
+
+function makeHeroReturn(scope: ResourceScope) {
+  const plan = evaluateHerosReturnStaging({
+    hasCedarTree: true,
+    hasWeatheredStoneMemorial: true,
+    hasGreenAndGoldBanners: true,
+    introducesUnapprovedDexterLikeness: false,
+    claimsNewCanonicalEvent: false,
+    reducedMotion: true,
+    bannerSwayHz: 0,
+  });
+  const root = group('forge-w10-heros-return');
+  root.position.set(...HERO_RETURN_ANCHOR);
+  // Face the pier path to the west so arriving and departing visitors read
+  // the memorial and banners in profile against the southern shore.
+  root.rotation.y = Math.PI / 2;
+  root.visible = plan.ok;
+
+  const stone = scope.track(new THREE.MeshStandardMaterial({ color: 0x8d8a80, roughness: 0.95, metalness: 0.02 }));
+  const stoneDark = scope.track(new THREE.MeshStandardMaterial({ color: 0x6f6c63, roughness: 0.98, metalness: 0.02 }));
+  const cedarWood = scope.track(new THREE.MeshStandardMaterial({ color: 0x6b4a33, roughness: 0.9, metalness: 0.02 }));
+  const cedarLeaf = scope.track(new THREE.MeshStandardMaterial({
+    color: 0x2e5d43, roughness: 0.85, metalness: 0.02, emissive: 0x123324, emissiveIntensity: 0.35,
+  }));
+  const bannerGreen = scope.track(new THREE.MeshStandardMaterial({
+    color: 0x1f6b4a, roughness: 0.8, metalness: 0.05, side: THREE.DoubleSide,
+    emissive: 0x0d3a28, emissiveIntensity: 0.4,
+  }));
+  const bannerGold = scope.track(new THREE.MeshStandardMaterial({
+    color: 0xc9a227, roughness: 0.55, metalness: 0.35, side: THREE.DoubleSide,
+    emissive: 0x5c4708, emissiveIntensity: 0.4,
+  }));
+
+  const memorial = group('forge-w10-stone-memorial');
+  const plinth = new THREE.Mesh(scope.track(new THREE.BoxGeometry(2.4, 0.45, 1.1)), stoneDark);
+  plinth.position.y = 0.22;
+  const stele = new THREE.Mesh(scope.track(new THREE.BoxGeometry(1.5, 1.9, 0.42)), stone);
+  stele.position.y = 1.35;
+  const cap = new THREE.Mesh(scope.track(new THREE.CylinderGeometry(0.78, 0.78, 0.42, 3, 1)), stoneDark);
+  cap.rotation.set(Math.PI / 2, 0, Math.PI);
+  cap.scale.set(1, 1, 0.55);
+  cap.position.y = 2.42;
+  const inlay = new THREE.Mesh(scope.track(new THREE.TorusGeometry(0.34, 0.045, 6, 24)), bannerGold);
+  inlay.position.set(0, 1.55, 0.24);
+  memorial.add(plinth, stele, cap, inlay);
+  root.add(memorial);
+
+  const cedar = group('forge-w10-cedar');
+  cedar.position.set(2.1, 0, -0.7);
+  const trunk = new THREE.Mesh(scope.track(new THREE.CylinderGeometry(0.16, 0.26, 2.6, 8)), cedarWood);
+  trunk.position.y = 1.3;
+  cedar.add(trunk);
+  const tier = scope.track(new THREE.ConeGeometry(1, 1.5, 10));
+  ([[1.55, 2.9], [1.2, 3.9], [0.82, 4.8]] as const).forEach(([radius, y]) => {
+    const cone = new THREE.Mesh(tier, cedarLeaf);
+    cone.scale.set(radius, 1, radius);
+    cone.position.y = y;
+    cedar.add(cone);
+  });
+  root.add(cedar);
+
+  const banners: THREE.Group[] = [];
+  const poleGeo = scope.track(new THREE.CylinderGeometry(0.05, 0.05, 3.6, 6));
+  const clothGeo = scope.track(new THREE.PlaneGeometry(0.72, 1.7));
+  const trimGeo = scope.track(new THREE.PlaneGeometry(0.72, 0.22));
+  [-1.9, 1.9].forEach((x, i) => {
+    const banner = group(i === 0 ? 'forge-w10-banner-west' : 'forge-w10-banner-east');
+    banner.position.set(x, 0, 0.55);
+    const pole = new THREE.Mesh(poleGeo, cedarWood);
+    pole.position.y = 1.8;
+    const finial = new THREE.Mesh(scope.track(new THREE.SphereGeometry(0.11, 10, 8)), bannerGold);
+    finial.position.y = 3.68;
+    const clothPivot = group('forge-w10-banner-cloth');
+    clothPivot.position.y = 3.45;
+    const cloth = new THREE.Mesh(clothGeo, i === 0 ? bannerGreen : bannerGold);
+    cloth.position.set(0.4, -0.85, 0);
+    const trim = new THREE.Mesh(trimGeo, i === 0 ? bannerGold : bannerGreen);
+    trim.position.set(0.4, -1.58, 0.01);
+    clothPivot.add(cloth, trim);
+    banner.add(pole, finial, clothPivot);
+    banners.push(clothPivot);
+    root.add(banner);
+  });
+
+  const update = (t: number, quiet: boolean) => {
+    // Gentle ceremonial sway only; quiet/reduced-motion is a held still.
+    banners.forEach((pivot, i) => {
+      pivot.rotation.z = quiet ? 0 : 0.055 * Math.sin(t * 0.9 + i * 1.7);
+      pivot.rotation.y = quiet ? 0 : 0.08 * Math.sin(t * 0.63 + i * 2.3);
+    });
+  };
+  update(0, true);
+  return { root, update };
+}
+
 /** Read-only satellite of LivingMuseumReveals. Uses the same Passport lifecycle and frame loop. */
 export class DistantMuseumReveals {
   readonly root = group('forge-distant-museum-reveals');
@@ -181,10 +288,12 @@ export class DistantMuseumReveals {
   private prisms: ReturnType<typeof makePrisms> | null = null;
   private celestial: ReturnType<typeof makeObservatory> | null = null;
   private guardian: ReturnType<typeof makeLighthouse> | null = null;
+  private hero: ReturnType<typeof makeHeroReturn> | null = null;
   private skyActive = false;
   private prismsActive = false;
   private celestialActive = false;
   private guardianActive = false;
+  private heroActive = false;
   private time = 0;
 
   constructor(private readonly scope: ResourceScope, private readonly lighthouse: THREE.Object3D) {}
@@ -194,6 +303,7 @@ export class DistantMuseumReveals {
     this.prismsActive = passport.hasStamp('W08');
     this.celestialActive = passport.hasStamp('W09');
     this.guardianActive = passport.hasBonusCompleted('L01');
+    this.heroActive = passport.hasStamp('W10');
     if (this.skyActive && !this.sky) {
       this.sky = makeSky(this.scope);
       this.root.add(this.sky.root);
@@ -211,6 +321,11 @@ export class DistantMuseumReveals {
       this.guardian = makeLighthouse(this.scope, this.lighthouse);
       this.root.add(this.guardian.root);
     }
+    if (this.heroActive && !this.hero) {
+      this.hero = makeHeroReturn(this.scope);
+      this.root.add(this.hero.root);
+    }
+    if (this.hero) this.hero.root.visible = this.heroActive;
     if (this.sky) this.sky.root.visible = this.skyActive;
     if (this.prisms) this.prisms.root.visible = this.prismsActive;
     if (this.celestial && !this.celestialActive) this.celestial.root.visible = false;
@@ -223,6 +338,7 @@ export class DistantMuseumReveals {
     if (this.prismsActive) this.prisms?.update(eye, quiet);
     if (this.celestialActive) this.celestial?.update(this.time, quiet, eye);
     if (this.guardianActive) this.guardian?.update(quiet);
+    if (this.heroActive) this.hero?.update(this.time, quiet);
   }
 
   dispose(): void {

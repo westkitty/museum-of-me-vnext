@@ -9,7 +9,7 @@ import { completedGroundReturnStops, type GroundReturnStop } from '../world/pock
 import './pocket.css';
 
 const INTERIOR_REWARDS = new Set(['W04', 'W07']);
-const EXTERIOR_REWARDS = new Set([...MOUNTED_REVEALS, 'W06', 'W08', 'W09', 'L01']);
+const EXTERIOR_REWARDS = new Set([...MOUNTED_REVEALS, 'W06', 'W08', 'W09', 'W10', 'L01']);
 
 export function passportRewardLocation(id: string): 'Visible inside' | 'Visible outside' | 'Complete · reward not installed' {
   if (INTERIOR_REWARDS.has(id)) return 'Visible inside';
@@ -107,7 +107,7 @@ export class PassportPanel extends Panel {
       ));
     }
 
-    const stops = completedGroundReturnStops(this.passport, MOUNTED_REVEALS);
+    const stops = completedGroundReturnStops(this.passport, [...MOUNTED_REVEALS, 'W10']);
     const tour = this.returnTour;
     if (stops.length && tour && !inPocket && tour.outside()) {
       nodes.push(el('details', { class: 'passport-reveals' },
