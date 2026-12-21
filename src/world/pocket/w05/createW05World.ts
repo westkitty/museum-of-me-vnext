@@ -1,3 +1,4 @@
+import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addPlatform, addPocketVistaRing, addRail, addRamp, inRect, orientedWall, paintVertices, type PocketPreviewHandle, type Rect } from '../kit/worldKit';
@@ -88,10 +89,10 @@ export function createW05WorldFactory(onReady?: (handle: W05PreviewHandle) => vo
       addVolumetricShaft(ctx.scope, root, { position: [0, 14, -10], color: 0xe8fff0, opacity: 0.12, height: 18, bottomRadius: 4.0 });
     }
     const glow = (hex: number, intensity = 1) => scope.track(new THREE.MeshStandardMaterial({ color: 0x101410, emissive: hex, emissiveIntensity: intensity }));
-    const terracotta = scope.track(new THREE.MeshStandardMaterial({ color: 0xa65a3a, roughness: 0.85 }));
+    const terracotta = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W05_terracotta'), color: 0xa65a3a, roughness: 0.85 }));
     const stone = scope.track(new THREE.MeshStandardMaterial({ color: 0x6f6a5e, roughness: 0.9 }));
     const leaf = scope.track(new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.7, side: THREE.DoubleSide }));
-    const iron = scope.track(new THREE.MeshStandardMaterial({ color: 0x1f2b26, metalness: 0.75, roughness: 0.4 }));
+    const iron = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W05_copper_oxide'), color: 0x1f2b26, metalness: 0.75, roughness: 0.4 }));
     const brass = scope.track(new THREE.MeshStandardMaterial({ color: 0xc19a4a, metalness: 0.85, roughness: 0.3 }));
     const water = scope.track(new THREE.MeshStandardMaterial({ color: 0x0c3430, emissive: 0x041a18, roughness: 0.35, metalness: 0, transparent: true, opacity: 0.9 }));
     const beamMat = (hex: number) => scope.track(new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));

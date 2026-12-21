@@ -316,4 +316,17 @@ describe('W10 shipped Dexter file (owner-chosen Dexter2_Rigged, 2026-12-20)', ()
     expect(sanctuary.group.getObjectByName('dexter')!.visible).toBe(true);
     sanctuary.dispose(); scope.dispose();
   });
+
+  it('the museum compiles the Sanctuary model before it shows it, and only once the interior is active', () => {
+    const source = readFileSync(new URL('../src/world/InteriorWorld.ts', import.meta.url), 'utf8');
+    const install = source.slice(source.indexOf('private installSanctuaryModel'));
+    const warm = install.indexOf('this.app.renderer.prewarmObject(loaded.object)');
+    const show = install.indexOf('this.sanctuary.useModel(loaded.object, loaded.animations)');
+    expect(warm).toBeGreaterThan(-1);
+    expect(show).toBeGreaterThan(warm);
+    // Cold preparation never warms per object (tests/browser/predictive-interior.e2e.ts).
+    expect(source).toMatch(/if \(this\.runtimeState === 'active'\) this\.installSanctuaryModel\(\);/);
+    expect(source).toMatch(/if \(active\) this\.installSanctuaryModel\(\);/);
+    expect(source.match(/prewarmObject\(loaded\.object\)/g)).toHaveLength(1);
+  });
 });

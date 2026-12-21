@@ -1,3 +1,4 @@
+import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addLightRig, addPlatform, addPocketVistaRing, addRail, gradientSkyDome, type PocketPreviewHandle } from '../kit/worldKit';
@@ -25,7 +26,7 @@ export function createL01WorldFactory(onReady?: (handle: L01PreviewHandle) => vo
   return (ctx: PocketWorldContext, signal: AbortSignal): PocketWorldInstance => {
     if (signal.aborted) throw new DOMException('L01 load aborted', 'AbortError');
     const { root, scope, collision, player } = ctx;
-    const stone = scope.track(new THREE.MeshStandardMaterial({ color: 0x485760, roughness: 0.94, flatShading: true }));
+    const stone = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'L01_salt_weathered_stone'), color: 0x485760, roughness: 0.94, flatShading: true }));
     const pathMat = scope.track(new THREE.MeshStandardMaterial({ color: 0xc3bc9b, roughness: 0.7, emissive: 0x263047, emissiveIntensity: 0.3 }));
     const brass = scope.track(new THREE.MeshStandardMaterial({ color: 0xd6b269, metalness: 0.65, roughness: 0.4 }));
     const lightMat = scope.track(new THREE.MeshBasicMaterial({ color: 0xffe8a2, toneMapped: false }));
@@ -101,6 +102,9 @@ export function createL01WorldFactory(onReady?: (handle: L01PreviewHandle) => vo
       rock(r.maxX + 1.3, -6, cz - 2, 2.4, 6, 3.5);
     });
     // Coastal breakwaters and lamp posts give each waiting island a readable edge.
+    const braid = scope.track(new THREE.MeshStandardMaterial({
+      color: 0xb99869, roughness: 0.87, map: sparkFinish(scope, 'L01_rope_braid'),
+    }));
     const postGeo = scope.track(new THREE.CylinderGeometry(0.11, 0.17, 2.6, 8));
     const bulbGeo = scope.track(new THREE.SphereGeometry(0.23, 8, 6));
     for (const [x, z] of [[-5, 21], [5, 21], [-4, -4], [4, -4], [19, -4], [25, -4], [18, -32], [26, -32]] as const) {
@@ -110,7 +114,7 @@ export function createL01WorldFactory(onReady?: (handle: L01PreviewHandle) => vo
     const rail = (x0: number, z0: number, x1: number, z1: number) => {
       addRail(ctx, x0, z0, x1, z1, 0);
       const dx = x1 - x0, dz = z1 - z0;
-      const mesh = new THREE.Mesh(scope.track(new THREE.BoxGeometry(0.14, 0.15, Math.hypot(dx, dz))), brass);
+      const mesh = new THREE.Mesh(scope.track(new THREE.BoxGeometry(0.14, 0.15, Math.hypot(dx, dz))), braid);
       mesh.position.set((x0 + x1) / 2, 0.92, (z0 + z1) / 2);
       mesh.rotation.y = Math.atan2(dx, dz); root.add(mesh);
     };

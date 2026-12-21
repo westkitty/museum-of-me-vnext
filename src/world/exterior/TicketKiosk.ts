@@ -1,3 +1,4 @@
+import { sparkFinish } from '../SparkFinish';
 import * as THREE from 'three';
 import type { ResourceScope } from '../../assets/ResourceScope';
 import type { CollisionWorld } from '../CollisionWorld';
@@ -39,7 +40,7 @@ export class TicketKiosk {
     const bronze = s.track(new THREE.MeshStandardMaterial({ color: 0x2c2119, roughness: 0.38, metalness: 0.82 }));
     const brass = s.track(new THREE.MeshStandardMaterial({ color: 0xd8b15a, roughness: 0.24, metalness: 0.92 }));
     const glow = s.track(new THREE.MeshBasicMaterial({ color: 0xffc98a, toneMapped: false }));
-    const paper = s.track(new THREE.MeshStandardMaterial({ color: 0xf1e7cf, roughness: 0.9, metalness: 0 }));
+    const paper = s.track(new THREE.MeshStandardMaterial({ map: sparkFinish(s, 'MUSEUM_archival_rag_paper'), color: 0xf1e7cf, roughness: 0.9, metalness: 0 }));
 
     const mesh = (name: string, geo: THREE.BufferGeometry, mat: THREE.Material, p: [number, number, number]) => {
       const m = new THREE.Mesh(s.track(geo), mat);

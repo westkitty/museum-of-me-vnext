@@ -1,3 +1,4 @@
+import { sparkFinish } from '../SparkFinish';
 import * as THREE from 'three';
 import { applyLandscape } from '../../render/LandscapeShading';
 import { ResourceScope } from '../../assets/ResourceScope';
@@ -203,7 +204,7 @@ export class IslandLandscape {
   }
 
   private buildPier(): void {
-    const stone = applyLandscape(this.scope.track(new THREE.MeshStandardMaterial({ color: 0x414b52, roughness: 0.84 })), 'paving');
+    const stone = applyLandscape(this.scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(this.scope, 'MUSEUM_weathered_pier_timber'), color: 0x414b52, roughness: 0.84 })), 'paving');
     const trim = applyLandscape(this.scope.track(new THREE.MeshStandardMaterial({ color: 0x7b6d58, roughness: 0.74 })), 'paving');
     const points = PIER_CENTERLINE;
     const curve = new THREE.CatmullRomCurve3(points.map(([x, z]) => new THREE.Vector3(x, -0.49, z)), false, 'centripetal');
@@ -221,6 +222,14 @@ export class IslandLandscape {
     }
     const deckGeo = this.scope.track(new THREE.BufferGeometry());
     deckGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    // Run the grain along the curved pier and tile by distance in metres.
+    let distance = 0;
+    const uv: number[] = [];
+    samples.forEach((point, i) => {
+      if (i) distance += point.distanceTo(samples[i - 1]);
+      uv.push(0, distance / 5, 2, distance / 5);
+    });
+    deckGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     deckGeo.setIndex(indices);
     deckGeo.computeVertexNormals();
     const deck = new THREE.Mesh(deckGeo, stone);

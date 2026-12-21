@@ -1,3 +1,4 @@
+import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addLightRig, addPlatform, addPocketVistaRing, gradientSkyDome, seededRandom, type PocketPreviewHandle } from '../kit/worldKit';
@@ -65,7 +66,7 @@ function buildW10World(
     const { root, scope, collision, player, input } = ctx;
     const grass = scope.track(new THREE.MeshStandardMaterial({ color: 0x547d58, roughness: 0.95, flatShading: true }));
     const grassLight = scope.track(new THREE.MeshStandardMaterial({ color: 0x7ca070, roughness: 0.92, flatShading: true }));
-    const rock = scope.track(new THREE.MeshStandardMaterial({ color: 0x65736a, roughness: 0.95, flatShading: true }));
+    const rock = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W10_lichen_rock'), color: 0x65736a, roughness: 0.95, flatShading: true }));
     const darkRock = scope.track(new THREE.MeshStandardMaterial({ color: 0x414d50, roughness: 0.95, flatShading: true }));
     const wood = scope.track(new THREE.MeshStandardMaterial({ color: 0x7b5a39, roughness: 0.85 }));
     const gold = scope.track(new THREE.MeshStandardMaterial({ color: 0xd7bf78, metalness: 0.4, roughness: 0.45, emissive: 0x665026, emissiveIntensity: 0.35 }));

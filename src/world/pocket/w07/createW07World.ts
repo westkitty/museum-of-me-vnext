@@ -1,3 +1,4 @@
+import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
 import { INTERACTION_ONLY_LAYER, INTERACTION_REACH } from '../../../interaction/InteractionManager';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
@@ -183,7 +184,7 @@ export function createW07WorldFactory(onReady?: (handle: W07PreviewHandle) => vo
     dispenser.add(hopper);
     root.add(dispenser);
     const blockGroup = new THREE.Group();
-    const blockMat = scope.track(new THREE.MeshStandardMaterial({ color: 0x8c949c, roughness: 0.55, metalness: 0.4 }));
+    const blockMat = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W07_clean_enamel_panel'), color: 0x8c949c, roughness: 0.55, metalness: 0.4 }));
     const blockMesh = new THREE.Mesh(scope.track(new THREE.BoxGeometry(BLOCK_HALF * 2, BLOCK_HALF * 2, BLOCK_HALF * 2)), blockMat);
     const blockBandMat = glowMat(TEAL, 0.9);
     const blockBand = new THREE.Mesh(scope.track(new THREE.BoxGeometry(BLOCK_HALF * 2.04, 0.12, BLOCK_HALF * 2.04)), blockBandMat);
