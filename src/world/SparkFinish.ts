@@ -1,12 +1,9 @@
 import * as THREE from 'three';
 import type { ResourceScope } from '../assets/ResourceScope';
 
-import manifest from '../assets/spark/manifest.json';
+import manifest from '../assets/spark/manifest.json' with { type: 'json' };
 import { registerRuntimeAsset } from '../assets/manifest';
 
-const urls = import.meta.glob<string>('../assets/spark/*.webp', {
-  eager: true, query: '?url', import: 'default',
-});
 const caches = new WeakMap<ResourceScope, Map<string, THREE.Texture>>();
 
 /** Keep the shader variant stable during decode. The white pixel preserves the
@@ -19,8 +16,8 @@ export function sparkFinish(scope: ResourceScope, name: string): THREE.Texture {
   }
   const cached = cache.get(name);
   if (cached) return cached;
-  const url = urls[`../assets/spark/${name}.webp`];
-  if (!url) throw new Error(`Missing Spark finish: ${name}`);
+  const url = new URL(`../assets/spark/${name}.webp`, import.meta.url).href;
+  if (!Object.hasOwn(manifest, name)) throw new Error(`Missing Spark finish: ${name}`);
   const record = manifest[name as keyof typeof manifest];
   registerRuntimeAsset({
     id: 'spark.' + name, title: name.replaceAll('_', ' '), kind: 'texture',
