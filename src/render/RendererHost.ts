@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { landscapeDetail } from './LandscapeShading';
 import {
   attributeCompiles,
@@ -34,6 +38,9 @@ export class RendererHost {
   private environmentWarmupPromise: Promise<void> | null = null;
   private readonly environmentTargets = new Map<EnvironmentKind, THREE.WebGLRenderTarget>();
   private environmentKind: EnvironmentKind = 'night';
+  private composer: EffectComposer | null = null;
+  private bloomPass: UnrealBloomPass | null = null;
+  private composerTarget: THREE.WebGLRenderTarget | null = null;
   readonly warmTelemetry = {
     objects: 0, textures: 0, lastTextureInitCpuMs: 0, lastCompileWallMs: 0,
     /** Whole-world warm-ups: shader variants compiled one at a time, then geometry uploaded in batches. */
@@ -78,6 +85,7 @@ export class RendererHost {
     this.environmentWarmupPromise = null;
     this.applyShadowSettings();
     this.resize();
+    this.setupPostProcessing();
     void this.warmEnvironment();
   };
 
@@ -128,6 +136,7 @@ export class RendererHost {
     canvas.addEventListener('webglcontextrestored', this.onContextRestored);
     window.addEventListener('resize', this.onResize);
     this.resize();
+    this.setupPostProcessing();
   }
 
   get quality(): QualitySettings {
@@ -144,6 +153,7 @@ export class RendererHost {
     this.resolutionScale = 1;
     this.applyShadowSettings();
     this.resize();
+    this.setupPostProcessing();
   }
 
   /** Pixel budget can change without changing simulation, geometry or assets. */
@@ -517,6 +527,59 @@ export class RendererHost {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    if (this.composer) {
+      this.composer.setPixelRatio(dpr);
+      this.composer.setSize(w, h);
+      this.bloomPass?.resolution.set(w, h);
+    }
+  }
+
+  private isBloomEnabled(): boolean {
+    if (this.settings.tier !== 'medium' && this.settings.tier !== 'high') return false;
+    const search = typeof window !== 'undefined' ? (window.location?.search ?? '') : '';
+    if (search && new URLSearchParams(search).get('bloom') === '0') return false;
+    return true;
+  }
+
+  private disposePostProcessing(): void {
+    this.bloomPass?.dispose();
+    this.composer?.dispose();
+    this.composerTarget?.dispose();
+    this.bloomPass = null;
+    this.composer = null;
+    this.composerTarget = null;
+  }
+
+  private setupPostProcessing(): void {
+    this.disposePostProcessing();
+    if (this.disposed || !this.isBloomEnabled()) return;
+    try {
+      const w = Math.max(1, this.lastResizeW || window.innerWidth || this.canvas.clientWidth || 1);
+      const h = Math.max(1, this.lastResizeH || window.innerHeight || this.canvas.clientHeight || 1);
+      const dpr = this.effectivePixelRatio;
+      const target = new THREE.WebGLRenderTarget(Math.max(1, Math.round(w * dpr)), Math.max(1, Math.round(h * dpr)), {
+        type: THREE.HalfFloatType,
+      });
+      const composer = new EffectComposer(this.renderer, target);
+      composer.setPixelRatio(dpr);
+      composer.setSize(w, h);
+      const renderPass = new RenderPass(this.scene, this.camera);
+      const bloomPass = new UnrealBloomPass(
+        new THREE.Vector2(w, h),
+        this.settings.tier === 'high' ? 0.42 : 0.32,
+        0.55,
+        0.86,
+      );
+      const outputPass = new OutputPass();
+      composer.addPass(renderPass);
+      composer.addPass(bloomPass);
+      composer.addPass(outputPass);
+      this.composerTarget = target;
+      this.bloomPass = bloomPass;
+      this.composer = composer;
+    } catch {
+      this.disposePostProcessing();
+    }
   }
 
   /** Resolves after the next frame the single app loop draws (the only frame loop). */
@@ -573,7 +636,8 @@ export class RendererHost {
     if (this.uploadQueue.length) this.uploadBatch();
     const programsBefore = this.renderer.info.programs?.length ?? 0;
     const highestBefore = highestProgramId((this.renderer.info.programs ?? []) as unknown as CompiledProgram[]);
-    this.renderer.render(this.scene, this.camera);
+    if (this.composer) this.composer.render();
+    else this.renderer.render(this.scene, this.camera);
     // A program created inside the visible frame is a stall the visitor sees.
     const compiled = (this.renderer.info.programs?.length ?? 0) - programsBefore;
     if (compiled > 0) {
@@ -608,19 +672,20 @@ export class RendererHost {
     this.canvas.removeEventListener('webglcontextlost', this.onContextLost);
     this.canvas.removeEventListener('webglcontextrestored', this.onContextRestored);
     this.scene.environment = null;
+    this.disposePostProcessing();
     this.releaseEnvironments();
     this.renderer.dispose();
   }
 }
 
 const ENVIRONMENT_INTENSITY: Readonly<Record<EnvironmentKind, number>> = {
-  gallery: 0.58,
-  night: 0.72,
-  ocean: 0.72,
-  brass: 0.68,
-  neon: 0.78,
-  conservatory: 0.66,
-  alpine: 0.74,
+  gallery: 1.15,
+  night: 1.1,
+  ocean: 1.15,
+  brass: 1.25,
+  neon: 1.2,
+  conservatory: 1.1,
+  alpine: 1.15,
 };
 
 const UPLOAD_BYTES_PER_FRAME = 400_000;

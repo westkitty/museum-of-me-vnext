@@ -32,17 +32,17 @@ interface FinishStyle {
 const PLAIN: FinishStyle = { panel: [2.4, 1.2], stagger: 1, joint: 0.008, flute: 0, slab: 2, polish: 0.62, cove: 0.1 };
 
 const STYLES: Partial<Record<FinishZone, FinishStyle>> = {
-  rotunda: { panel: [2.6, 1.3], stagger: 1, joint: 0.007, flute: 0, slab: 2, polish: 0.5, cove: 0.05, radial: true },
-  balcony: { panel: [2.6, 1.3], stagger: 1, joint: 0.007, flute: 0, slab: 1.6, polish: 0.55, cove: 0.06 },
-  north: { panel: [1.5, 4.6], stagger: 0, joint: 0.012, flute: 0, slab: 3, polish: 0.4, cove: 0.34 },
-  east: { panel: [2.25, 2.25], stagger: 0, joint: 0.012, flute: 0, slab: 2.25, polish: 0.46, cove: 0.2 },
-  south: { panel: [3.6, 1.5], stagger: 1, joint: 0.01, flute: 0, slab: 2.4, polish: 0.58, cove: 0.15 },
-  west: { panel: [1.8, 3.1], stagger: 0, joint: 0.014, flute: 0, slab: 1.8, polish: 0.54, cove: 0.17 },
-  media: { panel: [2.4, 2.7], stagger: 0, joint: 0.01, flute: 1, slab: 1.8, polish: 0.56, cove: 0.17 },
-  infra: { panel: [1.2, 2.4], stagger: 0, joint: 0.012, flute: 0, slab: 1.2, polish: 0.56, cove: 0.16 },
-  sanctuary: { panel: [2.2, 1.1], stagger: 1, joint: 0.008, flute: 0, slab: 1.6, polish: 0.7, cove: 0.16 },
+  rotunda: { panel: [2.6, 1.3], stagger: 1, joint: 0.007, flute: 0, slab: 2, polish: 0.38, cove: 0.11, radial: true },
+  balcony: { panel: [2.6, 1.3], stagger: 1, joint: 0.007, flute: 0, slab: 1.6, polish: 0.42, cove: 0.12 },
+  north: { panel: [1.5, 4.6], stagger: 0, joint: 0.012, flute: 0, slab: 3, polish: 0.32, cove: 0.56 },
+  east: { panel: [2.25, 2.25], stagger: 0, joint: 0.012, flute: 0, slab: 2.25, polish: 0.36, cove: 0.34 },
+  south: { panel: [3.6, 1.5], stagger: 1, joint: 0.01, flute: 0, slab: 2.4, polish: 0.44, cove: 0.26 },
+  west: { panel: [1.8, 3.1], stagger: 0, joint: 0.014, flute: 0, slab: 1.8, polish: 0.4, cove: 0.28 },
+  media: { panel: [2.4, 2.7], stagger: 0, joint: 0.01, flute: 1, slab: 1.8, polish: 0.42, cove: 0.28 },
+  infra: { panel: [1.2, 2.4], stagger: 0, joint: 0.012, flute: 0, slab: 1.2, polish: 0.42, cove: 0.28 },
+  sanctuary: { panel: [2.2, 1.1], stagger: 1, joint: 0.008, flute: 0, slab: 1.6, polish: 0.54, cove: 0.26 },
   // The atrium waits in the dark: no cove light of its own before it is lit.
-  atrium: { panel: [3.4, 1.7], stagger: 1, joint: 0.012, flute: 0, slab: 3.4, polish: 0.55, cove: 0 },
+  atrium: { panel: [3.4, 1.7], stagger: 1, joint: 0.012, flute: 0, slab: 3.4, polish: 0.45, cove: 0 },
 };
 
 export type FinishZone = ZoneId | 'shell' | 'atrium';
@@ -160,9 +160,10 @@ Finish finishSurface() {
     vec3 t = normalize(vec3(n.z, 0.0, -n.x));
     float u = dot(vFinPos, t);
     vec2 uv = vec2(u, height);
-    f.tint *= texture2D(map, uv * 0.19).g;
-    float grain = texture2D(map, uv * 0.061 + 0.37).g;
-    f.tint *= mix(0.94, 1.05, smoothstep(0.86, 1.0, grain));
+    vec3 texSample = texture2D(map, uv * 0.26).rgb;
+    f.tint *= mix(vec3(dot(texSample, vec3(0.333))), texSample, 0.65);
+    float grain = texture2D(map, uv * 0.07 + 0.37).g;
+    f.tint *= mix(0.9, 1.08, smoothstep(0.82, 1.0, grain));
     vec2 px = fwidth(uv);
     float course = floor(height / finPanel.y);
     float du = finEdge(u + finPanel.z * 0.5 * finPanel.x * mod(course, 2.0), finPanel.x);
@@ -223,9 +224,10 @@ Finish finishSurface() {
       f.rough = 1.5;
       return f;
     }
-    f.tint *= texture2D(map, uv * 0.21).g;
-    float grain = texture2D(map, uv * 0.047 + 0.19).g;
-    f.tint *= mix(0.93, 1.05, smoothstep(0.86, 1.0, grain));
+    vec3 floorSample = texture2D(map, uv * 0.28).rgb;
+    f.tint *= mix(vec3(dot(floorSample, vec3(0.333))), floorSample, 0.65);
+    float grain = texture2D(map, uv * 0.055 + 0.19).g;
+    f.tint *= mix(0.9, 1.08, smoothstep(0.82, 1.0, grain));
     if (finMode.y > 0.5 && dot(vFinPos.xz, vFinPos.xz) < 250.0) {
       // Rotunda: radial slabs in three courses around the oculus.
       float r = length(vFinPos.xz);

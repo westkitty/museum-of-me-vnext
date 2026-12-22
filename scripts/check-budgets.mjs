@@ -47,11 +47,16 @@ const isPreEntryAudio = (file) => {
   const m = /^([a-z0-9]+-\d\d)-[A-Za-z0-9_-]+\.(m4a|ogg|wav)$/i.exec(name);
   return Boolean(m && preEntryNarration.has(`${m[1]}.${m[2].toLowerCase()}`));
 };
+const isDeferredLazyGlb = (normalized) => {
+  const name = basename(normalized);
+  return /^(w03-spark-|dexter-w10-|spark-stanchion-).*\.glb$/i.test(name);
+};
 if (existsSync('dist')) {
   let bytes = 0;
   let deferredBytes = 0;
   let preEntryBytes = 0;
   let deferredPocketAudioBytes = 0;
+  let deferredLazyModelBytes = 0;
   let packageBytes = 0;
   for (const f of walk('dist', [
     '.js', '.css', '.html', '.wasm', '.glb', '.ktx2', '.png', '.jpg',
@@ -67,6 +72,8 @@ if (existsSync('dist')) {
       deferredPocketAudioBytes += size;
     } else if (isPreEntryAudio(normalized)) {
       preEntryBytes += size;
+    } else if (isDeferredLazyGlb(normalized)) {
+      deferredLazyModelBytes += size;
     } else {
       bytes += size;
     }
@@ -78,6 +85,7 @@ if (existsSync('dist')) {
   }
   notes.push(`pre-entry audio (narration and score, fetched after the opening): ${(preEntryBytes / (1024 * 1024)).toFixed(2)} MB`);
   if (deferredPocketAudioBytes) notes.push(`pocket audio (fetched on entry, still in total): ${(deferredPocketAudioBytes / 1048576).toFixed(2)} MB`);
+  if (deferredLazyModelBytes) notes.push(`lazy-loaded 3D GLBs (fetched on zone/world entry, still in total): ${(deferredLazyModelBytes / 1048576).toFixed(2)} MB`);
   const packageMb = packageBytes / (1024 * 1024);
   notes.push(`complete visitor package: ${packageMb.toFixed(2)} MB of ${PACKAGE_MB} MB`);
   if (packageMb > PACKAGE_MB) errors.push(`complete visitor package is ${packageMb.toFixed(2)} MB, over the ${PACKAGE_MB} MB ceiling`);
