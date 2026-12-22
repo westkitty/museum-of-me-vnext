@@ -26,7 +26,8 @@ export function softenBeam(material: THREE.MeshBasicMaterial, gain = 2.4, source
       .replace('#include <opaque_fragment>', `
         float beamFacing = abs(dot(normalize(vBeamNormal), normalize(vBeamView)));
         float beamAlong = ${source === 'bottom' ? 'vBeamAlong' : '1.0 - vBeamAlong'};
-        diffuseColor.a *= beamGain * pow(beamFacing, 1.8) * pow(1.0 - clamp(beamAlong, 0.0, 1.0), 1.35) * ${nearFade};
+        float baseFade = smoothstep(0.0, 0.14, beamAlong);
+        diffuseColor.a *= beamGain * pow(beamFacing, 3.0) * baseFade * pow(1.0 - clamp(beamAlong, 0.0, 1.0), 2.1) * ${nearFade};
         #include <opaque_fragment>`);
   };
   return material;

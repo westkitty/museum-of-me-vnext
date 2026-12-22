@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { ResourceScope } from '../assets/ResourceScope';
 import type { ZoneId } from './layout';
-import { sparkFinish } from './SparkFinish';
+import { sparkPbrMaps } from './SparkFinish';
 import { applyArchitecturalFinish, type FinishZone } from '../render/ArchitecturalShading';
 
 /**
@@ -78,13 +78,13 @@ export class PaletteSet {
     const trimFinish = (isHub || isExterior || zone === 'media' || zone === 'cinema' || zone === 'sanctuary')
       ? 'MUSEUM_brushed_brass'
       : 'MUSEUM_patinated_bronze';
-    const floorRoughness = isHub ? 0.28 : isExterior ? 0.54 : zone === 'sanctuary' ? 0.48 : 0.36;
+    const floorRoughness = isHub ? 0.24 : isExterior ? 0.48 : zone === 'sanctuary' ? 0.44 : 0.30;
     const p: Palette = {
-      floor: this.mineral(hex.floor, floorRoughness, zone, hex.accent, floorFinish, 1.45),
-      wall: this.mineral(hex.wall, 0.68, zone, hex.accent, wallFinish, 1.15),
-      trim: this.metal(hex.trim, 0.24, 0.88, trimFinish, 1.85),
+      floor: this.mineral(hex.floor, floorRoughness, zone, hex.accent, floorFinish, 1.65),
+      wall: this.mineral(hex.wall, 0.72, zone, hex.accent, wallFinish, 1.2),
+      trim: this.metal(hex.trim, 0.22, 0.90, trimFinish, 2.0),
       ceiling: this.mineral(hex.ceiling, 0.84, zone, hex.accent, wallFinish, 1.0),
-      accent: this.metal(hex.accent, 0.26, 0.72, 'MUSEUM_brushed_brass', 1.65, 0.14),
+      accent: this.metal(hex.accent, 0.24, 0.78, 'MUSEUM_brushed_brass', 1.85, 0.16),
     };
     this.cache.set(zone, p);
     return p;
@@ -98,13 +98,14 @@ export class PaletteSet {
     envMapIntensity: number,
     emissiveBoost = 0,
   ): THREE.Material {
-    const tex = sparkFinish(this.scope, finishName);
+    const pbr = sparkPbrMaps(this.scope, finishName);
     return this.scope.track(new THREE.MeshStandardMaterial({
       color,
       roughness,
       metalness,
-      map: tex,
-      roughnessMap: tex,
+      map: pbr.map,
+      ...(pbr.normalMap ? { normalMap: pbr.normalMap, normalScale: new THREE.Vector2(0.6, 0.6) } : {}),
+      ...(pbr.roughnessMap ? { roughnessMap: pbr.roughnessMap } : {}),
       envMapIntensity,
       ...(emissiveBoost > 0 ? { emissive: new THREE.Color(color), emissiveIntensity: emissiveBoost } : {}),
     }));
@@ -119,9 +120,14 @@ export class PaletteSet {
     finishName: string,
     envMapIntensity: number,
   ): THREE.Material {
-    const finish = sparkFinish(this.scope, finishName);
+    const pbr = sparkPbrMaps(this.scope, finishName);
     const material = this.scope.track(new THREE.MeshStandardMaterial({
-      color, roughness, map: finish, roughnessMap: finish, envMapIntensity,
+      color,
+      roughness,
+      map: pbr.map,
+      ...(pbr.normalMap ? { normalMap: pbr.normalMap, normalScale: new THREE.Vector2(0.9, 0.9) } : {}),
+      ...(pbr.roughnessMap ? { roughnessMap: pbr.roughnessMap } : {}),
+      envMapIntensity,
     }));
     return applyArchitecturalFinish(material, zone, new THREE.Color(accent));
   }

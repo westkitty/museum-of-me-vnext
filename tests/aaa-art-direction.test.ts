@@ -41,7 +41,8 @@ describe('museum-wide premium architectural finish', () => {
       const trim = p.trim as THREE.MeshStandardMaterial;
       expect(wall.map).toBeTruthy();
       expect(floor.map).toBeTruthy();
-      expect(floor.roughnessMap).toBe(floor.map);
+      expect(floor.roughnessMap).toBeTruthy();
+      expect(floor.normalMap).toBeTruthy();
       expect(trim.map).toBeTruthy();
     }
     expect((rotunda.wall as THREE.MeshStandardMaterial).color.getHSL({ h: 0, s: 0, l: 0 }).l)
