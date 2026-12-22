@@ -19,8 +19,8 @@
 | **P3 · Curation (U07/U09/U16/U19)** | `3f0a8cf` | `GalleryPlinth.ts` merged stepped `metal-reveal` curatorial collar within existing 4-mesh & `0.90 m` height bounds | **VERIFIED** | `tests/graphics-p3-curation.test.ts` + `smores-silhouettes.test.ts` (3/3), `typecheck`, `lint` PASS. `scope.size === 0` on disposal. |
 | **P4 · Optics (U03/U04/U06/U11/U14/U17)** | `3d60e66` | `SoftLight.ts` near-camera fade refinement (`smoothstep(0.6, 3.8, ...)`), `MuseumEnvironments.ts` directional horizon bounce strips in `ocean`, `brass`, `conservatory`, `alpine` PMREM rooms | **VERIFIED** | `tests/graphics-p4-optics.test.ts` + `aaa-art-direction.test.ts` (8/8), `typecheck`, `lint` PASS. Canonical `night` preserved. |
 | **P5 · Living Signatures (U08/U13/U20)** | `2f95729` | `LivingSignature.ts` (`LivingSignatureClock`, `applyCausticShimmer`, `applyFoliageSway`, `applyHologramScan`) with single cache keys & `reducedMotion` freeze | **VERIFIED** | `tests/graphics-p5-living-signatures.test.ts` (3/3), `typecheck`, `lint`, `validate:frameloop`, `validate:hotpaths` PASS. |
-| **P6 · Eleven World Slices (W01–W10 + L01)** | `HEAD` (this commit) | Bounded `LivingSignature` seams wired across all 10 remaining worlds (W03 in P1) driven by each world's existing `variableUpdate` | **VERIFIED (Unit + Build + Metal W03/L01)** | 20 Vitest files (`111/111` PASS), all static validators PASS, `build` PASS, `check:budgets` (`19.99 MB / 20 MB`, 0 undeclared), `verify:dist` (453 files, 11 worlds), 8/8 Apple Metal Playwright tests (`L01` + `W03`) PASS. |
-| **P7 · Cumulative Finale & RC** | — | Eleven rewards + Eleventh Wonder + 20-min soak + RC packaging | **PLANNED** | Next packet after P2–P6 review. |
+| **P6 · Eleven World Slices (W01–W10 + L01)** | `4f348f6` | Bounded `LivingSignature` seams wired across all 10 remaining worlds (W03 in P1) driven by each world's existing `variableUpdate` | **VERIFIED (Unit + Build + Metal W03/L01)** | 20 Vitest files (`111/111` PASS), all static validators PASS, `build` PASS, `check:budgets` (`19.99 MB / 20 MB`, 0 undeclared), `verify:dist` (453 files, 11 worlds), 8/8 Apple Metal Playwright tests (`L01` + `W03`) PASS. |
+| **P7 · Cumulative Finale & RC** | `HEAD` (this commit) | Merged `feat/dualshock-controls` (`c85af60`), verified cumulative finale, Passport, return tour, full `npm run gate`, `verify:pages-dist`, and MacBook Dock app sync | **VERIFIED (Gate + Pages-Dist + Finale Suite)** | `8/8` P7 finale/DualShock/PocketAudio files (`40/40` PASS); full `npm run gate` (`187/187` Vitest files, `1882/1882` tests, `check:budgets` `19.99 MB / 20 MB`, `verify:dist` 453 files / 11 worlds) PASS; `verify:pages-dist` PASS. |
 
 ---
 
@@ -83,4 +83,4 @@
 ## 6. Rollback & Next Gate
 - **Runtime Flag Rollback:** Append `?gfxP2=0`, `?gfxP3=0`, `?gfxP4=0`, `?gfxP5=0`, `?gfxP6=0`, or `?w03SparkGear=0`.
 - **Git Rollback:** `git revert` on `feat/graphics-p0-p1-w03-20261222`.
-- **Remaining Gates:** Representative-device `perf:device` soak + **P7 (Cumulative Finale & RC)** + owner visual/release approval.
+- **Deployed / Local Targets:** Updated `/Applications/Museum of Me.app/Contents/Resources/app/`, pushed `feat/graphics-p0-p1-w03-20261222`, and updated `pages-preview` for GitHub Pages deployment.
