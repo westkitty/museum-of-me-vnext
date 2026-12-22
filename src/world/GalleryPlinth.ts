@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { ResourceScope } from '../assets/ResourceScope';
+import { isGraphicsSliceEnabled } from '../render/graphicsFlags';
 import type { Palette } from './palette';
 
 /**
@@ -17,7 +19,20 @@ export class GalleryPlinthKit {
   constructor(scope: ResourceScope) {
     this.foot = scope.track(new RoundedBoxGeometry(2.72, 0.16, 2.72, 2, 0.065));
     this.body = scope.track(new RoundedBoxGeometry(2.57, 0.65, 2.57, 3, 0.13));
-    this.seam = scope.track(new RoundedBoxGeometry(2.70, 0.035, 2.70, 2, 0.016));
+    if (isGraphicsSliceEnabled('p3')) {
+      const revealCore = new RoundedBoxGeometry(2.70, 0.035, 2.70, 2, 0.016);
+      const upperCollar = new RoundedBoxGeometry(2.64, 0.022, 2.64, 2, 0.009);
+      upperCollar.translate(0, 0.018, 0);
+      const lowerFillet = new RoundedBoxGeometry(2.62, 0.018, 2.62, 2, 0.008);
+      lowerFillet.translate(0, -0.016, 0);
+      const merged = mergeGeometries([revealCore, upperCollar, lowerFillet], false);
+      revealCore.dispose();
+      upperCollar.dispose();
+      lowerFillet.dispose();
+      this.seam = scope.track(merged ?? new RoundedBoxGeometry(2.70, 0.035, 2.70, 2, 0.016));
+    } else {
+      this.seam = scope.track(new RoundedBoxGeometry(2.70, 0.035, 2.70, 2, 0.016));
+    }
     this.cap = scope.track(new RoundedBoxGeometry(2.74, 0.09, 2.74, 2, 0.035));
   }
 
