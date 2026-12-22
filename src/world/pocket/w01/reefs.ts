@@ -1,3 +1,4 @@
+import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
 import type { ResourceScope } from '../../../assets/ResourceScope';
 import type { CollisionWorld } from '../../CollisionWorld';
@@ -57,7 +58,7 @@ export function buildW01Environment(
   root.add(skyDome);
 
   // Distant ocean floor below all terraces (visual depth only)
-  const abyssMat = scope.track(new THREE.MeshStandardMaterial({
+  const abyssMat = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W01_wet_limestone_sand'),
     color: 0x071d30,
     roughness: 0.95,
   }));
@@ -124,7 +125,7 @@ export function buildW01Environment(
   buildTerrace(root, scope, collision, 'turtle-reef', tCenter, REEF_TERRACES.turtle.radius, 0x255956, 0x38e4ae, causticTime);
   buildCoralGarden(root, scope, tCenter, 14, 0x38e4ae, 0x9dffd6, 0);
   // Rounded coral-stone terraces & resonance ring
-  const turtleArchMat = scope.track(new THREE.MeshStandardMaterial({
+  const turtleArchMat = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W01_coral_calcification'),
     color: 0x2f7568,
     emissive: 0x0c2e26,
     emissiveIntensity: 0.2,

@@ -1,5 +1,8 @@
 # Museum of Me — Completion Matrix and Outstanding-Work Queue
 
+**2026-12-21 local launch integration** — [Spark finishes and launch instructions](SPARK_LAUNCH.md). Source includes 38 surface finishes, Sanctuary prewarm and compile diagnostics. Runtime, device and owner acceptance are separate from source integration.
+
+
 **Museum Forge reconciliation, 2026-12-20:** All eleven Pocket World completion rewards are now mounted (W10 Hero's Return pier memorial added: cedar, weathered stone, green-and-gold banners, no new Dexter rig/likeness). Quiet/reduced-motion scene checks cover 11/11. The 100-17 first-second return proof is authored as an unseeded natural W01 journey with persistent Passport, reload, and revisit-no-reaward; it skips loudly on software GL (0.4 fps measured) and still needs a Metal/GPU run. Return tour adds the pier memorial stop. Blocked: approved Dexter rig, Complete Standalone Build Index text, narration V4 approval. [Ledger](MUSEUM_FORGE_RECONCILIATION_20261220.md).
 
 **Museum Forge follow-up, 2026-12-19 (release candidate):** Active destination parity is 11/11 at the verified Dec 18 baseline. The next change replaces the one-off physical-finale gap with a scoped courtyard presentation, extends the existing W05 bloom with wayfinding, and adds two synchronized dials to W03. The scene-level reduced-motion checks cover the ten mounted rewards (W01–W09 and L01), not ten human or physical-device return journeys. The natural first-second visual return test remains unverified. W10 retains the previous Dexter rig. [Detailed evidence and exclusions](MUSEUM_FORGE_FOLLOWUP_20261219.md).

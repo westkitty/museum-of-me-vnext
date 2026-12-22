@@ -1,3 +1,4 @@
+import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
 import type { ResourceScope } from '../../../assets/ResourceScope';
 import type { QualitySettings } from '../../../render/QualityTiers';
@@ -115,7 +116,7 @@ function buildSeaTurtle(scope: ResourceScope): W01CreatureRig {
   const body = new THREE.Group();
   root.add(body);
 
-  const shellMat = scope.track(new THREE.MeshStandardMaterial({
+  const shellMat = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W01_shell_nacre'),
     color: 0x2f7d6b,
     emissive: 0x0c2e28,
     emissiveIntensity: 0.35,

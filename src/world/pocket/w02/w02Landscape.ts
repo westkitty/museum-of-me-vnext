@@ -1,3 +1,4 @@
+import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
 import type { PocketWorldContext } from '../types';
 import { addLightRig, gradientSkyDome, paintVertices, seededRandom, tierCount, type LightRig } from '../kit/worldKit';
@@ -92,7 +93,7 @@ export function buildW02Landscape(ctx: PocketWorldContext, fog: THREE.FogExp2): 
     root.add(mesh);
   }
   // A thin mossy turf cap sits just above the slab so the top reads as soil, not rock.
-  const turfMat = scope.track(new THREE.MeshStandardMaterial({ color: 0x3d6a36, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1 }));
+  const turfMat = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W02_forest_duff'), color: 0x3d6a36, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1 }));
   for (const points of [clipCoast(GORGE_WEST - 0.4, true), clipCoast(GORGE_EAST + 0.4, false)]) {
     const turf = new THREE.Mesh(scope.track(new THREE.ShapeGeometry(shapeFrom(points))), turfMat);
     turf.rotation.x = -Math.PI / 2;

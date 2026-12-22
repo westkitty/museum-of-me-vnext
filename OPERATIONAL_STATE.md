@@ -6,11 +6,13 @@
   "project_name": "Museum of Me — The Reliquary of Iterative Becoming vNext",
   "project_root": "/Users/andrew/museum of me/museum-of-me-vnext",
   "schema_version": 1,
-  "state_revision": 150,
-  "last_updated": "2026-12-20",
+  "state_revision": 151,
+  "last_updated": "2026-12-21",
   "linked_parent_state": "Museum_of_Me_vNext_Workspace/.../03_build_plan/OPERATIONAL_STATE_build_plan.md"
 }
 -->
+
+**2026-12-21 local launch integration** — [Spark finishes and launch instructions](docs/SPARK_LAUNCH.md). Source includes 38 surface finishes, Sanctuary prewarm and compile diagnostics. Runtime, device and owner acceptance are separate from source integration.
 
 **W10 Dexter (2026-12-20, branch `claude/w10-dexter2-model`, PR #112):** The owner chose `Dexter2_Rigged`; it is fitted to `DEXTER_ASSET_CONTRACT` (0.85 m, faces −Z, 2048 px, six pose clips plus `rest`, 840 KB) and W10 now loads it through the seam, keeping the labelled test-only rig as the fallback. At the owner's request the Dexter Sanctuary (Stink Weasel Den) shows the same model lying on its cushion (`rest` clip, breathing only), with the built figure as fallback. Unit evidence and open checks: [provenance](docs/W10_DEXTER_ASSET_PROVENANCE.md). Owner framing review, browser journeys on a real GPU, device performance, CI, merge and deployment: pending.
 
@@ -30,6 +32,7 @@
 **W03 gallery source checkpoint (2026-12-03):** Two scoped brass clock faces now break up the blank Escapement Gallery wall visible from arrival. [Rendered comparison and a complete focused Chrome/Metal keyboard journey](docs/plans/PHASE2_W03_GALLERY_20261203.md) support this local art slice. CI and publication require independent owning-system readback. W03 remains dormant in production; touch on this revision, owner/device and performance acceptance remain open.
 
 **W02 arrival source checkpoint (2026-12-03):** The two Prehistoric Fern Island arrival arches were moved east in an isolated Phase II worktree. [Same-spawn visual comparison and the focused Chrome/Metal keyboard journey](docs/plans/PHASE2_W02_ARRIVAL_20261203.md) support the composition change; the software-browser attempt stalled before W02 entry and was interrupted. CI and publication require independent owning-system readback. The production activation manifest remains empty; owner, device and performance acceptance remain open.
+
 
 ## 1. Identity and scope
 

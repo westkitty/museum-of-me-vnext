@@ -1,3 +1,4 @@
+import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
 import { INTERACTION_ONLY_LAYER } from '../../../interaction/InteractionManager';
 import w09Line01Url from '../../../assets/audio/pocket-narration/w09-01.m4a';
@@ -32,7 +33,7 @@ export function createW09WorldFactory(onReady?: (handle: W09PreviewHandle) => vo
   return (ctx: PocketWorldContext, signal: AbortSignal): PocketWorldInstance => {
     if (signal.aborted) throw new DOMException('W09 load aborted', 'AbortError');
     const { scope, root, collision, player } = ctx;
-    const stone = scope.track(new THREE.MeshStandardMaterial({ color: 0x343c55, roughness: 0.85, metalness: 0.2 }));
+    const stone = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W09_observatory_stone'), color: 0x343c55, roughness: 0.85, metalness: 0.2 }));
     const brass = scope.track(new THREE.MeshStandardMaterial({ color: 0xb69761, roughness: 0.38, metalness: 0.72, emissive: 0x33240e, emissiveIntensity: 0.3 }));
     const star = scope.track(new THREE.MeshBasicMaterial({ color: 0xb9dcff, toneMapped: false }));
     const ember = scope.track(new THREE.MeshBasicMaterial({ color: 0xf5bb79, toneMapped: false }));
@@ -122,7 +123,7 @@ export function createW09WorldFactory(onReady?: (handle: W09PreviewHandle) => vo
     const optional = plate(-7, -9, brass);
     const exit = plate(0, -73, ember, 5);
     const meteorBodies = [-35, -47, -58].map((z, i) => {
-      const mesh = new THREE.Mesh(scope.track(new THREE.IcosahedronGeometry(1.25 + i * 0.2, 1)), scope.track(new THREE.MeshStandardMaterial({ color: 0x806a6d, roughness: 0.78, emissive: 0x9b4d20, emissiveIntensity: 0.75, flatShading: true })));
+      const mesh = new THREE.Mesh(scope.track(new THREE.IcosahedronGeometry(1.25 + i * 0.2, 1)), scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W09_meteor_crust'), color: 0x806a6d, roughness: 0.78, emissive: 0x9b4d20, emissiveIntensity: 0.75, flatShading: true })));
       mesh.position.set(0, [2.5, 3.3, 5.2][i], z); root.add(mesh); return mesh;
     });
     const meteorTrails = meteorBodies.map((body) => {

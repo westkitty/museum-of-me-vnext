@@ -1,3 +1,4 @@
+import { sparkFinish } from '../SparkFinish';
 import * as THREE from 'three';
 import { softenBeam } from '../../render/SoftLight';
 import { applyLandscape } from '../../render/LandscapeShading';
@@ -65,7 +66,7 @@ export class ExteriorLighthouse {
       emissive: 0x101820, emissiveIntensity: 0.16,
     })), 'paving');
     const stoneMat = applyLandscape(s.track(new THREE.MeshStandardMaterial({
-      color: 0x8f948c, roughness: 0.86, metalness: 0.03,
+      map: sparkFinish(s, 'MUSEUM_veined_neutral_stone'), color: 0x8f948c, roughness: 0.86, metalness: 0.03,
       emissive: 0x1a222b, emissiveIntensity: 0.24,
     })), 'paving');
     const creamMat = applyLandscape(s.track(new THREE.MeshStandardMaterial({
@@ -83,7 +84,7 @@ export class ExteriorLighthouse {
       color: 0xc9a14e, roughness: 0.34, metalness: 0.82,
       emissive: 0x2b1d08, emissiveIntensity: 0.18,
     }));
-    const ironMat = s.track(new THREE.MeshStandardMaterial({
+    const ironMat = s.track(new THREE.MeshStandardMaterial({ map: sparkFinish(s, 'MUSEUM_wet_oxidized_iron'),
       color: 0x1f262d, roughness: 0.54, metalness: 0.65,
     }));
     const copperMat = s.track(new THREE.MeshStandardMaterial({

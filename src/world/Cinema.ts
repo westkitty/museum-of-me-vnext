@@ -1,3 +1,4 @@
+import { sparkFinish } from './SparkFinish';
 import { runStepsSync, type BuildSteps } from '../util/buildSteps';
 import * as THREE from 'three';
 import type { ResourceScope } from '../assets/ResourceScope';
@@ -133,6 +134,16 @@ export function* buildCinemaArchitectureSteps(
     accessibleMark: std(0x1f5fa8, 0.6),
     matte: basic(0x0b0b0e), // screen masking: dead black, unlit
   };
+  mat.shell.map = sparkFinish(scope, 'MUSEUM_painted_plaster');
+  mat.fabric.map = sparkFinish(scope, 'MUSEUM_stitched_canvas');
+  mat.carpet.map = sparkFinish(scope, 'MUSEUM_display_felt');
+  mat.lobbyFloor.map = sparkFinish(scope, 'MUSEUM_terrazzo_floor');
+  mat.riser.map = sparkFinish(scope, 'MUSEUM_rubber');
+  mat.velvet.map = sparkFinish(scope, 'MUSEUM_leather');
+  mat.seatFrame.map = sparkFinish(scope, 'MUSEUM_powder_coated_steel');
+  mat.projector.map = sparkFinish(scope, 'MUSEUM_brushed_aluminum');
+  mat.ceiling.map = sparkFinish(scope, 'MUSEUM_concrete');
+  mat.booth.map = sparkFinish(scope, 'MUSEUM_woven_wicker');
   // House fixtures: sconces and ceiling coves. They dim, but never fully out.
   const sconceGlow = house.addGlow(basic(0xf2c48a), 0.1);
   const coveGlow = house.addGlow(basic(0x4f9ad0), 0.05);

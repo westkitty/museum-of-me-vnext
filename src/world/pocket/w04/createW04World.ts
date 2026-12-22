@@ -1,3 +1,4 @@
+import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addPlatform, addPocketVistaRing, addRail, addRamp, inRect, type PocketPreviewHandle } from '../kit/worldKit';
@@ -53,7 +54,7 @@ export function createW04WorldFactory(onReady?: (handle: W04PreviewHandle) => vo
     addPocketVistaRing(ctx, { color: 0x1a1e44, accentColor: 0x38e8ff, kind: 'monolith', minRadius: 56, maxRadius: 86, minY: -6, maxY: 16 });
     // Each caller gets its own material so per-element intensity can differ.
     const glow = (hex: number) => scope.track(new THREE.MeshStandardMaterial({ color: 0x0b0b14, emissive: hex, emissiveIntensity: 1 }));
-    const deck = scope.track(new THREE.MeshStandardMaterial({ color: 0x141428, metalness: 0.4, roughness: 0.55 }));
+    const deck = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W04_flight_case_laminate'), color: 0x141428, metalness: 0.4, roughness: 0.55 }));
     const chrome = scope.track(new THREE.MeshStandardMaterial({ color: 0x9aa0c8, metalness: 0.9, roughness: 0.25 }));
 
     // ---- Landings: dark decks with neon grid tops.
@@ -200,6 +201,9 @@ export function createW04WorldFactory(onReady?: (handle: W04PreviewHandle) => vo
     root.add(master);
     ctx.collision.addBox([MASTER_POS[0], MASTER_POS[1] + 0.55, MASTER_POS[2]], [1.3, 0.55, 1.3]);
     // Speaker stacks flanking the stage (decorative; collider blocks).
+    const cloth = scope.track(new THREE.MeshStandardMaterial({
+      color: 0x1a1a30, roughness: 0.93, map: sparkFinish(scope, 'W04_black_speaker_cloth'),
+    }));
     const speakerGeo = scope.track(new THREE.BoxGeometry(2.2, 5, 2.2));
     const coneGeo = scope.track(new THREE.TorusGeometry(0.62, 0.14, 8, 24));
     const coneMat = glow(0xff4fd8);
@@ -207,7 +211,7 @@ export function createW04WorldFactory(onReady?: (handle: W04PreviewHandle) => vo
     for (const x of [-7.6, 7.6]) {
       const s = new THREE.Group();
       s.position.set(x, 10, -63.4);
-      const cab = new THREE.Mesh(speakerGeo, deck);
+      const cab = new THREE.Mesh(speakerGeo, cloth);
       cab.position.y = 2.5;
       s.add(cab);
       for (const y of [1.4, 3.6]) {

@@ -1,3 +1,4 @@
+import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addPlatform, addPocketVistaRing, addRail, addRamp, inRect, paintVertices, type PocketPreviewHandle } from '../kit/worldKit';
@@ -63,8 +64,8 @@ export function createW03WorldFactory(onReady?: (handle: W03PreviewHandle) => vo
     root.add(buildSettingProps(scope, 'W03'));
     addPocketVistaRing(ctx, { color: 0x6b5848, accentColor: 0xd9a85c, kind: 'arch', minRadius: 56, maxRadius: 86, minY: 2, maxY: 24 });
 
-    const brass = scope.track(new THREE.MeshStandardMaterial({ color: 0xb48a4e, metalness: 0.85, roughness: 0.34 }));
-    const iron = scope.track(new THREE.MeshStandardMaterial({ color: 0x34343c, metalness: 0.65, roughness: 0.55 }));
+    const brass = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'MUSEUM_brushed_brass'), color: 0xb48a4e, metalness: 0.85, roughness: 0.34 }));
+    const iron = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'MUSEUM_forged_riveted_steel'), color: 0x34343c, metalness: 0.65, roughness: 0.55 }));
     const plate = scope.track(new THREE.MeshStandardMaterial({ color: 0x8c6a3e, metalness: 0.7, roughness: 0.45 }));
     const stone = scope.track(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true }));
 
