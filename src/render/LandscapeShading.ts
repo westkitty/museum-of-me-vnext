@@ -112,20 +112,20 @@ Land landSurface(vec3 base) {
   float dist = length(toEye);
   toEye /= max(dist, 1e-3);
 #if LAND_KIND == 0
-  vec4 clump = landNoise(vLandPos * 1.15);
-  float nearFade = 1.0 - smoothstep(22.0, 70.0, dist);
-  vec4 leaf = landFine(vLandPos * 5.3, nearFade);
+  vec4 clump = landNoise(vLandPos * 1.35);
+  float nearFade = 1.0 - smoothstep(24.0, 76.0, dist);
+  vec4 leaf = landFine(vLandPos * 7.2, nearFade);
   float facing = abs(dot(n, toEye));
-  // Ragged leaf edge: only the thin rim of each crown is ever cut away.
-  float rim = 1.0 - smoothstep(0.0, 0.36, facing);
-  if (rim * (0.55 * leaf.x + 0.45 * clump.x) > 0.4) discard;
-  float lum = mix(clump.x, 0.6 * clump.x + 0.4 * leaf.x, nearFade);
-  s.tint = mix(vec3(0.42, 0.5, 0.55), vec3(1.9, 1.75, 1.42), smoothstep(0.15, 0.92, lum));
-  s.bump = -clump.yzw * 0.5 - leaf.yzw * 0.3 * nearFade;
-  s.occlusion = mix(0.34, 1.0, smoothstep(-0.85, 0.5, n.y + (clump.x - 0.5) * 0.8));
+  // Crisp leaf-cluster silhouette cutout + inner foliage contrast.
+  float rim = 1.0 - smoothstep(0.0, 0.44, facing);
+  if (rim * (0.62 * leaf.x + 0.38 * clump.x) > 0.32) discard;
+  float lum = mix(clump.x, 0.5 * clump.x + 0.5 * leaf.x, nearFade);
+  s.tint = mix(vec3(0.32, 0.42, 0.48), vec3(1.95, 1.82, 1.48), smoothstep(0.18, 0.88, lum));
+  s.bump = -clump.yzw * 0.65 - leaf.yzw * 0.45 * nearFade;
+  s.occlusion = mix(0.28, 1.0, smoothstep(-0.85, 0.5, n.y + (clump.x - 0.5) * 0.9));
   // Moonlight through the leaf edge.
-  float back = pow(max(0.0, dot(-toEye, landMoon)), 2.0);
-  s.glow = base * vec3(0.55, 0.78, 0.8) * (rim * 0.24 + back * 0.3) * smoothstep(0.2, 0.9, lum);
+  float back = pow(max(0.0, dot(-toEye, landMoon)), 2.2);
+  s.glow = base * vec3(0.55, 0.8, 0.82) * (rim * 0.28 + back * 0.35) * smoothstep(0.2, 0.9, lum);
 #else
   if (landKind < 1.5) {
     float nearFade = 1.0 - smoothstep(10.0, 46.0, dist);
@@ -174,9 +174,11 @@ Land landSurface(vec3 base) {
       vec2 edge = (0.5 - abs(fract(cell) - 0.5)) * vec2(1.5, 1.0);
       float joint = (1.0 - smoothstep(0.006, 0.02 + px.y, min(edge.x, edge.y))) * (1.0 - smoothstep(0.1, 0.5, px.y));
       float tone = landHash(vec3(floor(cell), 3.0));
-      float wear = landFine(vec3(vLandPos.x * 2.1, 0.0, vLandPos.z * 2.1), nearFade).x;
-      s.tint = vec3(0.8 + 0.28 * tone + 0.16 * (wear - 0.5)) * (1.0 - 0.5 * joint);
-      s.rough = mix(0.5, 0.95, wear) + 0.2 * joint;
+      vec4 wearSample = landFine(vec3(vLandPos.x * 2.4, 0.0, vLandPos.z * 2.4), nearFade);
+      float wear = wearSample.x;
+      s.tint = vec3(0.78 + 0.28 * tone + 0.18 * (wear - 0.5)) * (1.0 - 0.55 * joint);
+      s.bump = vec3(-wearSample.y, 0.0, -wearSample.w) * 0.28 * nearFade;
+      s.rough = mix(0.42, 0.88, wear) + 0.22 * joint;
   } else {
       vec4 grain = landFine(vLandPos * 3.0, nearFade);
       s.tint = vec3(0.82 + 0.3 * grain.x);

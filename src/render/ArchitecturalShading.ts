@@ -173,6 +173,13 @@ Finish finishSurface() {
     float joint = max(finLine(du, finPanel.w, px.x), finLine(dv, finPanel.w, px.y));
     f.tint *= (0.965 + 0.07 * tone) * (1.0 - 0.42 * joint);
     f.rough = mix(0.82, 1.06, tone);
+    #ifdef USE_ROUGHNESSMAP
+      f.rough *= mix(0.55, 1.45, texture2D(roughnessMap, uv * 0.26).g);
+    #endif
+    #ifdef USE_NORMALMAP
+      vec3 wallN = texture2D(normalMap, uv * 0.26).xyz * 2.0 - 1.0;
+      f.bump += (t * wallN.x + vec3(0.0, 1.0, 0.0) * wallN.y) * normalScale.x * 0.65;
+    #endif
     float bu = finBevel(du, 0.045, px.x);
     float bv = finBevel(dv, 0.045, px.y);
     f.bump += t * bu * 0.34 + vec3(0.0, 1.0, 0.0) * bv * 0.34;
@@ -243,6 +250,15 @@ Finish finishSurface() {
       float inlay = mod(ringIndex, 2.0) * step(0.5, fract(a * 0.5));
       f.tint *= 1.0 - (0.07 + 0.025 * finP2) * inlay;
       f.rough = finLook.z * mix(0.75, 1.15, tone);
+      #ifdef USE_ROUGHNESSMAP
+        f.rough *= mix(0.55, 1.45, texture2D(roughnessMap, uv * 0.28).g);
+      #endif
+      #ifdef USE_NORMALMAP
+        vec3 rotN = texture2D(normalMap, uv * 0.28).xyz * 2.0 - 1.0;
+        vec3 rotRight = vec3(-finAxis.y, 0.0, finAxis.x);
+        vec3 rotFwd = vec3(finAxis.x, 0.0, finAxis.y);
+        f.bump += (rotRight * rotN.x + rotFwd * rotN.y) * normalScale.x * 0.55;
+      #endif
       f.occlusion *= 1.0 - 0.3 * finOccluded(15.4 - max(max(abs(vFinPos.x), abs(vFinPos.z)), (abs(vFinPos.x) + abs(vFinPos.z)) * 0.70710678), 0.9);
       f.occlusion *= 1.0 - 0.36 * finOccluded(r - 4.1, 0.35) * step(4.0, r);
       return f;
@@ -254,6 +270,15 @@ Finish finishSurface() {
     float joint = max(finLine(du, 0.007, px.x), finLine(dv, 0.007, px.y));
     f.tint *= (0.93 + 0.12 * tone) * (1.0 - 0.45 * joint);
     f.rough = finLook.z * mix(0.72, 1.2, tone) + 0.25 * joint;
+    #ifdef USE_ROUGHNESSMAP
+      f.rough *= mix(0.55, 1.45, texture2D(roughnessMap, uv * 0.28).g);
+    #endif
+    #ifdef USE_NORMALMAP
+      vec3 floorN = texture2D(normalMap, uv * 0.28).xyz * 2.0 - 1.0;
+      vec3 flRight = vec3(-finAxis.y, 0.0, finAxis.x);
+      vec3 flFwd = vec3(finAxis.x, 0.0, finAxis.y);
+      f.bump += (flRight * floorN.x + flFwd * floorN.y) * normalScale.x * 0.6;
+    #endif
     if (inWing) {
       float wall = finHall.z - lateral;
       if (inBay) {
@@ -310,12 +335,14 @@ export function applyArchitecturalFinish(
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${VERTEX_PARS}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n${VERTEX_MAIN}`);
+    const parsAnchor = shader.fragmentShader.includes('#include <clipping_planes_pars_fragment>')
+      ? '#include <clipping_planes_pars_fragment>'
+      : '#include <map_pars_fragment>';
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>\n${FRAGMENT_PARS}`)
+      .replace(parsAnchor, `${parsAnchor}\n${FRAGMENT_PARS}`)
       .replace('#include <map_fragment>', 'Finish fin = finishSurface();\ndiffuseColor.rgb *= fin.tint;')
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(roughness * fin.rough, 0.08, 1.0);')
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-normal = normalize(normal + (viewMatrix * vec4(fin.bump, 0.0)).xyz);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(roughness * fin.rough, 0.06, 1.0);')
+      .replace('#include <normal_fragment_maps>', `normal = normalize(normal + (viewMatrix * vec4(fin.bump, 0.0)).xyz);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 totalEmissiveRadiance += fin.glow * (0.25 + diffuseColor.rgb);`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { isGraphicsSliceEnabled } from './graphicsFlags';
 
 /**
@@ -142,6 +143,35 @@ function disposeScene(scene: THREE.Scene): void {
     mesh.geometry.dispose();
     (mesh.material as THREE.Material).dispose();
   });
+}
+
+const HDRI_URLS: Partial<Record<EnvironmentKind, string>> = {
+  night: new URL('../assets/cc0/env-night.hdr', import.meta.url).href,
+  gallery: new URL('../assets/cc0/env-gallery.hdr', import.meta.url).href,
+  ocean: new URL('../assets/cc0/env-ocean.hdr', import.meta.url).href,
+};
+
+export function hasHdriEnvironment(kind: EnvironmentKind): boolean {
+  return Boolean(HDRI_URLS[kind]);
+}
+
+/** Loads a real unclipped CC0 HDRI and bakes it into a PMREM target. */
+export async function loadHdriEnvironment(
+  renderer: THREE.WebGLRenderer,
+  kind: EnvironmentKind,
+): Promise<THREE.WebGLRenderTarget | null> {
+  const url = HDRI_URLS[kind];
+  if (!url || typeof fetch === 'undefined') return null;
+  const loader = new RGBELoader();
+  const hdr = await loader.loadAsync(url);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  try {
+    pmrem.compileEquirectangularShader();
+    return pmrem.fromEquirectangular(hdr);
+  } finally {
+    hdr.dispose();
+    pmrem.dispose();
+  }
 }
 
 /** Bakes one environment; the caller owns the returned target. */

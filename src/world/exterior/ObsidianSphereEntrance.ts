@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { applyLandscape } from '../../render/LandscapeShading';
+import { sparkPbrMaps } from '../SparkFinish';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { ResourceScope } from '../../assets/ResourceScope';
 import type { CollisionWorld } from '../CollisionWorld';
@@ -118,12 +119,18 @@ export class ObsidianSphereEntrance {
 
   /** Build once. No runtime asset requests, side effects or extra frame loop. */
   build(): THREE.Group {
+    const basalt = sparkPbrMaps(this.scope, 'MUSEUM_dark_basalt');
     const obsidian = applyLandscape(this.scope.track(new THREE.MeshStandardMaterial({
-      color: 0x2a3340, metalness: 0.85, roughness: 0.2,
+      color: 0x161c26, metalness: 0.28, roughness: 0.14,
+      ...(basalt.normalMap ? { normalMap: basalt.normalMap, normalScale: new THREE.Vector2(0.32, 0.32) } : {}),
+      ...(basalt.roughnessMap ? { roughnessMap: basalt.roughnessMap } : {}),
+      envMapIntensity: 1.75,
       side: THREE.DoubleSide,
     })), 'obsidian');
     const innerObsidian = applyLandscape(this.scope.track(new THREE.MeshStandardMaterial({
-      color: 0x2a3340, metalness: 0.82, roughness: 0.26,
+      color: 0x18202c, metalness: 0.25, roughness: 0.18,
+      ...(basalt.normalMap ? { normalMap: basalt.normalMap, normalScale: new THREE.Vector2(0.35, 0.35) } : {}),
+      envMapIntensity: 1.6,
       side: THREE.DoubleSide,
     })), 'obsidian');
     const darkStone = applyLandscape(this.scope.track(new THREE.MeshStandardMaterial({

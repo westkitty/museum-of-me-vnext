@@ -1,0 +1,82 @@
+{
+  "MUSEUM_terrazzo_floor_normal": {
+    "sourceHash": "b0428c1278a40da85ddadc4ed510e8694cdf545c3ec30e946ec0eb76cd6b2ceb",
+    "processedHash": "e9c98181cf32302999c143e98471af6144b3f989e290cc9c5dee869f98679349",
+    "budgetKB": 62
+  },
+  "MUSEUM_terrazzo_floor_roughness": {
+    "sourceHash": "1d5d3e29c59819d51af159c08f46d65b2a3c86073b680edabe941c60e7e6320b",
+    "processedHash": "faefa84274dc884b627f850336beec0eec7a7b87f72fda692b88e044291a0bb3",
+    "budgetKB": 25
+  },
+  "MUSEUM_warm_limestone_normal": {
+    "sourceHash": "13d1cda503144a8760368c2cb1562076d1ca4e3f17ce9c3b2a913e4d140fe254",
+    "processedHash": "59b628c3be87c72bc2b3e50598f6731ca12dea2c5d858e1d4ee09c1f00bbbfc8",
+    "budgetKB": 16
+  },
+  "MUSEUM_warm_limestone_roughness": {
+    "sourceHash": "c4dbff5a77ba66d5a5db7ece84ec62134a64223aa5861778e449dfcbfe624e25",
+    "processedHash": "b2594209274d84b363f7006a01f6303261f7cbf533aa920f7a18ec136bc68ec0",
+    "budgetKB": 10
+  },
+  "MUSEUM_dark_basalt_normal": {
+    "sourceHash": "f7196939d0468343bd436140e66d173eb8b6fd528f7d33641022131ce01beb3e",
+    "processedHash": "9cbb05973d733a6b60712f469aad240331d69020022b95d8191e950b1122c65b",
+    "budgetKB": 109
+  },
+  "MUSEUM_dark_basalt_roughness": {
+    "sourceHash": "07a527281d127082adbc17a8531e82db13585b45aece91c899b060680e5bde10",
+    "processedHash": "1cebea1f13cc2fb5d977ff0669593739e171a68f409be16e2a965c875ba3adfd",
+    "budgetKB": 99
+  },
+  "MUSEUM_veined_neutral_stone_normal": {
+    "sourceHash": "46c2bd54e059d9cf884fd4271dcb58c5381c26b0ddcadcc26062197366cc9583",
+    "processedHash": "f5d13ce820feb82cef469e3d9a8ba31be82ae9203c3a2cb93fa41192c82255e1",
+    "budgetKB": 28
+  },
+  "MUSEUM_veined_neutral_stone_roughness": {
+    "sourceHash": "bb6f2dfeb37f2ef23ef421b94d4cded12cc001a926df9365d1410effce2e1c16",
+    "processedHash": "2bbe459e4f9d4f171809669d945d0082122c33b30e9f34a1c9a73876f2070d80",
+    "budgetKB": 50
+  },
+  "MUSEUM_painted_plaster_normal": {
+    "sourceHash": "ba8d43b61888531a57cb2bb226b735e1cf14a842c1f3a923089d42ad5796e16f",
+    "processedHash": "553affa937c356c7d6cfc6d891862ffde6e674e3878fc4bf3c2307d82fa8a5fd",
+    "budgetKB": 42
+  },
+  "MUSEUM_painted_plaster_roughness": {
+    "sourceHash": "49070a2ed184cbaf3bacd4ae7cca96f9a7fcb8959c9b1d9a898c0e8656dd316f",
+    "processedHash": "2293116744de1d35ee683af07a74ca0f677d2d1f21f64962723b0a67fe81c773",
+    "budgetKB": 54
+  },
+  "MUSEUM_brushed_brass_normal": {
+    "sourceHash": "195d4e2604573992f469618b603099ebd62e067296436dce3342cf422463b5f4",
+    "processedHash": "c9e6c3ec171e86cdc39605c65dc633860f575a3a80162fddfa31270ba261016e",
+    "budgetKB": 3
+  },
+  "MUSEUM_brushed_brass_roughness": {
+    "sourceHash": "87c6751a21269b60dcd4e348eeb62214c557570f1ab1aa0da2ead855b255f330",
+    "processedHash": "cdc5031b3587b1cbac79e04234ea88b73e21262f594e614d49e85ea5ba51989e",
+    "budgetKB": 10
+  },
+  "MUSEUM_patinated_bronze_normal": {
+    "sourceHash": "dbe05d39cc705dd8e95f53021143539bc6e89cef87a17dec22e03427845a6996",
+    "processedHash": "31ec2a2623e75fefa189c650b1bbb747114c522ad64eeaa714dac1c04d369239",
+    "budgetKB": 4
+  },
+  "MUSEUM_patinated_bronze_roughness": {
+    "sourceHash": "cbc620bdf17be5c89ccc2a14acf28527fec8547fa0572f55419dfd4c67cd4541",
+    "processedHash": "aafa45e73a3386154167c0a3b2d73bad440818b7c76c72bee91e23370dcd1276",
+    "budgetKB": 5
+  },
+  "MUSEUM_oiled_cedar_normal": {
+    "sourceHash": "c2c5a16e5a3c7d3bf6b1e3c155281687f9690bd4d2ff9940983bd4246224e819",
+    "processedHash": "843d7aeeb55212f7d08dd901b4c09404a6ed8744b1433e65e944e2365ab4e11a",
+    "budgetKB": 17
+  },
+  "MUSEUM_oiled_cedar_roughness": {
+    "sourceHash": "51f518b517b0d2a278dcbe3bfeb82702deddaf7e59f79da5c12ea6dde55f3f66",
+    "processedHash": "a2188d393e47b2b18d435d46e57b5e0ef2ac6a1fc5ae4bcb9e3a9ee4d4e842c9",
+    "budgetKB": 21
+  }
+}

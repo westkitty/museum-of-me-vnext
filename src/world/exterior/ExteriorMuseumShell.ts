@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { applyLandscape } from '../../render/LandscapeShading';
+import { sparkPbrMaps } from '../SparkFinish';
 import { ResourceScope } from '../../assets/ResourceScope';
 import { CollisionWorld } from '../CollisionWorld';
 import { ENTRANCE_PORTAL_Z, PLAZA_HALF_WIDTH, VESTIBULE_TO, type Vec3 } from '../layout';
@@ -14,21 +15,70 @@ export class ExteriorMuseumShell {
 
   build(): THREE.Group {
     const g = this.group;
-    const material = (color: number, roughness = 0.75, metalness = 0.15) =>
-      this.scope.track(new THREE.MeshStandardMaterial({ color, roughness, metalness }));
-    const roof = material(0x0c1017, 0.72, 0.28);
-    const rib = material(0x18202c, 0.55, 0.35);
-    const spine = material(0x161e2b, 0.78, 0.2);
-    const trim = applyLandscape(material(0x2b3546, 0.62, 0.2), 'paving');
-    const wall = applyLandscape(material(0x202838, 0.8, 0.1), 'paving');
-    const gold = material(0xd4af37, 0.35, 0.8);
-    const stone = applyLandscape(material(0x343f4d, 0.86, 0.04), 'paving');
+    const limestone = sparkPbrMaps(this.scope, 'MUSEUM_warm_limestone');
+    const basalt = sparkPbrMaps(this.scope, 'MUSEUM_dark_basalt');
+    const brass = sparkPbrMaps(this.scope, 'MUSEUM_brushed_brass');
+    const material = (color: number, roughness = 0.75, metalness = 0.15, pbr = basalt) =>
+      this.scope.track(new THREE.MeshStandardMaterial({
+        color, roughness, metalness,
+        map: pbr.map,
+        ...(pbr.normalMap ? { normalMap: pbr.normalMap, normalScale: new THREE.Vector2(0.75, 0.75) } : {}),
+        ...(pbr.roughnessMap ? { roughnessMap: pbr.roughnessMap } : {}),
+      }));
+    const roof = material(0x0c1017, 0.62, 0.34, basalt);
+    const rib = material(0x1c2635, 0.44, 0.45, brass);
+    const spine = material(0x192231, 0.72, 0.22, limestone);
+    const trim = applyLandscape(material(0x323d4e, 0.56, 0.24, limestone), 'paving');
+    const wall = applyLandscape(material(0x283244, 0.74, 0.12, limestone), 'paving');
+    const gold = material(0xd8b448, 0.28, 0.88, brass);
+    const stone = applyLandscape(material(0x3b4756, 0.82, 0.05, limestone), 'paving');
     const glass = this.scope.track(new THREE.MeshStandardMaterial({
       color: 0x1d7888, emissive: 0x0d4a55, emissiveIntensity: 0.65,
-      roughness: 0.22, metalness: 0.12, transparent: true, opacity: 0.88, depthWrite: false,
+      roughness: 0.14, metalness: 0.18, transparent: true, opacity: 0.86, depthWrite: false,
       side: THREE.DoubleSide,
     }));
-    const amber = this.scope.track(new THREE.MeshBasicMaterial({ color: 0xffb86c, toneMapped: false }));
+    const amber = this.scope.track(new THREE.MeshStandardMaterial({
+      color: 0x1a2636,
+      emissive: 0xffb86c,
+      emissiveIntensity: 1.0,
+      roughness: 0.12,
+      metalness: 0.15,
+      envMapIntensity: 1.8,
+    }));
+    amber.customProgramCacheKey = () => 'exterior-parallax-window-1';
+    amber.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vWinWorld;\nvarying vec3 vWinNormal;')
+        .replace('#include <project_vertex>', `#include <project_vertex>
+          vec4 winLocal = vec4(transformed, 1.0);
+          vec3 winN = objectNormal;
+          #ifdef USE_INSTANCING
+            winLocal = instanceMatrix * winLocal;
+            winN = mat3(instanceMatrix) * winN;
+          #endif
+          vWinWorld = (modelMatrix * winLocal).xyz;
+          vWinNormal = normalize(mat3(modelMatrix) * winN);`);
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vWinWorld;\nvarying vec3 vWinNormal;')
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          vec3 winView = normalize(vWinWorld - cameraPosition);
+          vec3 winN = normalize(vWinNormal);
+          // Single-pass virtual room parallax behind glass (zero interior objects loaded outdoors).
+          vec3 roomDir = refract(winView, winN, 0.78);
+          float depthT = 2.2 / max(0.18, abs(dot(roomDir, winN)));
+          vec3 roomHit = vWinWorld + roomDir * depthT;
+          float bayRib = smoothstep(-0.2, 0.6, sin(roomHit.x * 2.2 + roomHit.z * 2.2));
+          float coffer = 0.55 + 0.45 * bayRib;
+          float ceilingWarmth = smoothstep(5.2, 8.6, roomHit.y);
+          float floorDark = 1.0 - smoothstep(4.2, 5.8, roomHit.y);
+          vec3 interiorColor = mix(vec3(0.14, 0.09, 0.06), vec3(0.95, 0.56, 0.24), ceilingWarmth) * coffer;
+          interiorColor = mix(interiorColor, vec3(0.06, 0.09, 0.14), floorDark * 0.65);
+          // Subtle recessed gallery art-wall glow band.
+          float wallGlow = exp(-pow((roomHit.y - 6.4) * 1.4, 2.0));
+          interiorColor += vec3(0.45, 0.28, 0.14) * wallGlow * (0.4 + 0.6 * bayRib);
+          float fresnel = pow(1.0 - abs(dot(-winView, winN)), 2.6);
+          totalEmissiveRadiance = interiorColor * (1.0 - fresnel * 0.65) * 0.62;`);
+    };
     const cyan = this.scope.track(new THREE.MeshBasicMaterial({ color: 0x40c4d8, toneMapped: false }));
     const jewelMat = this.scope.track(new THREE.MeshBasicMaterial({ color: 0x4de3f7, toneMapped: false }));
     // Match the roof eaves to the side walls and the rear elevation.

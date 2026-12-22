@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { landscapeDetail } from './LandscapeShading';
 import {
@@ -12,7 +13,7 @@ import {
   programsCreatedSince,
   type CompiledProgram,
 } from './compileAttribution';
-import { bakeEnvironment, type EnvironmentKind } from './MuseumEnvironments';
+import { bakeEnvironment, hasHdriEnvironment, loadHdriEnvironment, type EnvironmentKind } from './MuseumEnvironments';
 import { QUALITY, type QualitySettings, type QualityTier } from './QualityTiers';
 import { SustainedFrameWait } from '../util/yieldToEventLoop';
 
@@ -37,9 +38,12 @@ export class RendererHost {
   private environmentWarmupStarted = false;
   private environmentWarmupPromise: Promise<void> | null = null;
   private readonly environmentTargets = new Map<EnvironmentKind, THREE.WebGLRenderTarget>();
+  private readonly hdriUpgraded = new Set<EnvironmentKind>();
+  private readonly hdriInFlight = new Set<EnvironmentKind>();
   private environmentKind: EnvironmentKind = 'night';
   private composer: EffectComposer | null = null;
   private bloomPass: UnrealBloomPass | null = null;
+  private gradePass: ShaderPass | null = null;
   private composerTarget: THREE.WebGLRenderTarget | null = null;
   readonly warmTelemetry = {
     objects: 0, textures: 0, lastTextureInitCpuMs: 0, lastCompileWallMs: 0,
@@ -235,7 +239,33 @@ export class RendererHost {
       target = bakeEnvironment(this.renderer, kind);
       this.environmentTargets.set(kind, target);
     }
+    this.maybeUpgradeHdri(kind);
     return target;
+  }
+
+  private maybeUpgradeHdri(kind: EnvironmentKind): void {
+    if (this.disposed || this.contextLost) return;
+    if (!hasHdriEnvironment(kind) || this.hdriUpgraded.has(kind) || this.hdriInFlight.has(kind)) return;
+    if (typeof window === 'undefined' || typeof fetch === 'undefined') return;
+    this.hdriInFlight.add(kind);
+    void loadHdriEnvironment(this.renderer, kind).then(
+      (hdriTarget) => {
+        this.hdriInFlight.delete(kind);
+        if (!hdriTarget) return;
+        if (this.disposed || this.contextLost) {
+          hdriTarget.dispose();
+          return;
+        }
+        const previous = this.environmentTargets.get(kind);
+        this.environmentTargets.set(kind, hdriTarget);
+        this.hdriUpgraded.add(kind);
+        previous?.dispose();
+        if (this.environmentKind === kind) this.applyEnvironment();
+      },
+      () => {
+        this.hdriInFlight.delete(kind);
+      },
+    );
   }
 
   private applyEnvironment(): void {
@@ -248,6 +278,8 @@ export class RendererHost {
   private releaseEnvironments(): void {
     for (const target of this.environmentTargets.values()) target.dispose();
     this.environmentTargets.clear();
+    this.hdriUpgraded.clear();
+    this.hdriInFlight.clear();
   }
 
   private async precompileWithEnvironment(environment: THREE.Texture): Promise<void> {
@@ -543,9 +575,11 @@ export class RendererHost {
 
   private disposePostProcessing(): void {
     this.bloomPass?.dispose();
+    this.gradePass?.dispose();
     this.composer?.dispose();
     this.composerTarget?.dispose();
     this.bloomPass = null;
+    this.gradePass = null;
     this.composer = null;
     this.composerTarget = null;
   }
@@ -566,16 +600,19 @@ export class RendererHost {
       const renderPass = new RenderPass(this.scene, this.camera);
       const bloomPass = new UnrealBloomPass(
         new THREE.Vector2(w, h),
-        this.settings.tier === 'high' ? 0.42 : 0.32,
-        0.55,
-        0.86,
+        this.settings.tier === 'high' ? 0.30 : 0.24,
+        0.65,
+        0.92,
       );
+      const gradePass = new ShaderPass(CINEMATIC_GRADE_SHADER);
       const outputPass = new OutputPass();
       composer.addPass(renderPass);
       composer.addPass(bloomPass);
+      composer.addPass(gradePass);
       composer.addPass(outputPass);
       this.composerTarget = target;
       this.bloomPass = bloomPass;
+      this.gradePass = gradePass;
       this.composer = composer;
     } catch {
       this.disposePostProcessing();
@@ -677,6 +714,37 @@ export class RendererHost {
     this.renderer.dispose();
   }
 }
+
+const CINEMATIC_GRADE_SHADER = {
+  uniforms: {
+    tDiffuse: { value: null },
+  },
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    uniform sampler2D tDiffuse;
+    varying vec2 vUv;
+    void main() {
+      vec4 tex = texture2D(tDiffuse, vUv);
+      vec3 c = max(tex.rgb, vec3(0.0));
+      // Subtle linear contrast + cool-shadow / warm-highlight filmic split.
+      float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      float shadowW = 1.0 - smoothstep(0.0, 0.35, luma);
+      float highW = smoothstep(0.35, 1.2, luma);
+      c *= mix(vec3(1.0), vec3(0.95, 0.99, 1.07), shadowW * 0.45);
+      c *= mix(vec3(1.0), vec3(1.04, 1.01, 0.96), highW * 0.4);
+      // Gentle vignette that frames the architecture without darkening edges.
+      vec2 d = vUv - 0.5;
+      float vig = 1.0 - dot(d, d) * 0.28;
+      gl_FragColor = vec4(c * vig, tex.a);
+    }
+  `,
+};
 
 const ENVIRONMENT_INTENSITY: Readonly<Record<EnvironmentKind, number>> = {
   gallery: 1.15,
