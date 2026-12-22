@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import type { PocketWorldContext } from '../types';
+import { applyFoliageSway, LivingSignatureClock } from '../../../render/LivingSignature';
+import { isGraphicsSliceEnabled } from '../../../render/graphicsFlags';
 import { paintVertices, seededRandom, tierCount, type Rect } from '../kit/worldKit';
 import {
   ALL_RAMPS, ALL_SHELVES, coast, FOSSIL_LOOP, GORGE_EAST, GORGE_WEST, insideCoast, MAIN_ROUTE,
@@ -93,8 +95,13 @@ export function isClearGround(x: number, z: number, routeClearance: number): boo
 export function buildW02Flora(ctx: PocketWorldContext): W02Flora {
   const { scope, root, collision } = ctx;
   const random = seededRandom(0xf3e2);
+  const sigClock = new LivingSignatureClock();
   const frondGeometry = scope.track(buildFrondGeometry());
-  const frondMaterial = scope.track(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, side: THREE.DoubleSide }));
+  const frondMaterial = applyFoliageSway(
+    scope.track(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, side: THREE.DoubleSide })),
+    sigClock,
+    { amplitude: 0.06, baseY: 0, enabled: isGraphicsSliceEnabled('p6') },
+  );
   const rootMaterial = scope.track(new THREE.MeshStandardMaterial({ color: 0x6a4d33, roughness: 0.9, flatShading: true }));
   const barkGeo = scope.track(new THREE.CylinderGeometry(0.32, 0.52, 1, 8, 6));
   paintVertices(barkGeo, (x, y, z, c) => c.setHex(0x4a3524).offsetHSL(0, 0, 0.05 * Math.sin(y * 19 + Math.atan2(z, x) * 3)));
@@ -295,6 +302,7 @@ export function buildW02Flora(ctx: PocketWorldContext): W02Flora {
   root.add(spores);
 
   const update = (time: number, reducedMotion: boolean) => {
+    sigClock.update(time, reducedMotion);
     if (reducedMotion) return;
     for (let i = 0; i < sporeCount; i++) {
       const k = i * 3;

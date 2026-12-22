@@ -14,7 +14,7 @@ export interface W03SparkAccentHandle {
 
 /** Reversible runtime flag (`?w03SparkGear=0` disables the optional pilot). */
 export function isW03SparkAccentEnabled(search?: string): boolean {
-  const query = search ?? (typeof window !== 'undefined' ? window.location.search : '');
+  const query = search ?? (typeof window !== 'undefined' ? (window.location?.search ?? '') : '');
   if (!query) return true;
   return new URLSearchParams(query).get('w03SparkGear') !== '0';
 }

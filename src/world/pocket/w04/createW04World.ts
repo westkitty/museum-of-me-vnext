@@ -1,5 +1,7 @@
 import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
+import { applyHologramScan, LivingSignatureClock } from '../../../render/LivingSignature';
+import { isGraphicsSliceEnabled } from '../../../render/graphicsFlags';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addPlatform, addPocketVistaRing, addRail, addRamp, inRect, type PocketPreviewHandle } from '../kit/worldKit';
 import { buildSettingProps } from '../../props/SettingPropKit';
@@ -55,7 +57,12 @@ export function createW04WorldFactory(onReady?: (handle: W04PreviewHandle) => vo
     // Each caller gets its own material so per-element intensity can differ.
     const glow = (hex: number) => scope.track(new THREE.MeshStandardMaterial({ color: 0x0b0b14, emissive: hex, emissiveIntensity: 1 }));
     const deck = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W04_flight_case_laminate'), color: 0x141428, metalness: 0.4, roughness: 0.55 }));
-    const chrome = scope.track(new THREE.MeshStandardMaterial({ color: 0x9aa0c8, metalness: 0.9, roughness: 0.25 }));
+    const sigClock = new LivingSignatureClock();
+    const chrome = applyHologramScan(
+      scope.track(new THREE.MeshStandardMaterial({ color: 0x9aa0c8, metalness: 0.9, roughness: 0.25 })),
+      sigClock,
+      { color: 0x38e8ff, strength: 0.22, enabled: isGraphicsSliceEnabled('p6') },
+    );
 
     // ---- Landings: dark decks with neon grid tops.
     const gridMat = scope.track(new THREE.LineBasicMaterial({ color: 0x38e8ff, transparent: true, opacity: 0.55 }));
@@ -362,6 +369,7 @@ export function createW04WorldFactory(onReady?: (handle: W04PreviewHandle) => vo
       variableUpdate(dt) {
         time += dt;
         const r = reduced();
+        sigClock.update(time, r);
         const pulse = r ? 0.5 : beatPulse(time);
         const drop = finaleProgress;
         bridge.syncVisuals(pulse);

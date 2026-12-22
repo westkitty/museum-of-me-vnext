@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { applyCausticShimmer, LivingSignatureClock } from '../../../render/LivingSignature';
+import { isGraphicsSliceEnabled } from '../../../render/graphicsFlags';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addLightRig, addPlatform, addPocketVistaRing, addRail, addWall, inRect, orientedWall, slabGeometry, type PocketPreviewHandle } from '../kit/worldKit';
 import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
@@ -256,7 +258,12 @@ export function createW08WorldFactory(onReady?: (handle: W08PreviewHandle) => vo
     }
     const padGeo = scope.track(new THREE.ExtrudeGeometry(padShape, { depth: 0.5, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.12, bevelSegments: 3 }));
     padGeo.rotateX(Math.PI / 2);
-    const padMat = scope.track(new THREE.MeshStandardMaterial({ color: 0xc8f0fc, transparent: true, opacity: 0.8, roughness: 0.05, emissive: 0x3aa0c0, emissiveIntensity: 0.4 }));
+    const sigClock = new LivingSignatureClock();
+    const padMat = applyCausticShimmer(
+      scope.track(new THREE.MeshStandardMaterial({ color: 0xc8f0fc, transparent: true, opacity: 0.8, roughness: 0.05, emissive: 0x3aa0c0, emissiveIntensity: 0.4 })),
+      sigClock,
+      { color: 0x8fd8f0, strength: 0.22, enabled: isGraphicsSliceEnabled('p6') },
+    );
     const pad = new THREE.Mesh(padGeo, padMat);
     pad.raycast = () => {};
     outline(pad);
@@ -609,6 +616,7 @@ export function createW08WorldFactory(onReady?: (handle: W08PreviewHandle) => vo
       variableUpdate(dt) {
         time += dt;
         const r = reduced();
+        sigClock.update(time, r);
         scenery.update(time, finaleProgress, optionalFound, r);
         natureWildlife.update(dt, r);
         padGroup.position.set(PAD_X, T1.y - 0.12, padZ);

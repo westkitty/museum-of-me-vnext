@@ -1,5 +1,7 @@
 import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
+import { applyFoliageSway, LivingSignatureClock } from '../../../render/LivingSignature';
+import { isGraphicsSliceEnabled } from '../../../render/graphicsFlags';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addLightRig, addPlatform, addPocketVistaRing, gradientSkyDome, seededRandom, type PocketPreviewHandle } from '../kit/worldKit';
 import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
@@ -105,7 +107,13 @@ function buildW10World(
     const archTop = new THREE.Mesh(scope.track(new THREE.BoxGeometry(16, 2, 2)), rock); archTop.position.set(-24, 14, -12); root.add(archTop);
     const treeTrunk = scope.track(new THREE.CylinderGeometry(0.26, 0.48, 5, 7));
     const treeCrown = scope.track(new THREE.ConeGeometry(2.4, 8, 8));
-    const treeMat = scope.track(new THREE.MeshStandardMaterial({ color: 0x244e3c, roughness: 0.95, flatShading: true }));
+    const sigClock = new LivingSignatureClock();
+    let sigTime = 0;
+    const treeMat = applyFoliageSway(
+      scope.track(new THREE.MeshStandardMaterial({ color: 0x244e3c, roughness: 0.95, flatShading: true })),
+      sigClock,
+      { amplitude: 0.08, baseY: 0, enabled: isGraphicsSliceEnabled('p6') },
+    );
     const random = seededRandom(1010);
     const trees: [number, number][] = [];
     for (let i = 0; i < (ctx.quality.tier === 'low' ? 45 : 90); i++) {
@@ -284,6 +292,8 @@ function buildW10World(
         }
       },
       variableUpdate(dt) {
+        sigTime += dt;
+        sigClock.update(sigTime, ctx.reducedMotion());
         const v = player.velocity;
         const pose = chooseDexterPose({ grounded: player.grounded, climbing, hasGlider, speed: Math.hypot(v.x, v.z), verticalSpeed: v.y });
         character.update(player.position, player.yaw, pose, dt, ctx.reducedMotion());

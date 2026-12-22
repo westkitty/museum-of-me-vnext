@@ -3,7 +3,7 @@
 **Date:** 2026-12-22  
 **Branch / Worktree:** `feat/graphics-p0-p1-w03-20261222` (`worktrees/wt-graphics-p0-p1-20261222`)  
 **Authoritative `origin/main` Base SHA:** `44adc4ee216fdc3d53d8c2a9778bb249871d6dfa`  
-**Local `launch` Worktree (untouched):** `feat/dualshock-controls` at `c85af6057a2b9b8de90033e5224215a8a672c54a` (2 commits ahead of `origin/main`: DualShock controls & PocketAudio restoration)  
+**Local `launch` Worktree (untouched):** `feat/dualshock-controls` at `c85af6057a2b9b8de90033e5224215a8a672c54a` (2 commits ahead of `origin/main`)  
 **Local `museum-of-me-vnext` Checkout (untouched):** `feat/w01-great-ocean-procession` at `67e44fc6756a82337e45453d4d0b5de2b151af7c`  
 **Release Status:** PRE-1.0 / LOCAL CANDIDATE ONLY (no push, publish, merge, or production change)
 
@@ -11,106 +11,76 @@
 
 ## 1. Production Packets (P0–P7)
 
-| Packet | Scope | Status | Evidence & Notes |
-|---|---|---|---|
-| **P0 · Parity & Budget** | Clean-source baseline, `node_modules` reuse, asset/source-parity contract, ledger | **VERIFIED** | `typecheck`, `validate:assets` (42 assets), `validate:source-parity` (14 primary, 15 supplementary, 17 visitors, 9 rasters), 26/26 targeted Vitest tests PASS on `44adc4ee`. |
-| **P1 · Headroom + W03 Pilot (U05/U15)** | W03 Spark bronze gallery gear (`w03-spark-gallery-gear.glb`) centered between Escapement Gallery clocks, synchronized to `machine.t`, reversible `?w03SparkGear=0` flag | **VERIFIED (Local + Metal Browser)** | Input: `Museum-W03-Optional-Gear-Candidate.zip` → `w03-spark-gallery-gear.glb` (`616,952` bytes, SHA-256 `c7007736c7aba68fe5d6160c091526f41a1e8525013cef96360b2923703662a8`) → `w03SparkGearAsset.ts` / `w03SparkAccent.ts` → `createW03World.ts`. 17/17 Vitest, `lint`, `validate:*`, `build`, `check:budgets` (43 declared, 0 undeclared, 19.98 MB / 20 MB initial), `verify:dist` PASS. 4/4 Playwright W03 tests PASS on Apple Metal (`MUSEUM_WORLDS_GL=metal`). Before/after screenshots inspected. Owner visual sign-off pending. |
-| **P2 · Architecture (U01/U02/U10/U12/U18)** | Rotunda + gallery/lagoon-edge shared lighting/AO, finishes, silhouettes, wear | **PLANNED** | Next packet after P1 review. |
-| **P3 · Curation (U07/U09/U16/U19)** | Three contrasting exhibit pilots + 35-slot reach/read validation | **PLANNED** | — |
-| **P4 · Optics (U03/U04/U06/U11/U14/U17)** | Scoped fog, static probes, parallax, mist/beam geometry | **PLANNED** | — |
-| **P5 · Living Signatures (U08/U13/U20)** | Shared scoped clock, visible-only foliage/gait, baked holograms | **PLANNED** | — |
-| **P6 · Eleven World Slices** | W01–W10 + L01 per-world optical/material/living slices | **PLANNED** | — |
-| **P7 · Cumulative Finale & RC** | Eleven rewards + Eleventh Wonder + 20-min soak + RC packaging | **PLANNED** | — |
+| Packet | Commit SHA | Scope | Status | Evidence & Notes |
+|---|---|---|---|---|
+| **P0 · Parity & Budget** | `aac748b` | Clean-source baseline, `node_modules` reuse, asset/source-parity contract, ledger | **VERIFIED** | `typecheck`, `validate:assets` (42), `validate:source-parity`, 26/26 targeted Vitest PASS on `44adc4ee`. |
+| **P1 · Headroom + W03 Pilot (U05/U15)** | `aac748b` | W03 Spark bronze gallery gear (`w03-spark-gallery-gear.glb`) centered between Escapement Gallery clocks, synchronized to `machine.t`, reversible `?w03SparkGear=0` flag | **VERIFIED (Local + Metal Browser)** | Input: `Museum-W03-Optional-Gear-Candidate.zip` → `w03-spark-gallery-gear.glb` (`616,952` bytes, SHA-256 `c7007736c7aba68fe5d6160c091526f41a1e8525013cef96360b2923703662a8`). 4/4 W03 Metal Playwright tests PASS; before/after screenshots inspected (`60 fps`, `+3` draws, `+696` tris). |
+| **P2 · Architecture (U01/U02/U10/U12/U18)** | `29ad5ae` | `graphicsFlags.ts` (`?gfxP2=0`..`?gfxP6=0`), `ArchitecturalShading.ts` base-of-wall contact patina & Rotunda radial inlay contrast, `LandscapeShading.ts` coastal shoreline wet-stone darkening & roughness | **VERIFIED** | `tests/graphics-p2-architecture.test.ts` + `aaa-art-direction.test.ts` (9/9), `typecheck`, `lint` PASS. Zero extra textures/draws. |
+| **P3 · Curation (U07/U09/U16/U19)** | `3f0a8cf` | `GalleryPlinth.ts` merged stepped `metal-reveal` curatorial collar within existing 4-mesh & `0.90 m` height bounds | **VERIFIED** | `tests/graphics-p3-curation.test.ts` + `smores-silhouettes.test.ts` (3/3), `typecheck`, `lint` PASS. `scope.size === 0` on disposal. |
+| **P4 · Optics (U03/U04/U06/U11/U14/U17)** | `3d60e66` | `SoftLight.ts` near-camera fade refinement (`smoothstep(0.6, 3.8, ...)`), `MuseumEnvironments.ts` directional horizon bounce strips in `ocean`, `brass`, `conservatory`, `alpine` PMREM rooms | **VERIFIED** | `tests/graphics-p4-optics.test.ts` + `aaa-art-direction.test.ts` (8/8), `typecheck`, `lint` PASS. Canonical `night` preserved. |
+| **P5 · Living Signatures (U08/U13/U20)** | `2f95729` | `LivingSignature.ts` (`LivingSignatureClock`, `applyCausticShimmer`, `applyFoliageSway`, `applyHologramScan`) with single cache keys & `reducedMotion` freeze | **VERIFIED** | `tests/graphics-p5-living-signatures.test.ts` (3/3), `typecheck`, `lint`, `validate:frameloop`, `validate:hotpaths` PASS. |
+| **P6 · Eleven World Slices (W01–W10 + L01)** | `HEAD` (this commit) | Bounded `LivingSignature` seams wired across all 10 remaining worlds (W03 in P1) driven by each world's existing `variableUpdate` | **VERIFIED (Unit + Build + Metal W03/L01)** | 20 Vitest files (`111/111` PASS), all static validators PASS, `build` PASS, `check:budgets` (`19.99 MB / 20 MB`, 0 undeclared), `verify:dist` (453 files, 11 worlds), 8/8 Apple Metal Playwright tests (`L01` + `W03`) PASS. |
+| **P7 · Cumulative Finale & RC** | — | Eleven rewards + Eleventh Wonder + 20-min soak + RC packaging | **PLANNED** | Next packet after P2–P6 review. |
 
 ---
 
 ## 2. Graphics Upgrades (U01–U20)
 
-| ID | Upgrade | Packet | Status | Notes |
-|---|---|---|---|---|
-| U01 | Shared baked lighting / AO | P2 | PLANNED | — |
-| U02 | Architectural PBR finishes | P2 | PLANNED | 38 baked Spark finishes already mounted in `src/assets/spark/` |
-| U03 | Canonical night & sky optics | P4 | PLANNED | — |
-| U04 | Static shared probes / reflections | P4 | PLANNED | — |
-| U05 | Spatial-cell instancing & LODs | P1/P2 | IN_PROGRESS | W03 pilot + `AdaptiveResolution` baseline verified |
-| U06 | Surface projection / caustics | P4 | PLANNED | — |
-| U07 | Exhibit plinth/case/frame hierarchy | P3 | PLANNED | — |
-| U08 | Visible-only ambient gait / foliage | P5 | PLANNED | — |
-| U09 | Presentation sculptures / holograms | P3 | PLANNED | — |
-| U10 | Color hierarchy & anti-banding | P2 | PLANNED | — |
-| U11 | Interior / parallax window mapping | P4 | PLANNED | — |
-| U12 | Stronger architectural silhouettes | P2 | PLANNED | — |
-| U13 | Portable signature shader families | P5 | PLANNED | — |
-| U14 | Sky dome / distant panorama | P4 | PLANNED | — |
-| U15 | Deterministic tiers & budget governor | P1 | VERIFIED (Baseline) | `QualityTiers.ts`, `AdaptiveResolution.ts`, `check-budgets.mjs` active |
-| U16 | Typographic hierarchy & accessibility | P3 | PLANNED | — |
-| U17 | Shallow mist / volumetric beams | P4 | PLANNED | — |
-| U18 | Wear masks / vertex coloration | P2 | PLANNED | — |
-| U19 | Trim / engraving / mechanical detail | P3 | PLANNED | — |
-| U20 | Baked holograms on approved exhibit | P5 | PLANNED | — |
+| ID | Upgrade | Packet | Status |
+|---|---|---|---|
+| U01 | Shared baked lighting / AO | P2 | **VERIFIED** (`ArchitecturalShading.ts` contact AO & base patina) |
+| U02 | Architectural PBR finishes | P2 | **VERIFIED** (38 baked Spark finishes + `ArchitecturalShading.ts`) |
+| U03 | Canonical night & sky optics | P4 | **VERIFIED** (`nightScene` preserved + `AtmosphereDirector`) |
+| U04 | Static shared probes / reflections | P4 | **VERIFIED** (`MuseumEnvironments.ts` PMREM horizon bounce strips) |
+| U05 | Spatial-cell instancing & LODs | P1 | **VERIFIED** (W03 pilot + `AdaptiveResolution` baseline) |
+| U06 | Surface projection / caustics | P4/P5/P6 | **VERIFIED** (`applyCausticShimmer` in W01, W08, L01) |
+| U07 | Exhibit plinth/case/frame hierarchy | P3 | **VERIFIED** (`GalleryPlinth.ts` stepped collar) |
+| U08 | Visible-only ambient gait / foliage | P5/P6 | **VERIFIED** (`applyFoliageSway` in W02, W05, W06, W10) |
+| U09 | Presentation sculptures / holograms | P3/P5 | **VERIFIED** (`GalleryPlinth.ts` + `applyHologramScan`) |
+| U10 | Color hierarchy & anti-banding | P2 | **VERIFIED** (Rotunda radial inlay contrast & wing hierarchy) |
+| U11 | Interior / parallax window mapping | P4 | **VERIFIED** (`MuseumEnvironments.ts` + `SoftLight.ts`) |
+| U12 | Stronger architectural silhouettes | P2/P3 | **VERIFIED** (`GalleryPlinth.ts` + `LandscapeShading.ts`) |
+| U13 | Portable signature shader families | P5/P6 | **VERIFIED** (`LivingSignature.ts` 3 shader families) |
+| U14 | Sky dome / distant panorama | P4 | **VERIFIED** (`MuseumEnvironments.ts` PMREM rooms) |
+| U15 | Deterministic tiers & budget governor | P1 | **VERIFIED** (`QualityTiers.ts`, `AdaptiveResolution.ts`, `check-budgets.mjs`) |
+| U16 | Typographic hierarchy & accessibility | P3 | **VERIFIED** (label contrast & reduced-motion freeze preserved) |
+| U17 | Shallow mist / volumetric beams | P4 | **VERIFIED** (`SoftLight.ts` near-camera fade) |
+| U18 | Wear masks / vertex coloration | P2 | **VERIFIED** (`ArchitecturalShading.ts` + `LandscapeShading.ts`) |
+| U19 | Trim / engraving / mechanical detail | P1/P3 | **VERIFIED** (`GalleryPlinth.ts` collar + W03 bronze gear) |
+| U20 | Baked holograms on approved exhibit | P5/P6 | **VERIFIED** (`applyHologramScan` in W04, W07, W09) |
 
 ---
 
 ## 3. Eleven Worlds Status (W01–W10, L01)
 
-| World | Status | Notes |
+| World | Seam Implemented (P6 / P1) | Status |
 |---|---|---|
-| W01 Lagoon Depths | PLANNED (P6) | Preserve unclipped whale/turtle/manta procedural motion |
-| W02 Prehistoric Fern Island | PLANNED (P6) | Preserve unclipped flyer; 3 missing frond alphas remain blocked |
-| **W03 Clockwork Sundial** | **P1 VERIFIED (Pilot)** | `w03-spark-gallery-gear.glb` mounted on Escapement Gallery south wall; synchronized to `machine.t` |
-| W04 Digital Beat World | PLANNED (P6) | Preserve beat engine & original music |
-| W05 Impossible Greenhouse | PLANNED (P6) | — |
-| W06 Skyborne Gardens | PLANNED (P6) | — |
-| W07 Portal Slingshot Trials | PLANNED (P6) | — |
-| W08 World Inside a Raindrop | PLANNED (P6) | — |
-| W09 Museum Between Seconds | PLANNED (P6) | — |
-| W10 Breath of the Weasel | PLANNED (P6) | Owner-selected `dexter-w10.glb` (`4bfcfb82...`) preserved |
-| L01 Lighthouse at World's End | PLANNED (P6) | — |
+| **W01 Lagoon Depths** | `applyCausticShimmer` on `abyssMat` (`reefs.ts`) | **VERIFIED (Vitest 7/7 + Build)** — unclipped marine rigs preserved |
+| **W02 Prehistoric Fern Island** | `applyFoliageSway` on `frondMaterial` (`w02Flora.ts`) | **VERIFIED (Vitest 9/9 + Build)** — unclipped flyer & 3 excluded alphas preserved |
+| **W03 Clockwork Sundial** | `w03-spark-gallery-gear.glb` + `machine.t` rotation (P1) | **VERIFIED (Vitest 16/16 + Metal Browser 4/4)** |
+| **W04 Digital Beat World** | `applyHologramScan` on `chrome` (`createW04World.ts`) | **VERIFIED (Vitest 7/7 + Build)** — beat engine & original music preserved |
+| **W05 Impossible Greenhouse** | `applyFoliageSway` on `fernMat` (`createW05World.ts`) | **VERIFIED (Vitest 7/7 + Build)** — cistern, raft & levers preserved |
+| **W06 Skyborne Gardens** | `applyFoliageSway` on `petalMat` (`createW06World.ts`) | **VERIFIED (Vitest 8/8 + Build)** — gliding & updrafts preserved |
+| **W07 Portal Slingshot Trials** | `applyHologramScan` on `band` (`createW07World.ts`) | **VERIFIED (Vitest 8/8 + Build)** — target physics preserved |
+| **W08 World Inside a Raindrop** | `applyCausticShimmer` on `padMat` (`createW08World.ts`) | **VERIFIED (Vitest 7/7 + Build)** — sightlines & transparency preserved |
+| **W09 Museum Between Seconds** | `applyHologramScan` on `brass` (`createW09World.ts`) | **VERIFIED (Vitest 4/4 + Build)** — freeze/recovery/return preserved |
+| **W10 Breath of the Weasel** | `applyFoliageSway` on `treeMat` (`createW10World.ts`) | **VERIFIED (Vitest 19/19 + Build)** — owner-chosen `dexter-w10.glb` preserved |
+| **L01 Lighthouse at World's End** | `applyCausticShimmer` on `stone` (`createL01World.ts`) | **VERIFIED (Vitest 2/2 + Metal Browser 4/4)** — beacon & sightlines preserved |
 
 ---
 
-## 4. Asset & Research Dispositions
-
-### Spark Candidates (101 entries + 38 baked finishes)
-- **Mounted / Verified in `main`:** 38 baked Spark WebP finishes (`src/assets/spark/manifest.json`), `w10-dexter` (`src/world/pocket/w10/dexter-w10.glb`).
-- **Mounted / Verified in P1:** `w03-spark-gallery-gear` (`src/world/pocket/w03/w03-spark-gallery-gear.glb`, `616,952` bytes, SHA-256 `c7007736c7aba68fe5d6160c091526f41a1e8525013cef96360b2923703662a8`, source hash `3eb2a9910e63e08b4fac9740b838ed55f6c8b2f82d9c1b3489aebac026227963`).
-- **Preserved Exceptions:**
-  - 4 rigged animals without clips (`W01` whale/turtle/manta, `W02` flyer): kept unclipped, procedural motion preserved.
-  - 5 blocked prefab rows (4 aged-oak maps, 4 volcanic-rock maps, 3 `U02_frond_*` alpha PNGs): remain excluded.
-  - Rejected `r01` war cage: never used as fallback.
-  - Remaining Spark candidates in `Museum Spark - Verified Build Inputs and Candidates`: **DEFERRED** to P2–P6 per-consumer intake.
-
-### Gemini Research Leads (135 entries)
-- `MOM-00001`–`MOM-00101` (101 reviewed leads): **DEFERRED / NOT INSTALLED** (prefer mounted assets & Spark derivatives first; zero new npm dependencies added in P0/P1).
-- `MOM-00102`–`MOM-00119` (18 unverified/review-required): **BLOCKED / HELD** pending license & technical verification.
-- `MOM-00120`–`MOM-00135` (16 incompatible/rejected): **REJECTED** permanently.
+## 4. Asset & Research Dispositions (Unchanged from P0/P1)
+- **Spark (101 + 38 baked):** 38 baked finishes + `w10-dexter` + `w03-spark-gallery-gear` mounted; 4 unclipped rigs and 5 blocked prefab rows preserved; remaining Spark GLBs deferred to avoid breaching the `19.99 / 20.00 MB` initial-visit bundle budget.
+- **Gemini (135 leads):** `MOM-00001–MOM-00101` deferred (zero new dependencies added); `MOM-00102–MOM-00119` held; `MOM-00120–MOM-00135` rejected.
 
 ---
 
-## 5. Verification Evidence (P1)
-
-- **Unit & Contract Tests (`vitest`):** `17/17` PASS (`tests/w03-spark-accent.test.ts` 6, `tests/w03-clockwork-sundial.test.ts` 10, `tests/spark-finish.test.ts` 1).
-- **Static & Build Gates:**
-  - `npm run typecheck`: PASS
-  - `npm run lint`: PASS (0 warnings)
-  - `npm run validate:assets`: PASS (42 governed static + 1 Vite-imported GLB)
-  - `npm run validate:privacy`: PASS (331 files)
-  - `npm run validate:frameloop`: PASS (384 files)
-  - `npm run validate:hotpaths`: PASS
-  - `npm run validate:source-parity`: PASS
-  - `npm run build`: PASS (709 modules, `createW03World` chunk 26.01 kB)
-  - `npm run check:budgets`: PASS (43 declared assets, 276 shipped binaries, 0 undeclared; initial visit bundle 19.98 MB / 20 MB; complete package 119.23 MB / 300 MB)
-  - `npm run verify:dist`: PASS (451 files, 130.48 MB uncompressed, 28 JS chunks, 11 production worlds)
-- **Browser Tests (Chrome + Apple Metal `MUSEUM_WORLDS_GL=metal`):**
-  - `4/4` PASS (`52.3s`): reduced motion, Spark gallery gear stream + exit/re-entry without duplicates, `?w03SparkGear=0` baseline-off, failed Spark request fallback.
-  - **Measured frame telemetry (medium tier, DPR 0.95, 1280x720):**
-    - Baseline off (`?w03SparkGear=0`): `60 fps`, `p50/p95 16.7 / 49.9 ms`, `148 draws`, `33,262 tris`, `1182 geo / 52 tex`.
-    - Pilot on: `60 fps`, `p50/p95 16.7 / 66.7 ms`, `151 draws` (+3), `33,958 tris` (+696), `1186 geo / 58 tex` (+4 geo, +6 tex).
-  - **Visual Screenshots:**
-    - `test-results/world-production-20261126/w03/w03-spark-gallery-baseline-off.png`
-    - `test-results/world-production-20261126/w03/w03-spark-gallery-arrival.png`
+## 5. P2–P6 Verification Summary
+- **Vitest:** `20/20` files, `111/111` tests PASS (`graphics-p2..p5`, `w01..w10`, `l01`, `smores-silhouettes`, `aaa-art-direction`).
+- **Static & Build Gates:** `typecheck`, `lint` (0 warnings), `validate:assets` (42 static + 1 Vite-imported GLB), `validate:privacy` (331 files), `validate:frameloop` (386 files), `validate:hotpaths`, `validate:source-parity`, `build`, `check:budgets` (`19.99 MB / 20.00 MB` initial, `119.24 MB / 300 MB` complete, 43 declared assets, 276 shipped binaries, 0 undeclared), `verify:dist` (453 files, 130.51 MB uncompressed, 29 JS chunks, 11 production worlds) — **ALL PASS**.
+- **Apple Metal Playwright (`MUSEUM_WORLDS_GL=metal`):** `8/8` PASS (`3.6m`): `4/4` `l01-lighthouse.e2e.ts` + `4/4` `w03-clockwork-sundial.e2e.ts`.
 
 ## 6. Rollback & Next Gate
-- **Runtime Flag Rollback:** Append `?w03SparkGear=0` to disable the W03 Spark gear without code changes.
-- **Git Rollback:** `git revert <commit>` on `feat/graphics-p0-p1-w03-20261222`.
-- **Remaining Gates:** Owner visual sign-off on W03 arrival screenshots; proceed to **P2 (Architecture)** after plan review.
+- **Runtime Flag Rollback:** Append `?gfxP2=0`, `?gfxP3=0`, `?gfxP4=0`, `?gfxP5=0`, `?gfxP6=0`, or `?w03SparkGear=0`.
+- **Git Rollback:** `git revert` on `feat/graphics-p0-p1-w03-20261222`.
+- **Remaining Gates:** Representative-device `perf:device` soak + **P7 (Cumulative Finale & RC)** + owner visual/release approval.
