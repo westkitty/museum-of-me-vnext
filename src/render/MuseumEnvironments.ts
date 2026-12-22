@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { isGraphicsSliceEnabled } from './graphicsFlags';
 
 /**
  * The two light rooms every reflective surface in the museum sees: a lit
@@ -75,6 +76,9 @@ function oceanScene(): THREE.Scene {
   panel(scene, 0x7ce8f5, 5.5, [14, 0.4, 14], [0, 22, 0]);
   for (const [x, z] of [[-18, -12], [18, 12]] as const) panel(scene, 0x4bc8c0, 2.4, [4, 2, 4], [x, 4, z]);
   panel(scene, 0xffd28a, 1.8, [6, 1.2, 1.2], [0, 3, -24]);
+  if (isGraphicsSliceEnabled('p4')) {
+    panel(scene, 0x9ef8ff, 2.1, [10, 0.6, 0.6], [0, -6, 18]);
+  }
   return scene;
 }
 
@@ -86,6 +90,9 @@ function brassScene(): THREE.Scene {
   for (const x of [-6, 0, 6]) panel(scene, 0xffd28e, x === 0 ? 11 : 6.5, [1.2, 0.3, 14], [x, 12, 0]);
   panel(scene, 0x8cb8e8, 2.8, [0.4, 4, 8], [-15, 6, 0]);
   panel(scene, 0xffa654, 3.2, [0.4, 2.4, 8], [15, 5, 0]);
+  if (isGraphicsSliceEnabled('p4')) {
+    panel(scene, 0xffe4ad, 2.4, [12, 0.6, 0.4], [0, 2.2, 16]);
+  }
   return scene;
 }
 
@@ -108,6 +115,9 @@ function conservatoryScene(): THREE.Scene {
   panel(scene, 0xe8fff0, 7.5, [12, 0.3, 12], [0, 14, 0]);
   panel(scene, 0x62d99b, 2.6, [18, 2, 0.4], [0, 4, -18]);
   panel(scene, 0xffe6a8, 2.2, [0.4, 3, 12], [16, 6, 0]);
+  if (isGraphicsSliceEnabled('p4')) {
+    panel(scene, 0x9ef0c8, 1.8, [14, 0.5, 0.5], [0, 2.5, 17]);
+  }
   return scene;
 }
 
@@ -119,6 +129,9 @@ function alpineScene(): THREE.Scene {
   panel(scene, 0xffffff, 9.5, [8, 0.4, 8], [-6, 20, -6]);
   panel(scene, 0xffcfa0, 3.8, [16, 2.2, 0.6], [12, 4, -26]);
   panel(scene, 0x7cb8e8, 2.4, [16, 2, 0.6], [-14, 5, 24]);
+  if (isGraphicsSliceEnabled('p4')) {
+    panel(scene, 0xd8ecff, 2.2, [12, 0.6, 0.6], [0, 3.2, 24]);
+  }
   return scene;
 }
 
