@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { isGraphicsSliceEnabled } from './graphicsFlags';
 
 /**
  * Island surfaces, written into the existing standard materials.
@@ -64,6 +65,7 @@ uniform vec3 landMoon;
 uniform float landKind;
 #endif
 uniform float landDetail;
+uniform float landP2;
 float landHash(vec3 p) {
   p = fract(p * 0.1031);
   p += dot(p, p.zyx + 31.32);
@@ -194,6 +196,11 @@ Land landSurface(vec3 base) {
   float mist = smoothstep(32.0, 145.0, dist) * (1.0 - smoothstep(1.0, 14.0, vLandPos.y));
   s.tint = mix(s.tint, vec3(0.74, 0.85, 0.96), mist * 0.26);
   s.glow += vec3(0.055, 0.1, 0.17) * mist * 0.55;
+  if (landP2 > 0.5 && landKind > 3.5 && landKind < 5.5) {
+    float wet = (1.0 - smoothstep(-0.2, 0.45, vLandPos.y)) * (0.65 + 0.35 * landNoise(vLandPos * 1.4).x);
+    s.tint *= 1.0 - 0.24 * wet;
+    s.rough = mix(s.rough, 0.26, wet * 0.72);
+  }
 #endif
   return s;
 }
@@ -206,6 +213,7 @@ export function applyLandscape<T extends THREE.MeshStandardMaterial>(material: T
     landDetail: landscapeDetail,
     landMoon: { value: new THREE.Vector3(-0.43, 0.71, -0.56).normalize() },
     landKind: { value: KIND_INDEX[kind] },
+    landP2: { value: isGraphicsSliceEnabled('p2') ? 1 : 0 },
   };
   const program = kind === 'foliage' ? 'foliage' : 'ground';
   material.userData.landscapeKind = kind;
