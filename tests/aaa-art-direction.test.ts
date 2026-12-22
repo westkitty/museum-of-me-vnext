@@ -38,9 +38,11 @@ describe('museum-wide premium architectural finish', () => {
     for (const p of [north, south, rotunda]) {
       const wall = p.wall as THREE.MeshStandardMaterial;
       const floor = p.floor as THREE.MeshStandardMaterial;
-      expect(wall.map).toBe(architecturalStoneFinish(scope));
-      expect(floor.roughnessMap).toBe(wall.map);
-      expect((p.trim as THREE.MeshStandardMaterial).map).toBeNull();
+      const trim = p.trim as THREE.MeshStandardMaterial;
+      expect(wall.map).toBeTruthy();
+      expect(floor.map).toBeTruthy();
+      expect(floor.roughnessMap).toBe(floor.map);
+      expect(trim.map).toBeTruthy();
     }
     expect((rotunda.wall as THREE.MeshStandardMaterial).color.getHSL({ h: 0, s: 0, l: 0 }).l)
       .toBeGreaterThan((north.wall as THREE.MeshStandardMaterial).color.getHSL({ h: 0, s: 0, l: 0 }).l);

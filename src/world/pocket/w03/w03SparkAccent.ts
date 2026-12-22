@@ -28,6 +28,7 @@ export async function mountW03SparkAccent(
   ctx: PocketWorldContext,
   signal: AbortSignal,
   assetId: string,
+  opts: { x?: number; y?: number; diameter?: number; speed?: number; name?: string } = {},
 ): Promise<W03SparkAccentHandle> {
   const noopHandle: W03SparkAccentHandle = { mounted: false, update: () => {} };
   if (signal.aborted || ctx.scope.isDisposed || typeof ctx.assets?.load !== 'function') return noopHandle;
@@ -39,8 +40,8 @@ export async function mountW03SparkAccent(
     if (signal.aborted || ctx.scope.isDisposed) return noopHandle;
 
     const pivot = new THREE.Group();
-    pivot.name = W03_SPARK_GEAR_NAME;
-    pivot.position.set(16, 3.25, OUTSIDE_WALL + 0.065);
+    pivot.name = opts.name ?? W03_SPARK_GEAR_NAME;
+    pivot.position.set(opts.x ?? 16, opts.y ?? 3.25, OUTSIDE_WALL + 0.065);
 
     const fitted = new THREE.Group();
     fitted.add(object);
@@ -51,7 +52,8 @@ export async function mountW03SparkAccent(
     const size = bounds.getSize(new THREE.Vector3());
     if (bounds.isEmpty() || !size.toArray().every((n) => Number.isFinite(n) && n > 0)) return noopHandle;
 
-    const scale = 1.65 / Math.max(size.x, size.y);
+    const targetDiameter = opts.diameter ?? 1.65;
+    const scale = targetDiameter / Math.max(size.x, size.y);
     if (size.z * scale > 0.6) return noopHandle;
 
     const center = bounds.getCenter(new THREE.Vector3());
@@ -64,10 +66,11 @@ export async function mountW03SparkAccent(
     scope.track({ dispose: () => { pivot.removeFromParent(); } });
     mounted = true;
 
+    const spinRate = opts.speed ?? GEAR_SPIN_RAD_PER_SEC;
     return {
       mounted: true,
       update(machineTime: number, reducedMotion: boolean): void {
-        pivot.rotation.z = reducedMotion ? 0 : machineTime * GEAR_SPIN_RAD_PER_SEC;
+        pivot.rotation.z = reducedMotion ? 0 : machineTime * spinRate;
       },
     };
   } catch {
