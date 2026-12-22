@@ -1,3 +1,4 @@
+import { DEFAULT_PAD, sanitizePad, type PadAction } from '../player/GamepadLayout';
 import type { QualityTier } from '../render/QualityTiers';
 import { checksumPayload } from './integrity';
 import { persistenceHealth } from './PersistenceHealth';
@@ -31,6 +32,7 @@ export interface VisitorPreferences {
   showTooltips: boolean;
   interfaceDensity: InterfaceDensity;
   fullscreen: boolean;
+  gamepadLayout: readonly PadAction[];
 }
 
 export interface PreferencesLoadResult {
@@ -72,6 +74,7 @@ export const DEFAULT_PREFERENCES: VisitorPreferences = {
   showTooltips: true,
   interfaceDensity: 'comfortable',
   fullscreen: true,
+  gamepadLayout: DEFAULT_PAD,
 };
 
 function systemPrefersReducedMotion(): boolean {
@@ -129,6 +132,7 @@ export function sanitizePreferences(value: unknown): VisitorPreferences {
     showTooltips: raw.showTooltips !== false,
     interfaceDensity: density === 'compact' || density === 'comfortable' ? density : 'comfortable',
     fullscreen: raw.fullscreen !== false,
+    gamepadLayout: sanitizePad(raw.gamepadLayout),
   };
 }
 

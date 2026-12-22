@@ -1,3 +1,4 @@
+import { DEFAULT_PAD, sanitizePad } from '../src/player/GamepadLayout';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyStickDeadzone, GAMEPAD_STICK_DEADZONE, InputManager } from '../src/player/Input';
 import { PlayerController } from '../src/player/PlayerController';
@@ -133,7 +134,7 @@ describe('gamepad input layer', () => {
     input.pollGamepad();
 
     expect(interacts).toBe(1);
-    expect(backs).toBe(1);
+    expect(backs).toBe(0);
     expect(jumps).toBe(1);
     expect(menus).toBe(1);
     expect(confirms).toBe(0);
@@ -149,7 +150,50 @@ describe('gamepad input layer', () => {
     currentPads = [makePad({ pressed: { 0: true } })];
     input.pollGamepad();
     expect(confirms).toBe(1);
+    currentPads = [makePad({ pressed: { 1: true } })];
+    input.pollGamepad();
+    expect(backs).toBe(1);
+    expect(jumps).toBe(1);
     expect(interacts).toBe(1);
+  });
+
+  it('jumps on X, interacts on each other face button and runs while either trigger is held', () => {
+    const jump = vi.fn(), interact = vi.fn();
+    input.on('jump', jump);
+    input.on('interact', interact);
+    for (const index of [0, 1, 2, 3, 6, 7]) {
+      currentPads = [makePad({ pressed: { [index]: true } })];
+      input.pollGamepad();
+      input.pollGamepad();
+      expect(input.isDown('run')).toBe(index >= 6);
+      expect(input.isDown('jump')).toBe(index === 0);
+      currentPads = [makePad()];
+      input.pollGamepad();
+      expect(input.isDown('run')).toBe(false);
+    }
+    expect(jump).toHaveBeenCalledTimes(1);
+    expect(interact).toHaveBeenCalledTimes(3);
+  });
+
+  it('sanitizes saved buttons and keeps prompt controls independent of remaps', () => {
+    const layout = sanitizePad(['run', 'jump', 'invalid', null]);
+    expect(layout.slice(2)).toEqual(DEFAULT_PAD.slice(2));
+    const jump = vi.fn(), confirm = vi.fn(), back = vi.fn();
+    input.on('jump', jump);
+    input.on('confirm', confirm);
+    input.on('uiBack', back);
+    currentPads = [makePad({ pressed: { 0: true, 1: true } })];
+    input.pollGamepad(layout);
+    expect(input.isDown('run')).toBe(true);
+    expect(jump).toHaveBeenCalledTimes(1);
+    currentPads = [makePad()];
+    input.pollGamepad(layout);
+    currentPads = [makePad({ pressed: { 0: true, 1: true } })];
+    input.pollGamepad(layout, true);
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(input.isDown('run')).toBe(false);
+    expect(jump).toHaveBeenCalledTimes(1);
   });
 
   it('clears stick and held actions on blur and disconnect', () => {

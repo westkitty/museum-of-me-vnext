@@ -1,3 +1,4 @@
+import { DEFAULT_PAD, type PadAction } from './GamepadLayout';
 /**
  * Action-based input. Systems ask for actions, never for keys, so rebinding and
  * alternative input paths (touch, gamepad) plug in without touching consumers.
@@ -107,6 +108,7 @@ export class InputManager {
   private readonly keyboardLookDelta = { dx: 0, dy: 0 };
   private readonly gamepadLookDelta = { dx: 0, dy: 0 };
   private readonly gamepadHeld = new Set<Action>();
+  private readonly padEdges = new Set<Action>();
   private readonly gamepadButtonPrev = new Map<number, boolean>();
   private gamepadLookX = 0;
   private gamepadLookY = 0;
@@ -211,7 +213,7 @@ export class InputManager {
   }
 
   /** Poll the first connected standard-mapping gamepad once per frame. */
-  pollGamepad(): void {
+  pollGamepad(layout: readonly PadAction[] = DEFAULT_PAD, promptOpen = false): void {
     if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') return;
     if (
       typeof document !== 'undefined'
@@ -243,47 +245,36 @@ export class InputManager {
     this.gamepadLookX = look.x;
     this.gamepadLookY = look.y;
 
-    const btn = (index: number): boolean => Boolean(pad.buttons[index]?.pressed);
-    const edge = (index: number): boolean => {
-      const pressed = btn(index);
-      const prev = this.gamepadButtonPrev.get(index) ?? false;
-      this.gamepadButtonPrev.set(index, pressed);
-      return pressed && !prev;
-    };
-
-    const crossEdge = edge(0);
-    const circleEdge = edge(1);
-    const squarePressed = btn(2);
-    const squarePrev = this.gamepadButtonPrev.get(2) ?? false;
-    this.gamepadButtonPrev.set(2, squarePressed);
-    const squareEdge = squarePressed && !squarePrev;
-    const optionsEdge = edge(9);
-    const runHeld = btn(6) || btn(10);
-
-    if (
-      move.x !== 0 || move.y !== 0 || look.x !== 0 || look.y !== 0
-      || crossEdge || circleEdge || squarePressed || optionsEdge || runHeld
-    ) {
+    const captured = this.uiCaptured;
+    this.gamepadHeld.clear();
+    this.padEdges.clear();
+    if (move.x || move.y || look.x || look.y) this.gamepadActive = true;
+    for (let i = 0; i < DEFAULT_PAD.length; i++) {
+      const button = pad.buttons[i];
+      const down = Boolean(button?.pressed || ((i === 6 || i === 7) && button?.value > 0.25));
+      const edge = down && !this.gamepadButtonPrev.get(i);
+      this.gamepadButtonPrev.set(i, down);
+      if (!down) continue;
       this.gamepadActive = true;
+      if (i === 9) {
+        if (edge) this.padEdges.add('menu');
+        continue;
+      }
+      if (captured || promptOpen) {
+        if (edge && i === 0) this.padEdges.add('confirm');
+        if (edge && i === 1) this.padEdges.add('uiBack');
+        continue;
+      }
+      const action = layout[i] ?? DEFAULT_PAD[i];
+      if (action === 'none') continue;
+      if (action === 'run' || action === 'jump' || action === 'descend') this.gamepadHeld.add(action);
+      if (edge && action !== 'run' && action !== 'descend') this.padEdges.add(action);
     }
-
-    if (runHeld && !this.uiCaptured) this.gamepadHeld.add('run');
-    else this.gamepadHeld.delete('run');
-
-    if (squarePressed && !this.uiCaptured) this.gamepadHeld.add('jump');
-    else this.gamepadHeld.delete('jump');
-
-    if (crossEdge) {
-      this.emit(this.uiCaptured ? 'confirm' : 'interact');
-    }
-    if (circleEdge) {
-      this.emit('uiBack');
-    }
-    if (squareEdge && !this.uiCaptured) {
-      this.emit('jump');
-    }
-    if (optionsEdge) {
-      this.emit('menu');
+    // Several buttons may mean Interact. Dispatch it once per frame, and
+    // never carry the same press through a newly opened or closed panel.
+    for (const action of this.padEdges) {
+      if (captured !== this.uiCaptured) break;
+      this.emit(action);
     }
   }
 
