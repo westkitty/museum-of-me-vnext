@@ -1,4 +1,7 @@
+import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
+import { applyFoliageSway, LivingSignatureClock } from '../../../render/LivingSignature';
+import { isGraphicsSliceEnabled } from '../../../render/graphicsFlags';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addPocketVistaRing, seededRandom, tierCount, type PocketPreviewHandle } from '../kit/worldKit';
 import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
@@ -71,8 +74,8 @@ export function createW06WorldFactory(onReady?: (handle: W06PreviewHandle) => vo
     addPocketVistaRing(ctx, { color: 0x7ca2b8, accentColor: 0xffe4ee, kind: 'orb', minRadius: 72, maxRadius: 112, minY: 6, maxY: 36 });
     const glow = (hex: number, intensity = 1) => scope.track(new THREE.MeshStandardMaterial({ color: 0x1a1410, emissive: hex, emissiveIntensity: intensity }));
     const ground = scope.track(new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9 }));
-    const rock = scope.track(new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.95, flatShading: true }));
-    const wood = scope.track(new THREE.MeshStandardMaterial({ color: 0x8a6a4a, roughness: 0.8 }));
+    const rock = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W06_chalk_cliff'), color: 0xffffff, vertexColors: true, roughness: 0.95, flatShading: true }));
+    const wood = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'MUSEUM_end_grain'), color: 0x8a6a4a, roughness: 0.8 }));
     const stone = scope.track(new THREE.MeshStandardMaterial({ color: 0xb7ad9c, roughness: 0.9, flatShading: true }));
     const sprite = softSprite(ctx);
 
@@ -81,7 +84,12 @@ export function createW06WorldFactory(onReady?: (handle: W06PreviewHandle) => vo
 
     // ---- Updrafts.
     const petalGeo = scope.track(new THREE.PlaneGeometry(0.3, 0.14));
-    const petalMat = scope.track(new THREE.MeshStandardMaterial({ color: 0xffe4ee, side: THREE.DoubleSide, roughness: 0.7, emissive: 0xffc0d8, emissiveIntensity: 0.25 }));
+    const sigClock = new LivingSignatureClock();
+    const petalMat = applyFoliageSway(
+      scope.track(new THREE.MeshStandardMaterial({ color: 0xffe4ee, side: THREE.DoubleSide, roughness: 0.7, emissive: 0xffc0d8, emissiveIntensity: 0.25 })),
+      sigClock,
+      { amplitude: 0.07, baseY: 0, enabled: isGraphicsSliceEnabled('p6') },
+    );
     const airMat = scope.track(new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
     const draftVisuals = UPDRAFTS.map((u) => buildUpdraftVisual(ctx, u, petalGeo, petalMat, airMat));
     const ventGeo = scope.track(new THREE.TorusGeometry(1, 0.16, 6, 28));
@@ -362,6 +370,7 @@ export function createW06WorldFactory(onReady?: (handle: W06PreviewHandle) => vo
       variableUpdate(dt) {
         time += dt;
         const r = reduced();
+        sigClock.update(time, r);
         const f = finaleProgress;
         const ef = f * f * (3 - 2 * f);
         scenery.update(time, ef, r);

@@ -1,0 +1,192 @@
+{
+  "L01_rope_braid": {
+    "sourceHash": "d2e3848ceacf9a0e1fb7955cf7aa8565d72f3fec3a9547b3c31bbb01bcd18ad1",
+    "processedHash": "b6cbf0fd94ad7c6f448f87f63e6e9b1ccb2690a0eacd4edf8e1ead705a7d17a1",
+    "budgetKB": 22
+  },
+  "L01_salt_weathered_stone": {
+    "sourceHash": "2e67fcbcf1303a580b53fbc29a25bdefb8e23d51617ba68680e832bbba787dae",
+    "processedHash": "270a7edc22ad8d1b40eaa14a8463258c2ac87d95d5504130079a9379e76732b1",
+    "budgetKB": 21
+  },
+  "MUSEUM_archival_rag_paper": {
+    "sourceHash": "66a84d3433204535ffd0ca47fcd06237cb14f8b166445096b6a0d5e4845da771",
+    "processedHash": "a21e236fab6877d7b7859be0b28249418bc6d1390512071c9de164121650be60",
+    "budgetKB": 7
+  },
+  "MUSEUM_brushed_aluminum": {
+    "sourceHash": "de686b2972277c72f356bd83cfd1beb001e4314e36611b62d4ae389dd0745447",
+    "processedHash": "bb6c1c0c3535b13b1465141d765f6021f97ee677e7d6e5eee2e7f5aa28b9cd25",
+    "budgetKB": 2
+  },
+  "MUSEUM_brushed_brass": {
+    "sourceHash": "7e843fe90e0216b705c70c8362fe28fc0bee3456d1616ae62549a6d3b60c626f",
+    "processedHash": "a37788929fe7117a5a99b97289e887d02dbd4152fc83a6e3c1233401432af02f",
+    "budgetKB": 3
+  },
+  "MUSEUM_concrete": {
+    "sourceHash": "abfb9c83873a92db1f66ac51dbf9891a3ac417cb4db44ccc2e93fc619c3d7ffb",
+    "processedHash": "4e24a3288984a7f161ed17eb396f84e86b8201dfc6008b603bf23ab2b1b4bb86",
+    "budgetKB": 24
+  },
+  "MUSEUM_dark_basalt": {
+    "sourceHash": "53374f7212b7b60f2ab9150ba07e1edb57254c5bfd82df8dedd676a76c10a844",
+    "processedHash": "690fcbe0f1c603e7e51ee0bdc1e60f672defdd9a755975755e43e96c936f3836",
+    "budgetKB": 37
+  },
+  "MUSEUM_display_felt": {
+    "sourceHash": "cec21a1eff71b0c6999e25848be7ef89767f479629fe4c271c25d14cab2a68e2",
+    "processedHash": "73286f2e72bbaa871a156f65ac3243a4a6c15aa4f174d84cedad5c2df8a8ef64",
+    "budgetKB": 36
+  },
+  "MUSEUM_end_grain": {
+    "sourceHash": "26b6f1db06bae062969f9ec11e57a232229abf5bec89bb3f81ee0502835e801c",
+    "processedHash": "6f1bad1fa278050b807f1eee8e623f85c2c76305e6ea5ef3aed4158c9d1e804f",
+    "budgetKB": 12
+  },
+  "MUSEUM_forged_riveted_steel": {
+    "sourceHash": "9b3e440ff206c3c55edf9faa24d3948c3f8af0d69920e36a8730d21802cae949",
+    "processedHash": "f3e446c907332d418b87d96f27052e8746f0a5757e6a2e7e297dabe317ec9614",
+    "budgetKB": 20
+  },
+  "MUSEUM_leather": {
+    "sourceHash": "9e0640abdd55aefeae2dde0d2a5ad2e3ee01117ce86cb4f81182c7e65d7c0186",
+    "processedHash": "32541c9bedf101345a2176d41e88f40bde251dc9f94faf785eb168eae5da57cc",
+    "budgetKB": 1
+  },
+  "MUSEUM_oiled_cedar": {
+    "sourceHash": "bc482b6cd62ec21946887709c293d58c46226476bc0f32787b5a213f1fb7fb91",
+    "processedHash": "767170cf1def9d226add15eb2c6a12298ae1f788b76eda2b6fc3deb5a3d2183c",
+    "budgetKB": 3
+  },
+  "MUSEUM_painted_plaster": {
+    "sourceHash": "ffec751ea91e3567223063448d53a220acc752109af77ae72049a555a302d05c",
+    "processedHash": "eb6363adb2574e96340bfd81c6f55642b1a37ad6dfe4d299972cf780e474fa38",
+    "budgetKB": 10
+  },
+  "MUSEUM_patinated_bronze": {
+    "sourceHash": "373cdcbe87b905269b58f5ba007c10908cf6ec722ea19371c3e5ee869a69c0ab",
+    "processedHash": "2f5d47e987c284a6b4fd9220f2d7649253043e8c94d45aa703d33c3619b6eb6a",
+    "budgetKB": 4
+  },
+  "MUSEUM_powder_coated_steel": {
+    "sourceHash": "23eb1a414bb3729714276202cf3959ae3c5ad3c5fb54546105e94d03c20b8f2f",
+    "processedHash": "ebe8b57875f69d5d1f97b169251b6eb0b8f02d7b4ea630d402cd12b81f901e8b",
+    "budgetKB": 1
+  },
+  "MUSEUM_rubber": {
+    "sourceHash": "6da94235e87a921ecae8da445075640a5c0fee3930b18bef257ee98c9a497b77",
+    "processedHash": "5b781945ca6b86ef1c7b4802bc5bd30be1c461d64e2fcad19a1b49ad9f78fed8",
+    "budgetKB": 37
+  },
+  "MUSEUM_stitched_canvas": {
+    "sourceHash": "6ed733e8f7bac426f084d4d33846e43024fd4a036d653cb8b36ddb0cb02dc5df",
+    "processedHash": "0a482ed3ce3781ea501a485701c5cc1d4b2d58ae190d308b6de2bf02ba69cd30",
+    "budgetKB": 8
+  },
+  "MUSEUM_terrazzo_floor": {
+    "sourceHash": "5275fc7280b9cd6f99e0c61f414fc646d5e66ab9b45c87a8e3bdb6798c3cc328",
+    "processedHash": "87f03188529cf1f7ec11f5bb47dc1ee502650d6ec663ae1debed652f1de26be8",
+    "budgetKB": 23
+  },
+  "MUSEUM_veined_neutral_stone": {
+    "sourceHash": "b601368cdfee323481ee1b830fcb71c11fbc5b798e96e49bcf29452c99c89c0c",
+    "processedHash": "b72c5e804e22b48eecd7eac2dd34a69a91e8ac1eb0c5e6be7cb71a75cf0e32e5",
+    "budgetKB": 26
+  },
+  "MUSEUM_warm_limestone": {
+    "sourceHash": "20413a18cbbdb525f807c28d483c2503e5fbf989b28bb227fe12a3624dabd3cc",
+    "processedHash": "9415ba860911a4a1032de34bb7f69c1fc40cd07c6f41a72591b9cdde4f2258e0",
+    "budgetKB": 8
+  },
+  "MUSEUM_weathered_pier_timber": {
+    "sourceHash": "b3cd33475f2073bcc240c7ccd830cee4f5cd0c81dce24f73988de893d46f15a8",
+    "processedHash": "fc130e477a7038f471abe34446a0b46926a34f2925502f2c967305117c07ba6c",
+    "budgetKB": 10
+  },
+  "MUSEUM_wet_oxidized_iron": {
+    "sourceHash": "db3d28fca3d59ef1dcd55542064d6d1c45cdac3bb8ae8c63d9e9a643385378b2",
+    "processedHash": "5117e3f11aff5f966387f6b34a08dc68494ab6c097f1b60d23adad49d0367b93",
+    "budgetKB": 15
+  },
+  "MUSEUM_woven_wicker": {
+    "sourceHash": "f37867afd58aa2753378412c4699872c315e0df712e608fd4c049baa6cece558",
+    "processedHash": "37bf1eff784b53e553238301e777ce271ba1a9d80c89908738f56a223642eb12",
+    "budgetKB": 9
+  },
+  "W01_coral_calcification": {
+    "sourceHash": "2a8a99d48f4f604c5e6d810d53d1582f163631f46ccfc782e525c77c92957c7e",
+    "processedHash": "640316a3fec6acd04fe4bf3ffd98652c43aa56aaa332e189c95e31ac4fd03f55",
+    "budgetKB": 25
+  },
+  "W01_shell_nacre": {
+    "sourceHash": "ea60a61dfab63db793f7e1dfd5018ce08c9126223bb439917869b7eed93eebc3",
+    "processedHash": "9266af069746e04bbd74f7825a73ce1e74ad3b1bebdf62deead78611b732a5fa",
+    "budgetKB": 4
+  },
+  "W01_wet_limestone_sand": {
+    "sourceHash": "8984615af478c26901718fe529c8450d0178616034b09bbd46a7024a19515f92",
+    "processedHash": "cb38514646f8ec740caeadb5b8d627e11b4f9f34dc70054367a580bde5e224fd",
+    "budgetKB": 8
+  },
+  "W02_fern_bark_root": {
+    "sourceHash": "e3c992f415dc680a2c09ef869e88d5b8026757da2fead945ce9fca6aefe99a04",
+    "processedHash": "ea15c8888f08efe5aae9c76c584ceeafdd7089f41be14840420e0dc255020d2d",
+    "budgetKB": 26
+  },
+  "W02_forest_duff": {
+    "sourceHash": "8cbc83f13a345c2e17b32b3c8a2aa880a9bc86c2f0bf92498fd22472233dd529",
+    "processedHash": "bc9cb6213d12335d2dc6c6574de8db497d5c07e0ba3790054add0f8da000c685",
+    "budgetKB": 25
+  },
+  "W02_fossil_sediment_stone": {
+    "sourceHash": "da9577ae91a87554ef6d51db34bdefcf26ec2a0432b03bf4badce21f96aa1ec1",
+    "processedHash": "a56fe00cb325b7d84360b7e3bb016222c69b19d5862e0634ff75cb06f337b05c",
+    "budgetKB": 25
+  },
+  "W04_black_speaker_cloth": {
+    "sourceHash": "8a53236e590585e0bca46b39554e3b17b28add7fbb7ccc00f9acc39761cb1552",
+    "processedHash": "e4575a264d7d10f413b8bc5a217a669687d38a9878d263ae48e7bd390cba4796",
+    "budgetKB": 36
+  },
+  "W04_flight_case_laminate": {
+    "sourceHash": "3320cca5f308b5c533b9be2a9ccd42074ddb1eba898806ff13227e895470e92c",
+    "processedHash": "9710a1f88eaed877ebace6354a19527d3df7d05cbe89434d8f1c3b0b0ced1f29",
+    "budgetKB": 37
+  },
+  "W05_copper_oxide": {
+    "sourceHash": "09c98fcfd65eb82df7254283091af55f7d7e5854814668104232ae048091649a",
+    "processedHash": "dbec49aabbb16a31c65ec56981cac50d0c9cb708ae33d5cf3f20689a5cdb74a0",
+    "budgetKB": 10
+  },
+  "W05_terracotta": {
+    "sourceHash": "034cdc110c9519b5fe1fa5925ede0a6be3dd9360b8d92792215b47bcf774cf68",
+    "processedHash": "9e7b4b0424697e3ee8ea9db7efab35a3f75b921efaaa81550ae79851977e0c30",
+    "budgetKB": 1
+  },
+  "W06_chalk_cliff": {
+    "sourceHash": "8a90752be5990227931aca0fe07e05c9a6fdd9504a34ea4190ff4190ab4e6d0f",
+    "processedHash": "6bfcbf904e8083a60d13b5f58d0ed7d6cd308ca2ae8a58400fbb2174963bfbcc",
+    "budgetKB": 12
+  },
+  "W07_clean_enamel_panel": {
+    "sourceHash": "3761e54c16306cdc9e4185211ea117841663a31ae6605a40b2acc01a8e70c3d1",
+    "processedHash": "59e01c8f790e5e763c02379d406dbf58052bd67a880732b1512230ce5b857be1",
+    "budgetKB": 12
+  },
+  "W09_meteor_crust": {
+    "sourceHash": "50c7296fdc3d6909f26791a57ca5e4d21689d8124961d8687cd94ae8e3ac9557",
+    "processedHash": "873bd6a84136f82416164611b3adf9a2a9e5ee9e2a20ea4fa2a3a45c6df5d82e",
+    "budgetKB": 24
+  },
+  "W09_observatory_stone": {
+    "sourceHash": "af286647642e5ff94bc2b22b6761e8408673616088c612794be1a1f18dcb7d6c",
+    "processedHash": "5f567b143c3016d6eb14aa1b20dee0fd6ad2db070fbc7483d2c9c1cbb274732e",
+    "budgetKB": 18
+  },
+  "W10_lichen_rock": {
+    "sourceHash": "518db78b318f2806b447fde0bc371ac725ec61ead7b21902defafd8baef759b1",
+    "processedHash": "257efc84aabc5ee9654f13e83953c4cc0355d7f274e2723060c7151f23304d78",
+    "budgetKB": 34
+  }
+}

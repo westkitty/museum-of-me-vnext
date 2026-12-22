@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { WING_BY_ID, faceDirection, ATRIUM_HEIGHT, LEVEL_1_Y, SANCTUARY_FLOOR_Y, type ZoneId } from '../world/layout';
 import type { WingId } from '../content/types';
+import { isGraphicsSliceEnabled } from './graphicsFlags';
 
 /**
  * Museum-wide architectural shading, written into the existing PBR materials.
@@ -77,6 +78,7 @@ export function finishUniforms(zone: FinishZone, accent: THREE.Color, kind: Fini
     finLook: { value: new THREE.Vector4(kind === 'inlay' ? 1 : style.flute, style.slab, style.polish, style.cove) },
     finAccent: { value: accent.clone() },
     finMode: { value: new THREE.Vector2(kind === 'runner' ? 1 : kind === 'inlay' ? 2 : 0, style.radial ? 1 : 0) },
+    finP2: { value: isGraphicsSliceEnabled('p2') ? 1 : 0 },
   };
 }
 
@@ -110,6 +112,7 @@ uniform vec4 finPanel;
 uniform vec4 finLook;
 uniform vec3 finAccent;
 uniform vec2 finMode;
+uniform float finP2;
 
 float finHash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -181,6 +184,9 @@ Finish finishSurface() {
     // Dado: a shade deeper below hand height, closed by one fine reveal.
     float dado = 1.0 - smoothstep(1.06, 1.1, height);
     f.tint *= 1.0 - 0.1 * dado;
+    float basePatina = (1.0 - smoothstep(0.0, 0.85, height)) * finP2;
+    f.tint *= 1.0 - 0.06 * basePatina;
+    f.rough = clamp(f.rough + 0.08 * basePatina, 0.08, 1.0);
     float reveal = finLine(height - 1.12, 0.014, px.y);
     f.tint *= 1.0 - 0.5 * reveal;
     f.bump.y += finBevel(height - 1.12, 0.05, px.y) * 0.5;
@@ -233,7 +239,7 @@ Finish finishSurface() {
       float joint = max(finLine(arc, 0.008, pr), finLine(ringD, 0.008, pr)) * step(1.0, r);
       f.tint *= (0.93 + 0.085 * tone) * (1.0 - 0.4 * joint);
       float inlay = mod(ringIndex, 2.0) * step(0.5, fract(a * 0.5));
-      f.tint *= 1.0 - 0.07 * inlay;
+      f.tint *= 1.0 - (0.07 + 0.025 * finP2) * inlay;
       f.rough = finLook.z * mix(0.75, 1.15, tone);
       f.occlusion *= 1.0 - 0.3 * finOccluded(15.4 - max(max(abs(vFinPos.x), abs(vFinPos.z)), (abs(vFinPos.x) + abs(vFinPos.z)) * 0.70710678), 0.9);
       f.occlusion *= 1.0 - 0.36 * finOccluded(r - 4.1, 0.35) * step(4.0, r);

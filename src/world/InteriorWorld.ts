@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { ResourceScope } from '../assets/ResourceScope';
 import { Museum, type MuseumBuildResult } from './Museum';
 import { DexterSanctuary } from '../exhibits/sanctuary/DexterSanctuary';
+import { W10_DEXTER_ASSET_ID, registerW10DexterAsset } from './pocket/w10/dexterW10Asset';
+import type { LoadedAsset } from '../assets/AssetManager';
 import { AmbientVisitors } from './AmbientVisitors';
 import { GalleryDust } from '../render/AirMotes';
 import { landscapeClock } from '../render/LandscapeShading';
@@ -37,6 +39,8 @@ import type { WorldsVaultContext } from './worldsvault/WorldsVaultContext';
  */
 export class InteriorWorld {
   runtimeState: 'retained' | 'active' = 'retained';
+  /** The den's Dexter model, loaded and waiting for the interior to become active. */
+  private pendingSanctuaryModel: LoadedAsset | null = null;
   readonly id = 'interior' as const;
   readonly scope: ResourceScope;
   readonly root = new THREE.Group();
@@ -107,6 +111,19 @@ export class InteriorWorld {
     this.sanctuary = await runStepsCooperatively(DexterSanctuary.createSteps(this.scope), () => yieldBudget.checkpoint(),
       (ms) => { this.app.interiorLoadTelemetry.buildStageMs.sanctuary = ms; });
     this.root.add(this.sanctuary.group);
+    // The owner-approved Dexter model replaces the built figure once it has
+    // loaded; until then, or if it cannot load, the built figure stays.
+    if (typeof this.app.assets?.load === 'function') {
+      registerW10DexterAsset();
+      void this.app.assets.load(W10_DEXTER_ASSET_ID, this.scope).then(
+        (loaded) => {
+          if (this.scope.isDisposed) return;
+          this.pendingSanctuaryModel = loaded;
+          if (this.runtimeState === 'active') this.installSanctuaryModel();
+        },
+        (error: unknown) => { if (!this.scope.isDisposed) console.warn('[Sanctuary] Dexter model did not load; keeping the built figure', error); },
+      );
+    }
     await yieldBudget.checkpoint();
 
     await yieldBudget.checkpoint();
@@ -341,6 +358,21 @@ export class InteriorWorld {
     // ...and releases the WorldsVault graybox (the visitor cannot be inside it).
     if (!active) this.worldsVault?.release('interior inactive', true);
     this.streaming?.setWorldActive(active);
+    if (active) this.installSanctuaryModel();
+  }
+
+  /**
+   * GPU warm-up stays deferred until the interior is active, like exhibit
+   * streaming. The loaded model's shader is then compiled before the model
+   * replaces the built figure, so it never compiles inside a visible frame.
+   */
+  private installSanctuaryModel(): void {
+    const loaded = this.pendingSanctuaryModel;
+    if (!loaded) return;
+    this.pendingSanctuaryModel = null;
+    void this.app.renderer.prewarmObject(loaded.object).then((warmed) => {
+      if (warmed && !this.scope.isDisposed) this.sanctuary.useModel(loaded.object, loaded.animations);
+    });
   }
 
   /** Keep only the entrance streaming lane progressing while this world is hidden. */

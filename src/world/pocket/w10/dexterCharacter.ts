@@ -160,6 +160,65 @@ export function selectDexterCharacter(scope: ResourceScope, candidate?: DexterCa
 }
 
 /**
+ * The owner's approval of the shipped W10 Dexter file. Andrew chose
+ * Dexter2_Rigged for W10 on 2026-12-20; the shipped GLB and its source are
+ * recorded in docs/W10_DEXTER_ASSET_PROVENANCE.md.
+ */
+export const W10_DEXTER_APPROVAL = Object.freeze({
+  status: 'OWNER_APPROVED_DEXTER' as const,
+  provenance: 'Owner chose Dexter2_Rigged for W10 on 2026-12-20; see docs/W10_DEXTER_ASSET_PROVENANCE.md',
+});
+
+/** Seconds to blend from one pose clip to the next. */
+export const DEXTER_CROSSFADE_S = 0.2;
+
+/**
+ * An approved Dexter driven by its own glTF clips: one clip per pose, crossfaded
+ * on pose changes. Under reduced motion the current clip holds still. The file's
+ * GPU resources belong to the asset lease in the world scope; dispose() stops
+ * the mixer and detaches the model.
+ */
+export function createApprovedDexter(
+  object: THREE.Object3D, clips: readonly THREE.AnimationClip[],
+): DexterCharacter {
+  object.name = 'W10 Dexter';
+  const mixer = new THREE.AnimationMixer(object);
+  const actions = new Map<DexterPose, THREE.AnimationAction>();
+  for (const pose of DEXTER_POSES) {
+    const clip = THREE.AnimationClip.findByName(clips as THREE.AnimationClip[], pose);
+    if (clip) actions.set(pose, mixer.clipAction(clip));
+  }
+  let current: DexterPose | null = null;
+  const play = (pose: DexterPose, fade: number) => {
+    const next = actions.get(pose) ?? actions.get('idle');
+    if (!next) return;
+    const previous = current ? actions.get(current) : undefined;
+    current = pose;
+    if (previous === next) return;
+    next.reset().setEffectiveWeight(1).play();
+    if (previous && fade > 0) previous.crossFadeTo(next, fade, false);
+    else previous?.stop();
+  };
+  play('idle', 0);
+  mixer.update(0);
+  return {
+    object,
+    status: 'OWNER_APPROVED_DEXTER',
+    update(position, yaw, pose, dt, reducedMotion) {
+      object.position.copy(position);
+      object.rotation.y = yaw;
+      if (pose !== current) play(pose, reducedMotion ? 0 : DEXTER_CROSSFADE_S);
+      mixer.update(reducedMotion ? 0 : dt);
+    },
+    dispose() {
+      mixer.stopAllAction();
+      mixer.uncacheRoot(object);
+      object.removeFromParent();
+    },
+  };
+}
+
+/**
  * Temporary quadruped for silhouette and camera checks only. It is NOT Dexter
  * and must never be presented as Dexter.
  */

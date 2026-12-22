@@ -1,5 +1,12 @@
 # Museum of Me — Completion Matrix and Outstanding-Work Queue
 
+**2026-12-21 pocket audio** — Lagoon retains its own stems. The other ten destinations continue the museum score. W01, W02 and W09 have dedicated voice cues. The remaining worlds use approved pkt-03 on first entry and pkt-07 on revisit. L replays the current pocket line. Local Chrome on the installed server measured nonzero music and effects buses plus a played narration result on all eleven destinations and W02/W05 revisits. Direct host entry, isolated test stamp for W10, no speaker or human acceptance claim.
+
+**2026-12-21 controller settings** — Press O and expand Controller buttons. X jumps, either trigger or L3 runs, Circle/Square/Triangle interact and R1 leaves a world or seat. Options opens the menu. X confirms and Circle backs out of menus. Local production build, budgets, release checks, 43 focused unit tests and two simulated Chrome gamepad journeys passed. Physical controller acceptance pending.
+
+**2026-12-21 local launch integration** — [Spark finishes and launch instructions](SPARK_LAUNCH.md). Source includes 38 surface finishes, Sanctuary prewarm and compile diagnostics. Runtime, device and owner acceptance are separate from source integration.
+
+
 **Museum Forge reconciliation, 2026-12-20:** All eleven Pocket World completion rewards are now mounted (W10 Hero's Return pier memorial added: cedar, weathered stone, green-and-gold banners, no new Dexter rig/likeness). Quiet/reduced-motion scene checks cover 11/11. The 100-17 first-second return proof is authored as an unseeded natural W01 journey with persistent Passport, reload, and revisit-no-reaward; it skips loudly on software GL (0.4 fps measured) and still needs a Metal/GPU run. Return tour adds the pier memorial stop. Blocked: approved Dexter rig, Complete Standalone Build Index text, narration V4 approval. [Ledger](MUSEUM_FORGE_RECONCILIATION_20261220.md).
 
 **Museum Forge follow-up, 2026-12-19 (release candidate):** Active destination parity is 11/11 at the verified Dec 18 baseline. The next change replaces the one-off physical-finale gap with a scoped courtyard presentation, extends the existing W05 bloom with wayfinding, and adds two synchronized dials to W03. The scene-level reduced-motion checks cover the ten mounted rewards (W01–W09 and L01), not ten human or physical-device return journeys. The natural first-second visual return test remains unverified. W10 retains the previous Dexter rig. [Detailed evidence and exclusions](MUSEUM_FORGE_FOLLOWUP_20261219.md).

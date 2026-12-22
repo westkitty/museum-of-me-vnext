@@ -6,11 +6,19 @@
   "project_name": "Museum of Me — The Reliquary of Iterative Becoming vNext",
   "project_root": "/Users/andrew/museum of me/museum-of-me-vnext",
   "schema_version": 1,
-  "state_revision": 149,
-  "last_updated": "2026-12-20",
+  "state_revision": 153,
+  "last_updated": "2026-12-21",
   "linked_parent_state": "Museum_of_Me_vNext_Workspace/.../03_build_plan/OPERATIONAL_STATE_build_plan.md"
 }
 -->
+
+**2026-12-21 pocket audio** — Lagoon retains its own stems. The other ten destinations continue the museum score. W01, W02 and W09 have dedicated voice cues. The remaining worlds use approved pkt-03 on first entry and pkt-07 on revisit. L replays the current pocket line. Local Chrome on the installed server measured nonzero music and effects buses plus a played narration result on all eleven destinations and W02/W05 revisits. Direct host entry, isolated test stamp for W10, no speaker or human acceptance claim.
+
+**2026-12-21 controller settings** — Press O and expand Controller buttons. X jumps, either trigger or L3 runs, Circle/Square/Triangle interact and R1 leaves a world or seat. Options opens the menu. X confirms and Circle backs out of menus. Local production build, budgets, release checks, 43 focused unit tests and two simulated Chrome gamepad journeys passed. Physical controller acceptance pending.
+
+**2026-12-21 local launch integration** — [Spark finishes and launch instructions](docs/SPARK_LAUNCH.md). Source includes 38 surface finishes, Sanctuary prewarm and compile diagnostics. Runtime, device and owner acceptance are separate from source integration.
+
+**W10 Dexter (2026-12-20, branch `claude/w10-dexter2-model`, PR #112):** The owner chose `Dexter2_Rigged`; it is fitted to `DEXTER_ASSET_CONTRACT` (0.85 m, faces −Z, 2048 px, six pose clips plus `rest`, 840 KB) and W10 now loads it through the seam, keeping the labelled test-only rig as the fallback. At the owner's request the Dexter Sanctuary (Stink Weasel Den) shows the same model lying on its cushion (`rest` clip, breathing only), with the built figure as fallback. Unit evidence and open checks: [provenance](docs/W10_DEXTER_ASSET_PROVENANCE.md). Owner framing review, browser journeys on a real GPU, device performance, CI, merge and deployment: pending.
 
 **Museum Forge reconciliation (2026-12-20):** Starting checkpoint main `8f8f353f7988048d6224b663df012d0b426cd930`, Pages `26412b4eeeb7dd785bf3556f63952cdc044950b0`, shared tree `e99b3d02e069dbfbf16fd3c5d7d008433b22d9d2` (rollback reference). All 28 Museum-intended Dex//Forge focus items reconciled in [the ledger](docs/MUSEUM_FORGE_RECONCILIATION_20261220.md); neither Forge branch merged (content already in main via PRs #110/#111). New visitor work: W10 Hero's Return Southern Arrival Pier Memorial (approved staging elements only, Passport-gated, quiet-still, no collider/route/save change), Passport W10 location truthfulness, return-tour pier stop, 11/11 quiet coverage, and the authored unseeded 100-17 W01 return proof (Metal/GPU run still open; software GL measured 0.4 fps). Existing W10 rig/cue, one-shot finale, 11 destinations, 35 exhibits, saves and approved narration preserved. Blocked: approved Dexter rig, Standalone Build Index text, narration V4 approval.
 
@@ -28,6 +36,7 @@
 **W03 gallery source checkpoint (2026-12-03):** Two scoped brass clock faces now break up the blank Escapement Gallery wall visible from arrival. [Rendered comparison and a complete focused Chrome/Metal keyboard journey](docs/plans/PHASE2_W03_GALLERY_20261203.md) support this local art slice. CI and publication require independent owning-system readback. W03 remains dormant in production; touch on this revision, owner/device and performance acceptance remain open.
 
 **W02 arrival source checkpoint (2026-12-03):** The two Prehistoric Fern Island arrival arches were moved east in an isolated Phase II worktree. [Same-spawn visual comparison and the focused Chrome/Metal keyboard journey](docs/plans/PHASE2_W02_ARRIVAL_20261203.md) support the composition change; the software-browser attempt stalled before W02 entry and was interrupted. CI and publication require independent owning-system readback. The production activation manifest remains empty; owner, device and performance acceptance remain open.
+
 
 ## 1. Identity and scope
 

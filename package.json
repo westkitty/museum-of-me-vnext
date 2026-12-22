@@ -40,7 +40,8 @@
     "validate:exhibits": "node scripts/validate-exhibits.mjs",
     "qa": "node scripts/qa-report-runner.mjs",
     "qa:runtime-source": "node scripts/runtime-source-qa.mjs",
-    "status": "node scripts/status.mjs"
+    "status": "node scripts/status.mjs",
+    "launch": "vite preview --host 127.0.0.1 --port 4190 --strictPort --open"
   },
   "dependencies": {
     "three": "0.185.1"

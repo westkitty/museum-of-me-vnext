@@ -1,4 +1,7 @@
+import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
+import { applyFoliageSway, LivingSignatureClock } from '../../../render/LivingSignature';
+import { isGraphicsSliceEnabled } from '../../../render/graphicsFlags';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addPlatform, addPocketVistaRing, addRail, addRamp, inRect, orientedWall, paintVertices, type PocketPreviewHandle, type Rect } from '../kit/worldKit';
 import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
@@ -88,10 +91,10 @@ export function createW05WorldFactory(onReady?: (handle: W05PreviewHandle) => vo
       addVolumetricShaft(ctx.scope, root, { position: [0, 14, -10], color: 0xe8fff0, opacity: 0.12, height: 18, bottomRadius: 4.0 });
     }
     const glow = (hex: number, intensity = 1) => scope.track(new THREE.MeshStandardMaterial({ color: 0x101410, emissive: hex, emissiveIntensity: intensity }));
-    const terracotta = scope.track(new THREE.MeshStandardMaterial({ color: 0xa65a3a, roughness: 0.85 }));
+    const terracotta = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W05_terracotta'), color: 0xa65a3a, roughness: 0.85 }));
     const stone = scope.track(new THREE.MeshStandardMaterial({ color: 0x6f6a5e, roughness: 0.9 }));
     const leaf = scope.track(new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.7, side: THREE.DoubleSide }));
-    const iron = scope.track(new THREE.MeshStandardMaterial({ color: 0x1f2b26, metalness: 0.75, roughness: 0.4 }));
+    const iron = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W05_copper_oxide'), color: 0x1f2b26, metalness: 0.75, roughness: 0.4 }));
     const brass = scope.track(new THREE.MeshStandardMaterial({ color: 0xc19a4a, metalness: 0.85, roughness: 0.3 }));
     const water = scope.track(new THREE.MeshStandardMaterial({ color: 0x0c3430, emissive: 0x041a18, roughness: 0.35, metalness: 0, transparent: true, opacity: 0.9 }));
     const beamMat = (hex: number) => scope.track(new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
@@ -243,7 +246,12 @@ export function createW05WorldFactory(onReady?: (handle: W05PreviewHandle) => vo
     // ---- Fern Hall decor, the cistern, the deck call lever (Act II).
     const frondGeo = scope.track(new THREE.ConeGeometry(0.25, 2.4, 5));
     frondGeo.translate(0, 1.2, 0);
-    const fernMat = scope.track(new THREE.MeshStandardMaterial({ color: 0x3c7f3a, roughness: 0.8 }));
+    const sigClock = new LivingSignatureClock();
+    const fernMat = applyFoliageSway(
+      scope.track(new THREE.MeshStandardMaterial({ color: 0x3c7f3a, roughness: 0.8 })),
+      sigClock,
+      { amplitude: 0.06, baseY: 0, enabled: isGraphicsSliceEnabled('p6') },
+    );
     const fernSpots: [number, number, number][] = [[-8.6, -2, 0], [-8.6, -7, 0], [-8.6, -12, 0], [8.6, -1.6, 0], [8.6, -12.6, 0], [-8.6, -32, 6], [8.6, -32, 6], [-8.6, -24, 6], [8.6, -24, 6]];
     const fronds = new THREE.InstancedMesh(frondGeo, fernMat, fernSpots.length * 9);
     const e = new THREE.Euler();
@@ -626,6 +634,7 @@ export function createW05WorldFactory(onReady?: (handle: W05PreviewHandle) => vo
       variableUpdate(dt) {
         time += dt;
         const r = reduced();
+        sigClock.update(time, r);
         const b = finaleProgress;
         const eb = b * b * (3 - 2 * b);
         pond.syncVisuals();

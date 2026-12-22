@@ -1,3 +1,4 @@
+import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addPlatform, addPocketVistaRing, addRail, addRamp, inRect, paintVertices, type PocketPreviewHandle } from '../kit/worldKit';
@@ -5,6 +6,8 @@ import { buildSettingProps } from '../../props/SettingPropKit';
 import { buildW03Crown } from './w03Crown';
 import { buildW03Machine, type Ride } from './w03Machine';
 import { buildW03Scenery } from './w03Scenery';
+import { isW03SparkAccentEnabled, mountW03SparkAccent, type W03SparkAccentHandle } from './w03SparkAccent';
+import { registerW03SparkGear, W03_SPARK_GEAR_ID } from './w03SparkGearAsset';
 import {
   ARM_HUB, armAligned, armWindowLeft, CROWN, CROWN_RAMP, ESCAPEMENT_GALLERY, FALL_RESET_Y, FORECAST_GALLERY,
   latchOpen, LIFT, LIFT_TOP, liftPhase, liftWindowLeft, ORRERY_LANDING, ORRERY_POS, PLAZA, ROUTE_CHECKPOINTS,
@@ -63,8 +66,8 @@ export function createW03WorldFactory(onReady?: (handle: W03PreviewHandle) => vo
     root.add(buildSettingProps(scope, 'W03'));
     addPocketVistaRing(ctx, { color: 0x6b5848, accentColor: 0xd9a85c, kind: 'arch', minRadius: 56, maxRadius: 86, minY: 2, maxY: 24 });
 
-    const brass = scope.track(new THREE.MeshStandardMaterial({ color: 0xb48a4e, metalness: 0.85, roughness: 0.34 }));
-    const iron = scope.track(new THREE.MeshStandardMaterial({ color: 0x34343c, metalness: 0.65, roughness: 0.55 }));
+    const brass = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'MUSEUM_brushed_brass'), color: 0xb48a4e, metalness: 0.85, roughness: 0.34 }));
+    const iron = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'MUSEUM_forged_riveted_steel'), color: 0x34343c, metalness: 0.65, roughness: 0.55 }));
     const plate = scope.track(new THREE.MeshStandardMaterial({ color: 0x8c6a3e, metalness: 0.7, roughness: 0.45 }));
     const stone = scope.track(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true }));
 
@@ -121,6 +124,15 @@ export function createW03WorldFactory(onReady?: (handle: W03PreviewHandle) => vo
       }
     }
     root.add(dialRims, dialHands, dialHubs);
+
+    // Optional decoration only; loading never delays opening W03.
+    let sparkAccent: W03SparkAccentHandle | null = null;
+    if (typeof ctx.assets?.load === 'function' && isW03SparkAccentEnabled()) {
+      registerW03SparkGear();
+      void mountW03SparkAccent(ctx, signal, W03_SPARK_GEAR_ID).then((handle) => {
+        if (handle.mounted) sparkAccent = handle;
+      });
+    }
 
     // Iron support columns under every landing, into the clockwork abyss.
     const columnGeo = scope.track(new THREE.CylinderGeometry(0.7, 1.0, 30, 10));
@@ -363,6 +375,7 @@ export function createW03WorldFactory(onReady?: (handle: W03PreviewHandle) => vo
         time += dt;
         const r = reduced();
         machine.syncVisuals();
+        sparkAccent?.update(machine.t, r);
         scenery.update(time, finaleProgress, r);
         crown.update(machine.t, time, released, primed, finaleProgress, r);
         for (const lamp of lamps) {

@@ -1,4 +1,7 @@
+import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
+import { applyHologramScan, LivingSignatureClock } from '../../../render/LivingSignature';
+import { isGraphicsSliceEnabled } from '../../../render/graphicsFlags';
 import { INTERACTION_ONLY_LAYER, INTERACTION_REACH } from '../../../interaction/InteractionManager';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addLightRig, addPocketVistaRing, type PocketPreviewHandle } from '../kit/worldKit';
@@ -104,7 +107,12 @@ export function createW07WorldFactory(onReady?: (handle: W07PreviewHandle) => vo
     const lab = buildLab(ctx, mats, () => portals.floorOpen('C1'));
 
     const wood = scope.track(new THREE.MeshStandardMaterial({ color: 0x9a6a3c, roughness: 0.7 }));
-    const band = scope.track(new THREE.MeshStandardMaterial({ color: 0x30d0d0, emissive: 0x1aa0a0, emissiveIntensity: 0.6, roughness: 0.5 }));
+    const sigClock = new LivingSignatureClock();
+    const band = applyHologramScan(
+      scope.track(new THREE.MeshStandardMaterial({ color: 0x30d0d0, emissive: 0x1aa0a0, emissiveIntensity: 0.6, roughness: 0.5 })),
+      sigClock,
+      { color: 0x30d0d0, strength: 0.24, enabled: isGraphicsSliceEnabled('p6') },
+    );
     const glowMat = (hex: number, i = 1) => scope.track(new THREE.MeshStandardMaterial({ color: 0x15181c, emissive: hex, emissiveIntensity: i, roughness: 0.4 }));
 
     // ---- Foyer: slingshot stand and the gate into Chamber One.
@@ -183,7 +191,7 @@ export function createW07WorldFactory(onReady?: (handle: W07PreviewHandle) => vo
     dispenser.add(hopper);
     root.add(dispenser);
     const blockGroup = new THREE.Group();
-    const blockMat = scope.track(new THREE.MeshStandardMaterial({ color: 0x8c949c, roughness: 0.55, metalness: 0.4 }));
+    const blockMat = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W07_clean_enamel_panel'), color: 0x8c949c, roughness: 0.55, metalness: 0.4 }));
     const blockMesh = new THREE.Mesh(scope.track(new THREE.BoxGeometry(BLOCK_HALF * 2, BLOCK_HALF * 2, BLOCK_HALF * 2)), blockMat);
     const blockBandMat = glowMat(TEAL, 0.9);
     const blockBand = new THREE.Mesh(scope.track(new THREE.BoxGeometry(BLOCK_HALF * 2.04, 0.12, BLOCK_HALF * 2.04)), blockBandMat);
@@ -592,6 +600,7 @@ export function createW07WorldFactory(onReady?: (handle: W07PreviewHandle) => vo
       variableUpdate(dt) {
         time += dt;
         const r = reduced();
+        sigClock.update(time, r);
         const f = finaleProgress;
         const ef = f * f * (3 - 2 * f);
 

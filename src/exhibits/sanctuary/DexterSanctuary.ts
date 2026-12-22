@@ -25,11 +25,19 @@ import { curatedUrl, registerCuratedAssets } from '../../assets/curatedAssets';
  * like a game does not belong in it.
  */
 
+/** Top of the resting cushion, in the Sanctuary's local frame. */
+const SANCTUARY_CUSHION_TOP = 0.61;
+/** Height of the lying model, matched to the built figure (about 0.54 m). */
+const SANCTUARY_DEXTER_RESTING_HEIGHT = 0.54;
+
 export class DexterSanctuary {
   readonly group = new THREE.Group();
   private readonly scope: ResourceScope;
   private breathe: THREE.Object3D | null = null;
   private elapsed = 0;
+  /** The built figure; hidden when the owner-approved model takes its place. */
+  private figure: THREE.Group | null = null;
+  private model: { readonly object: THREE.Object3D; readonly mixer: THREE.AnimationMixer } | null = null;
 
   constructor(scope: ResourceScope, build = true) {
     this.scope = scope;
@@ -67,7 +75,8 @@ export class DexterSanctuary {
     this.group.add(cushion);
 
     yield;
-    this.group.add(this.buildDexter());
+    this.figure = this.buildDexter();
+    this.group.add(this.figure);
     yield;
 
     // ── light: one shaft from the oculus, and nothing else ──
@@ -328,11 +337,51 @@ export class DexterSanctuary {
   }
 
   /**
+   * Show the owner-approved Dexter model (docs/W10_DEXTER_ASSET_PROVENANCE.md)
+   * lying on the cushion in place of the built figure. Only its `rest` clip
+   * plays, which moves nothing but the chest. Returns false, and keeps the
+   * built figure, when the file has no `rest` clip.
+   */
+  useModel(object: THREE.Object3D, clips: readonly THREE.AnimationClip[]): boolean {
+    const rest = THREE.AnimationClip.findByName(clips as THREE.AnimationClip[], 'rest');
+    if (!rest || !this.figure) return false;
+    this.removeModel();
+    const mixer = new THREE.AnimationMixer(object);
+    mixer.clipAction(rest).play();
+    mixer.update(0);
+    object.name = 'dexter-model';
+    // The file faces -Z; the built figure lies with its head toward +X, turned by -0.5.
+    object.position.set(0, 0, 0);
+    object.rotation.set(0, -Math.PI / 2 - 0.5, 0);
+    object.scale.setScalar(1);
+    object.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(object, true);
+    const s = SANCTUARY_DEXTER_RESTING_HEIGHT / Math.max(1e-6, box.max.y - box.min.y);
+    object.scale.setScalar(s);
+    object.position.set(-(box.min.x + box.max.x) / 2 * s, SANCTUARY_CUSHION_TOP - box.min.y * s, -(box.min.z + box.max.z) / 2 * s);
+    this.figure.visible = false;
+    this.group.add(object);
+    this.model = { object, mixer };
+    return true;
+  }
+
+  private removeModel(): void {
+    if (!this.model) return;
+    this.model.mixer.stopAllAction();
+    this.model.mixer.uncacheRoot(this.model.object);
+    this.model.object.removeFromParent();
+    this.model = null;
+    if (this.figure) this.figure.visible = true;
+  }
+
+  /**
    * The only motion in the room: the slow rise and fall of a sleeping chest.
    * Held still entirely under reduced motion.
    */
   update(dt: number, reducedMotion: boolean): void {
-    if (reducedMotion || !this.breathe) return;
+    if (reducedMotion) return;
+    if (this.model) { this.model.mixer.update(dt); return; }
+    if (!this.breathe) return;
     this.elapsed += dt;
     const breath = Math.sin(this.elapsed * 0.55) * 0.006;
     this.breathe.position.y = 0.19 + breath;
@@ -354,8 +403,10 @@ export class DexterSanctuary {
   }
 
   dispose(): void {
+    this.removeModel();
     this.group.removeFromParent();
     this.group.clear();
     this.breathe = null;
+    this.figure = null;
   }
 }

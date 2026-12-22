@@ -1,3 +1,4 @@
+import { sparkFinish } from '../SparkFinish';
 import * as THREE from 'three';
 import type { ResourceScope } from '../../assets/ResourceScope';
 import type { CollisionWorld } from '../CollisionWorld';
@@ -67,19 +68,19 @@ export class ExteriorSignatureFeatures {
     this.root.name = 'exterior-signature-features';
 
     // Shared high-efficiency materials tracked in the parent scope
-    this.bronzeMat = this.scope.track(new THREE.MeshStandardMaterial({
+    this.bronzeMat = this.scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(this.scope, 'MUSEUM_patinated_bronze'),
       color: 0x9e7d56, metalness: 0.65, roughness: 0.35,
     }));
     this.verdigrisMat = this.scope.track(new THREE.MeshStandardMaterial({
       color: 0x367b6b, metalness: 0.45, roughness: 0.42,
     }));
-    this.stoneMat = this.scope.track(new THREE.MeshStandardMaterial({
+    this.stoneMat = this.scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(this.scope, 'MUSEUM_warm_limestone'),
       color: 0x5a6369, roughness: 0.92, metalness: 0.05,
     }));
-    this.darkBasaltMat = this.scope.track(new THREE.MeshStandardMaterial({
+    this.darkBasaltMat = this.scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(this.scope, 'MUSEUM_dark_basalt'),
       color: 0x222a30, roughness: 0.75, metalness: 0.15,
     }));
-    this.timberMat = this.scope.track(new THREE.MeshStandardMaterial({
+    this.timberMat = this.scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(this.scope, 'MUSEUM_oiled_cedar'),
       color: 0x38271e, roughness: 0.96, metalness: 0,
     }));
     this.mossStoneMat = this.scope.track(new THREE.MeshStandardMaterial({

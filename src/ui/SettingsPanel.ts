@@ -1,3 +1,4 @@
+import { DEFAULT_PAD, PAD_ACTIONS, PAD_BUTTONS, type PadAction } from '../player/GamepadLayout';
 import { Panel } from './Panel';
 import { el } from './dom';
 import { DEFAULT_PREFERENCES, type VisitorPreferences } from '../state/Preferences';
@@ -18,7 +19,7 @@ export interface SettingsHandlers {
 export const RESTORABLE_SETTINGS = [
   'uiScale', 'highContrast', 'reducedMotion', 'motion', 'fieldOfView', 'mouseSensitivity', 'touchSensitivity', 'invertY',
   'masterVolume', 'ambienceVolume', 'musicVolume', 'subtitles', 'hudOpacity', 'autoPauseOnBlur', 'frameCap',
-  'wakeLock', 'showMapVisitors', 'reducedTransparency', 'showTooltips', 'interfaceDensity', 'fullscreen',
+  'wakeLock', 'showMapVisitors', 'reducedTransparency', 'showTooltips', 'interfaceDensity', 'fullscreen', 'gamepadLayout',
 ] as const satisfies readonly (keyof VisitorPreferences)[];
 
 type RestorableSettings = Pick<VisitorPreferences, (typeof RESTORABLE_SETTINGS)[number]>;
@@ -67,6 +68,7 @@ export class SettingsPanel extends Panel {
     const p = this.handlers.get();
 
     this.setContent(
+      this.controllerSettings(p),
       el('h3', { text: 'Display' }),
       this.select('Quality', 'Higher tiers add shadows, detail and streaming range. Chosen automatically at first visit.',
         [['auto', 'Automatic'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High']],
@@ -138,6 +140,35 @@ export class SettingsPanel extends Panel {
 
       el('p', { class: 'panel__note', text: 'Settings are stored in this browser only. The museum has no account and no server. Append ?safe=1 for a session-only Safe Mode that leaves stored values intact.' }),
     );
+  }
+
+  private controllerSettings(p: VisitorPreferences): HTMLElement {
+    const fields = el('div', { class: 'pad-layout' });
+    const actions = Object.entries(PAD_ACTIONS);
+    const buttons: number[] = [];
+    PAD_BUTTONS.forEach((label, index) => {
+      if (!label) return;
+      buttons.push(index);
+      fields.append(this.select(label, '', actions, p.gamepadLayout[index], (value) => {
+        const layout = [...this.handlers.get().gamepadLayout];
+        layout[index] = value as PadAction;
+        this.handlers.update({ gamepadLayout: layout });
+      }));
+    });
+    const status = el('span', { role: 'status', class: 'panel__note' });
+    const reset = el('button', { type: 'button', text: 'Reset controller buttons', onclick: () => {
+      this.handlers.update({ gamepadLayout: DEFAULT_PAD });
+      fields.querySelectorAll('select').forEach((select, i) => {
+        select.value = DEFAULT_PAD[buttons[i]];
+      });
+      status.textContent = 'Controller defaults restored.';
+    } });
+    fields.addEventListener('change', () => { status.textContent = 'Controller mapping updated.'; });
+    return el('details', { class: 'pad-settings' },
+      el('summary', { text: 'Controller buttons · DualShock 4' }),
+      el('p', { class: 'panel__note', text: 'Left stick moves. Right stick looks. Hold a run button while moving. Multiple buttons can share an action.' }),
+      el('p', { class: 'panel__note', text: 'Options opens the menu. In menus, X confirms and Circle goes back.' }),
+      fields, reset, status);
   }
 
   private restoreDefaults(): void {

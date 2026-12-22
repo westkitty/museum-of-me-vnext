@@ -1,4 +1,7 @@
+import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
+import { applyCausticShimmer, LivingSignatureClock } from '../../../render/LivingSignature';
+import { isGraphicsSliceEnabled } from '../../../render/graphicsFlags';
 import type { ResourceScope } from '../../../assets/ResourceScope';
 import type { CollisionWorld } from '../../CollisionWorld';
 import type { Vec3 } from '../../layout';
@@ -57,10 +60,15 @@ export function buildW01Environment(
   root.add(skyDome);
 
   // Distant ocean floor below all terraces (visual depth only)
-  const abyssMat = scope.track(new THREE.MeshStandardMaterial({
-    color: 0x071d30,
-    roughness: 0.95,
-  }));
+  const sigClock = new LivingSignatureClock();
+  const abyssMat = applyCausticShimmer(
+    scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W01_wet_limestone_sand'),
+      color: 0x071d30,
+      roughness: 0.95,
+    })),
+    sigClock,
+    { color: 0x4de0d8, strength: 0.22, scale: 0.16, enabled: isGraphicsSliceEnabled('p6') },
+  );
   const abyssFloor = new THREE.Mesh(scope.track(new THREE.CircleGeometry(240, 32)), abyssMat);
   abyssFloor.rotation.x = -Math.PI / 2;
   abyssFloor.position.y = -24;
@@ -124,7 +132,7 @@ export function buildW01Environment(
   buildTerrace(root, scope, collision, 'turtle-reef', tCenter, REEF_TERRACES.turtle.radius, 0x255956, 0x38e4ae, causticTime);
   buildCoralGarden(root, scope, tCenter, 14, 0x38e4ae, 0x9dffd6, 0);
   // Rounded coral-stone terraces & resonance ring
-  const turtleArchMat = scope.track(new THREE.MeshStandardMaterial({
+  const turtleArchMat = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W01_coral_calcification'),
     color: 0x2f7568,
     emissive: 0x0c2e26,
     emissiveIntensity: 0.2,
@@ -221,6 +229,7 @@ export function buildW01Environment(
         altarOrbMat.emissiveIntensity = ready ? 1.55 : 0.35;
       },
       update(dt, reducedMotion) {
+        sigClock.update(pulseTime, reducedMotion);
         if (reducedMotion) return;
         pulseTime += Math.max(0, dt);
         causticTime.value = pulseTime;

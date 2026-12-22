@@ -1,3 +1,4 @@
+import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
 import w02Line01Url from '../../../assets/audio/pocket-narration/w02-01.m4a';
 import w02Line02Url from '../../../assets/audio/pocket-narration/w02-02.m4a';
@@ -80,8 +81,8 @@ export function createW02WorldFactory(onReady?: (handle: W02PreviewHandle) => vo
     if (signal.aborted) throw new DOMException('W02 load aborted', 'AbortError');
 
     // ---- Route terraces and ramps (visible slab + collider from one definition).
-    const terraceMat = scope.track(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true }));
-    const rootRampMat = scope.track(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true }));
+    const terraceMat = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W02_fossil_sediment_stone'), vertexColors: true, roughness: 0.95, flatShading: true }));
+    const rootRampMat = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W02_fern_bark_root'), vertexColors: true, roughness: 0.9, flatShading: true }));
     const mossTop = new THREE.Color(0x4f7a3c);
     const rootTop = new THREE.Color(0x7d5c3c);
     const paint = (mesh: THREE.Mesh, rootLike: boolean) => paintTerrace(mesh.geometry, rootLike ? rootTop : mossTop,

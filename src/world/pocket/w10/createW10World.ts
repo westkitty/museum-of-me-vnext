@@ -1,9 +1,16 @@
+import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
+import { applyFoliageSway, LivingSignatureClock } from '../../../render/LivingSignature';
+import { isGraphicsSliceEnabled } from '../../../render/graphicsFlags';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addLightRig, addPlatform, addPocketVistaRing, gradientSkyDome, seededRandom, type PocketPreviewHandle } from '../kit/worldKit';
 import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
 import { buildSettingProps } from '../../props/SettingPropKit';
-import { chooseDexterPose, selectDexterCharacter, type DexterRigStatus } from './dexterCharacter';
+import {
+  W10_DEXTER_APPROVAL, chooseDexterPose, createApprovedDexter, describeDexterAsset, selectDexterCharacter,
+  type DexterCandidate, type DexterRigStatus,
+} from './dexterCharacter';
+import { W10_DEXTER_ASSET_ID, W10_DEXTER_BYTES, registerW10DexterAsset } from './dexterW10Asset';
 
 export interface W10Snapshot {
   readonly hasGlider: boolean;
@@ -26,14 +33,42 @@ const FALL_Y = -8;
 const GLIDE_SINK = 0.85;
 const GLIDE_SPEED = 5.5;
 
-/** W10 wilderness mechanics with a clearly marked temporary character rig. */
+/**
+ * W10 wilderness mechanics. With an asset manager, the world first loads the
+ * owner-approved Dexter and offers it to the seam; without one (unit tests), or
+ * if the file cannot load, the seam keeps the labelled test-only rig.
+ */
 export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => void): PocketWorldFactory {
-  return (ctx: PocketWorldContext, signal: AbortSignal): PocketWorldInstance => {
+  return (ctx: PocketWorldContext, signal: AbortSignal): PocketWorldInstance | Promise<PocketWorldInstance> => {
+    if (signal.aborted) throw new DOMException('W10 load aborted', 'AbortError');
+    if (typeof ctx.assets?.load !== 'function') return buildW10World(ctx, signal, onReady);
+    return loadW10DexterCandidate(ctx, signal).then(
+      (candidate) => buildW10World(ctx, signal, onReady, candidate),
+      (error: unknown) => {
+        if (signal.aborted) throw new DOMException('W10 load aborted', 'AbortError');
+        console.warn('[W10] Dexter model did not load; using the test-only rig', error);
+        return buildW10World(ctx, signal, onReady);
+      },
+    );
+  };
+}
+
+/** Load the shipped Dexter and describe it for the seam's contract check. */
+export async function loadW10DexterCandidate(ctx: PocketWorldContext, signal: AbortSignal): Promise<DexterCandidate> {
+  registerW10DexterAsset();
+  const loaded = await ctx.assets.load(W10_DEXTER_ASSET_ID, ctx.scope, { signal });
+  const description = describeDexterAsset(loaded.object, loaded.animations, loaded.bytes || W10_DEXTER_BYTES, true);
+  return { character: createApprovedDexter(loaded.object, loaded.animations), description, approval: W10_DEXTER_APPROVAL };
+}
+
+function buildW10World(
+  ctx: PocketWorldContext, signal: AbortSignal, onReady?: (handle: W10PreviewHandle) => void, candidate?: DexterCandidate,
+): PocketWorldInstance {
     if (signal.aborted) throw new DOMException('W10 load aborted', 'AbortError');
     const { root, scope, collision, player, input } = ctx;
     const grass = scope.track(new THREE.MeshStandardMaterial({ color: 0x547d58, roughness: 0.95, flatShading: true }));
     const grassLight = scope.track(new THREE.MeshStandardMaterial({ color: 0x7ca070, roughness: 0.92, flatShading: true }));
-    const rock = scope.track(new THREE.MeshStandardMaterial({ color: 0x65736a, roughness: 0.95, flatShading: true }));
+    const rock = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W10_lichen_rock'), color: 0x65736a, roughness: 0.95, flatShading: true }));
     const darkRock = scope.track(new THREE.MeshStandardMaterial({ color: 0x414d50, roughness: 0.95, flatShading: true }));
     const wood = scope.track(new THREE.MeshStandardMaterial({ color: 0x7b5a39, roughness: 0.85 }));
     const gold = scope.track(new THREE.MeshStandardMaterial({ color: 0xd7bf78, metalness: 0.4, roughness: 0.45, emissive: 0x665026, emissiveIntensity: 0.35 }));
@@ -72,7 +107,13 @@ export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => vo
     const archTop = new THREE.Mesh(scope.track(new THREE.BoxGeometry(16, 2, 2)), rock); archTop.position.set(-24, 14, -12); root.add(archTop);
     const treeTrunk = scope.track(new THREE.CylinderGeometry(0.26, 0.48, 5, 7));
     const treeCrown = scope.track(new THREE.ConeGeometry(2.4, 8, 8));
-    const treeMat = scope.track(new THREE.MeshStandardMaterial({ color: 0x244e3c, roughness: 0.95, flatShading: true }));
+    const sigClock = new LivingSignatureClock();
+    let sigTime = 0;
+    const treeMat = applyFoliageSway(
+      scope.track(new THREE.MeshStandardMaterial({ color: 0x244e3c, roughness: 0.95, flatShading: true })),
+      sigClock,
+      { amplitude: 0.08, baseY: 0, enabled: isGraphicsSliceEnabled('p6') },
+    );
     const random = seededRandom(1010);
     const trees: [number, number][] = [];
     for (let i = 0; i < (ctx.quality.tier === 'low' ? 45 : 90); i++) {
@@ -161,10 +202,11 @@ export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => vo
     const exit = new THREE.Mesh(scope.track(new THREE.IcosahedronGeometry(0.8, 1)), gold);
     exit.position.set(0, 4.4, -103); root.add(exit);
 
-    // The character goes through the Dexter seam. No candidate is offered: there is no
-    // approved Dexter model, and no stand-in animal (docs/plans/W10_DEXTER_MODEL_HANDOFF.md),
-    // so the seam returns the labelled test-only rig.
-    const { character } = selectDexterCharacter(scope);
+    // The character goes through the Dexter seam. The owner-approved Dexter is used only
+    // when it meets the contract; otherwise the seam returns the labelled test-only rig
+    // (docs/plans/W10_DEXTER_MODEL_HANDOFF.md) and says why.
+    const { character, rejected } = selectDexterCharacter(scope, candidate);
+    if (candidate && rejected.length) console.warn('[W10] Dexter candidate rejected:', rejected.join('; '));
     root.add(character.object);
 
     let hasGlider = false, climbing = false, updraft = false, shrineOpen = false, optionalFound = false;
@@ -250,6 +292,8 @@ export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => vo
         }
       },
       variableUpdate(dt) {
+        sigTime += dt;
+        sigClock.update(sigTime, ctx.reducedMotion());
         const v = player.velocity;
         const pose = chooseDexterPose({ grounded: player.grounded, climbing, hasGlider, speed: Math.hypot(v.x, v.z), verticalSpeed: v.y });
         character.update(player.position, player.yaw, pose, dt, ctx.reducedMotion());
@@ -271,5 +315,4 @@ export function createW10WorldFactory(onReady?: (handle: W10PreviewHandle) => vo
         collision.setDynamicWall('w10-block-0', null); collision.setDynamicWall('w10-block-1', null);
       },
     };
-  };
 }
