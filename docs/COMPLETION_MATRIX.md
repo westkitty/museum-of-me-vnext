@@ -1,5 +1,7 @@
 # Museum of Me — Completion Matrix and Outstanding-Work Queue
 
+**2026-12-21 controller settings** — Press O and expand Controller buttons. X jumps, either trigger or L3 runs, Circle/Square/Triangle interact and R1 leaves a world or seat. Options opens the menu. X confirms and Circle backs out of menus. Local production build, budgets, release checks, 43 focused unit tests and two simulated Chrome gamepad journeys passed. Physical controller acceptance pending.
+
 **2026-12-21 local launch integration** — [Spark finishes and launch instructions](SPARK_LAUNCH.md). Source includes 38 surface finishes, Sanctuary prewarm and compile diagnostics. Runtime, device and owner acceptance are separate from source integration.
 
 

@@ -1148,7 +1148,7 @@ export class App implements LoopCallbacks {
   }
 
   variableUpdate(dt: number): void {
-    this.input.pollGamepad();
+    this.input.pollGamepad(this.preferences.gamepadLayout, this.ui?.pocketTransition?.isPromptOpen);
     if (
       this.input.gamepadActive
       && !this.gamepadAudioNoticeShown

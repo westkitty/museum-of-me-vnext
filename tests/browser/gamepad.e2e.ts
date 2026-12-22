@@ -109,7 +109,7 @@ test('simulated gamepad drives movement, look without pointer lock, menu/back, k
   const kbEnd = await page.evaluate(() => window.__museum!.player.position.toArray());
   expect(Math.hypot(kbEnd[0] - kbStart[0], kbEnd[2] - kbStart[2])).toBeGreaterThan(0.05);
 
-  // 4. Enter and return from a pocket world through normal visitor controls (Cross -> confirm Cross -> Circle back).
+  // 4. Enter and return from a pocket world through normal visitor controls (confirm Cross -> R1 back).
   await page.evaluate(async () => {
     const url = '/tests/fixtures/pocket-world-browser.ts';
     const mod = await import(/* @vite-ignore */ url) as typeof import('../fixtures/pocket-world-browser');
@@ -147,14 +147,45 @@ test('simulated gamepad drives movement, look without pointer lock, menu/back, k
   });
   expect(pocketMoved).toBeGreaterThan(0.05);
 
-  // Press Circle (button 1) to exit back to the museum.
+  // Press R1 (button 5) to exit back to the museum.
   await page.evaluate(() => {
     const app = window.__museum!;
     const pad = (window as unknown as { __simPad: { pressed: Record<number, boolean> } }).__simPad;
-    pad.pressed[1] = true;
+    pad.pressed[5] = true;
     app.variableUpdate(1 / 60);
-    pad.pressed[1] = false;
+    pad.pressed[5] = false;
     app.variableUpdate(1 / 60);
   });
   await expect.poll(() => page.evaluate(() => window.__museum!.activeWorld)).toBe('exterior');
+});
+
+test('controller settings remap immediately, persist across visits and reset independently', async ({ page }) => {
+  await bootWithSimulatedGamepad(page);
+  const openLayout = async () => {
+    await page.keyboard.press('KeyO');
+    await page.locator('#panel-settings summary').click();
+  };
+  await openLayout();
+  const cross = page.getByRole('combobox', { name: 'X (Cross)' });
+  await expect(cross).toHaveValue('jump');
+  for (const name of ['Circle', 'Square', 'Triangle']) {
+    await expect(page.getByRole('combobox', { name, exact: true })).toHaveValue('interact');
+  }
+  for (const name of ['L2', 'R2']) {
+    await expect(page.getByRole('combobox', { name, exact: true })).toHaveValue('run');
+  }
+  await cross.selectOption('run');
+  await page.keyboard.press('Escape');
+  expect(await page.evaluate(() => {
+    const app = window.__museum!;
+    const pad = (window as unknown as { __simPad: { pressed: Record<number, boolean> } }).__simPad;
+    pad.pressed[0] = true;
+    app.variableUpdate(1 / 60);
+    return app.input.isDown('run');
+  })).toBe(true);
+  await bootWithSimulatedGamepad(page);
+  await openLayout();
+  await expect(cross).toHaveValue('run');
+  await page.getByRole('button', { name: 'Reset controller buttons' }).click();
+  await expect(cross).toHaveValue('jump');
 });
