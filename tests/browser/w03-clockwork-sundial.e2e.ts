@@ -193,3 +193,71 @@ test.describe('touch', () => {
     await expectTouchAffordances(page);
   });
 });
+
+test('W03 Spark gallery gear streams on entry and survives exit/re-entry without duplicates', async ({ page }) => {
+  const requests: string[] = [];
+  const failed: string[] = [];
+  page.on('request', (request) => { if (request.url().endsWith('/w03-spark-gallery-gear.glb')) requests.push(request.url()); });
+  page.on('requestfailed', (request) => { if (request.url().endsWith('/w03-spark-gallery-gear.glb')) failed.push(request.url()); });
+  const errors = await bootPreview(page, 'w03');
+  expect(requests).toHaveLength(0);
+  const mounted = () => page.evaluate(() => {
+    let count = 0;
+    let meshCount = 0;
+    const app = window.__museum!;
+    app.scene.traverse((node) => {
+      if (node.name === 'w03-spark-gallery-accent') {
+        count++;
+        node.traverse((child) => { if ('isMesh' in child && child.isMesh) meshCount++; });
+      }
+    });
+    return { count, meshCount, procedural: Boolean(app.scene.getObjectByName('w03-gallery-clock-rims')?.visible) };
+  });
+  await enterW03(page, keyboardVisitor(page));
+  await enterFromAnchor(page, /Clockwork Sundial/i, 'W03');
+  await expect.poll(mounted, { timeout: 30_000 }).toEqual({ count: 1, meshCount: 3, procedural: true });
+  expect(requests).toHaveLength(1);
+  expect(failed).toEqual([]);
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${DIR}/w03-spark-gallery-arrival.png` });
+  await page.getByRole('button', { name: 'Back to Museum' }).click();
+  await expect.poll(mounted, { timeout: 30_000 }).toEqual({ count: 0, meshCount: 0, procedural: false });
+  await enterW03(page, keyboardVisitor(page));
+  await enterFromAnchor(page, /Clockwork Sundial/i, 'W03');
+  await expect.poll(mounted, { timeout: 30_000 }).toEqual({ count: 1, meshCount: 3, procedural: true });
+  expect(errors).toEqual([]);
+});
+
+test('W03 Spark gallery gear flag off (?w03SparkGear=0) renders baseline procedural clocks', async ({ page }) => {
+  const errors = await bootPreview(page, 'w03&w03SparkGear=0');
+  await enterW03(page, keyboardVisitor(page));
+  await enterFromAnchor(page, /Clockwork Sundial/i, 'W03');
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => {
+    const scene = window.__museum!.scene;
+    return {
+      procedural: Boolean(scene.getObjectByName('w03-gallery-clock-rims')?.visible),
+      supplemental: Boolean(scene.getObjectByName('w03-spark-gallery-accent')),
+    };
+  })).toEqual({ procedural: true, supplemental: false });
+  await page.screenshot({ path: `${DIR}/w03-spark-gallery-baseline-off.png` });
+  expect(errors).toEqual([]);
+});
+
+test('W03 failed Spark request does not block entry or remove the two procedural clocks', async ({ page }) => {
+  let blocked = 0;
+  await page.route('**/w03-spark-gallery-gear.glb', async (route) => { blocked++; await route.abort(); });
+  const errors = await bootPreview(page, 'w03');
+  expect(blocked).toBe(0);
+  await enterW03(page, keyboardVisitor(page));
+  await enterFromAnchor(page, /Clockwork Sundial/i, 'W03');
+  await expect.poll(() => blocked, { timeout: 30_000 }).toBe(1);
+  expect(await page.evaluate(() => {
+    const scene = window.__museum!.scene;
+    return {
+      procedural: Boolean(scene.getObjectByName('w03-gallery-clock-rims')?.visible),
+      supplemental: Boolean(scene.getObjectByName('w03-spark-gallery-accent')),
+    };
+  })).toEqual({ procedural: true, supplemental: false });
+  expect(errors).toEqual([]);
+});
