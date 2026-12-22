@@ -6,11 +6,13 @@
   "project_name": "Museum of Me — The Reliquary of Iterative Becoming vNext",
   "project_root": "/Users/andrew/museum of me/museum-of-me-vnext",
   "schema_version": 1,
-  "state_revision": 152,
+  "state_revision": 153,
   "last_updated": "2026-12-21",
   "linked_parent_state": "Museum_of_Me_vNext_Workspace/.../03_build_plan/OPERATIONAL_STATE_build_plan.md"
 }
 -->
+
+**2026-12-21 pocket audio** — Lagoon retains its own stems. The other ten destinations continue the museum score. W01, W02 and W09 have dedicated voice cues. The remaining worlds use approved pkt-03 on first entry and pkt-07 on revisit. L replays the current pocket line. Local Chrome on the installed server measured nonzero music and effects buses plus a played narration result on all eleven destinations and W02/W05 revisits. Direct host entry, isolated test stamp for W10, no speaker or human acceptance claim.
 
 **2026-12-21 controller settings** — Press O and expand Controller buttons. X jumps, either trigger or L3 runs, Circle/Square/Triangle interact and R1 leaves a world or seat. Options opens the menu. X confirms and Circle backs out of menus. Local production build, budgets, release checks, 43 focused unit tests and two simulated Chrome gamepad journeys passed. Physical controller acceptance pending.
 

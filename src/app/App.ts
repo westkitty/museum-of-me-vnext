@@ -74,6 +74,7 @@ import { isPocketPortalControlId, type HostWorldId } from '../world/pocket/types
 import { WorldDirector, type WorldId } from './WorldDirector';
 import type { AuthorableSceneRegistry } from '../workshop/AuthorableSceneRegistry';
 import { NarrationPlayer } from '../audio/NarrationPlayer';
+import { PocketAudio, hasPocketScore } from '../audio/PocketAudio';
 import { publishedNarrationCatalog } from '../audio/narrationSources';
 import { NarrationTriggers } from './NarrationTriggers';
 import { NarrationPreloader } from '../audio/NarrationPreloader';
@@ -157,6 +158,7 @@ export class App implements LoopCallbacks {
     announce: (text, seconds) => this.ui?.hud.announce(text, seconds),
     subtitlesEnabled: () => this.preferences.subtitles,
   }, publishedNarrationCatalog());
+  readonly pocketAudio = new PocketAudio(this.narration);
   /** When each narrator line plays (src/content/narrationScript.ts); created with the UI. */
   narrationTriggers: NarrationTriggers | null = null;
   private readonly narrationLookScratch = new THREE.Vector3();
@@ -386,17 +388,14 @@ export class App implements LoopCallbacks {
       announce: (message, seconds) => this.ui?.hud.announce(message, seconds),
       getTransitionController: () => this.ui?.pocketTransition ?? null,
       onPocketStateChange: () => {
-        if (this.pocketHost.isActive) this.narration.stop();
-        else {
+        this.pocketAudio.sync(this.pocketHost.activeWorldId);
+        if (!this.pocketHost.isActive) {
           this.narrationTriggers?.resetAbsenceTimers();
           this.exteriorWorld.weaselPierGuide.group.visible = this.pocketRegistry.isPlayable('W10', this.passport);
         }
         this.ui?.syncPocketState();
       },
-      sayNarration: (clip) => {
-        this.narration.registerClip(clip);
-        void this.narration.playOnce(clip.id);
-      },
+      sayNarration: (clip) => this.pocketAudio.cue(clip),
       onEarnedReturn: (outcome) => this.ui?.presentEarnedReturn(outcome),
     });
     this.registerPocketAnchors();
@@ -1187,7 +1186,7 @@ export class App implements LoopCallbacks {
     this.ui?.pocketTransition.update(dt);
     this.audio.update(dt);
     const scoreInput = this.museumScoreInputScratch;
-    scoreInput.inPocketWorld = this.pocketHost.isActive;
+    scoreInput.inPocketWorld = hasPocketScore(this.pocketHost.activeWorldId);
     scoreInput.filmPlaying = this.interiorWorld?.cinema?.playback.snapshot().state === 'playing';
     this.museumScore.update(scoreInput);
     if (this.pocketHost.isActive) {
