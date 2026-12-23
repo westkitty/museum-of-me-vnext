@@ -227,6 +227,8 @@ test('low-tier mobile viewport and reduced-motion visitors can request entrance 
 });
 
 test('slow module transfer holds only the doorway seam, reports real state, and allows backtracking', async ({ page }) => {
+  // Runs at 103-120 s on GitHub's software renderer; the default 120 s leaves no margin.
+  test.setTimeout(240_000);
   const failures: string[] = [];
   page.on('requestfailed', (request) => failures.push(`${request.url()}: ${request.failure()?.errorText}`));
   page.on('console', (message) => { if (message.type() === 'error') failures.push(message.text()); });
@@ -295,6 +297,8 @@ test('slow module transfer holds only the doorway seam, reports real state, and 
 });
 
 test('context loss during preparation cannot strand the visitor in a committing state', async ({ page }) => {
+  // Runs at 103-120 s on GitHub's software renderer; the default 120 s leaves no margin.
+  test.setTimeout(240_000);
   await page.goto('/?qa=1', { waitUntil: 'commit' });
   await page.waitForFunction(() => Boolean(window.__museum));
   await page.evaluate(() => {
