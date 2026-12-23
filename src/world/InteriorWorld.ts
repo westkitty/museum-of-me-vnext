@@ -4,6 +4,7 @@ import { ResourceScope } from '../assets/ResourceScope';
 import { Museum, type MuseumBuildResult } from './Museum';
 import { DexterSanctuary } from '../exhibits/sanctuary/DexterSanctuary';
 import { W10_DEXTER_ASSET_ID, registerW10DexterAsset } from './pocket/w10/dexterW10Asset';
+import { mountSparkRotundaProps } from './sparkMuseumProps';
 import type { LoadedAsset } from '../assets/AssetManager';
 import { AmbientVisitors } from './AmbientVisitors';
 import { GalleryDust } from '../render/AirMotes';
@@ -115,6 +116,7 @@ export class InteriorWorld {
     // loaded; until then, or if it cannot load, the built figure stays.
     if (typeof this.app.assets?.load === 'function') {
       registerW10DexterAsset();
+      void mountSparkRotundaProps(this.app.assets, this.scope, this.root);
       void this.app.assets.load(W10_DEXTER_ASSET_ID, this.scope).then(
         (loaded) => {
           if (this.scope.isDisposed) return;

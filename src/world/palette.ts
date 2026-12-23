@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { ResourceScope } from '../assets/ResourceScope';
 import type { ZoneId } from './layout';
-import { architecturalStoneFinish } from './SurfaceFinish';
+import { sparkPbrMaps } from './SparkFinish';
 import { applyArchitecturalFinish, type FinishZone } from '../render/ArchitecturalShading';
 
 /**
@@ -63,26 +63,71 @@ export class PaletteSet {
     const cached = this.cache.get(zone);
     if (cached) return cached;
     const hex = HEX[zone] ?? HEX.shell;
+    const isHub = zone === 'rotunda' || zone === 'balcony';
+    const isExterior = zone === 'plaza' || zone === 'shell';
+    const isDark = zone === 'north' || zone === 'cinema' || zone === 'worldsvault';
+    const floorFinish = isHub ? 'MUSEUM_terrazzo_floor'
+      : isExterior ? 'MUSEUM_warm_limestone'
+        : isDark ? 'MUSEUM_dark_basalt'
+          : zone === 'sanctuary' ? 'MUSEUM_oiled_cedar'
+            : 'MUSEUM_veined_neutral_stone';
+    const wallFinish = isHub ? 'MUSEUM_painted_plaster'
+      : isExterior ? 'MUSEUM_warm_limestone'
+        : isDark ? 'MUSEUM_dark_basalt'
+          : 'MUSEUM_veined_neutral_stone';
+    const trimFinish = (isHub || isExterior || zone === 'media' || zone === 'cinema' || zone === 'sanctuary')
+      ? 'MUSEUM_brushed_brass'
+      : 'MUSEUM_patinated_bronze';
+    const floorRoughness = isHub ? 0.24 : isExterior ? 0.48 : zone === 'sanctuary' ? 0.44 : 0.30;
     const p: Palette = {
-      floor: this.mineral(hex.floor, 0.94, zone, hex.accent),
-      wall: this.mineral(hex.wall, 0.9, zone, hex.accent),
-      trim: this.mat(hex.trim, 0.36, 0.72),
-      ceiling: this.mineral(hex.ceiling, 1, zone, hex.accent),
-      accent: this.mat(hex.accent, 0.4, 0.5),
+      floor: this.mineral(hex.floor, floorRoughness, zone, hex.accent, floorFinish, 1.65),
+      wall: this.mineral(hex.wall, 0.72, zone, hex.accent, wallFinish, 1.2),
+      trim: this.metal(hex.trim, 0.22, 0.90, trimFinish, 2.0),
+      ceiling: this.mineral(hex.ceiling, 0.84, zone, hex.accent, wallFinish, 1.0),
+      accent: this.metal(hex.accent, 0.24, 0.78, 'MUSEUM_brushed_brass', 1.85, 0.16),
     };
     this.cache.set(zone, p);
     return p;
   }
 
-  private mat(color: number, roughness: number, metalness = 0): THREE.Material {
-    return this.scope.track(new THREE.MeshStandardMaterial({ color, roughness, metalness }));
+  private metal(
+    color: number,
+    roughness: number,
+    metalness: number,
+    finishName: string,
+    envMapIntensity: number,
+    emissiveBoost = 0,
+  ): THREE.Material {
+    const pbr = sparkPbrMaps(this.scope, finishName);
+    return this.scope.track(new THREE.MeshStandardMaterial({
+      color,
+      roughness,
+      metalness,
+      map: pbr.map,
+      ...(pbr.normalMap ? { normalMap: pbr.normalMap, normalScale: new THREE.Vector2(0.6, 0.6) } : {}),
+      ...(pbr.roughnessMap ? { roughnessMap: pbr.roughnessMap } : {}),
+      envMapIntensity,
+      ...(emissiveBoost > 0 ? { emissive: new THREE.Color(color), emissiveIntensity: emissiveBoost } : {}),
+    }));
   }
 
-  /** Stone surfaces share one texture and one world-space architectural shader. */
-  private mineral(color: number, roughness: number, zone: FinishZone, accent: number): THREE.Material {
-    const finish = architecturalStoneFinish(this.scope);
+  /** Stone surfaces share Spark PBR finishes and one world-space architectural shader. */
+  private mineral(
+    color: number,
+    roughness: number,
+    zone: FinishZone,
+    accent: number,
+    finishName: string,
+    envMapIntensity: number,
+  ): THREE.Material {
+    const pbr = sparkPbrMaps(this.scope, finishName);
     const material = this.scope.track(new THREE.MeshStandardMaterial({
-      color, roughness, map: finish, roughnessMap: finish,
+      color,
+      roughness,
+      map: pbr.map,
+      ...(pbr.normalMap ? { normalMap: pbr.normalMap, normalScale: new THREE.Vector2(0.9, 0.9) } : {}),
+      ...(pbr.roughnessMap ? { roughnessMap: pbr.roughnessMap } : {}),
+      envMapIntensity,
     }));
     return applyArchitecturalFinish(material, zone, new THREE.Color(accent));
   }

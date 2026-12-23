@@ -290,10 +290,12 @@ export class UILayer {
       input.on('jump', () => {
         if (!input.uiCaptured && !app.pocketHost.isActive) app.narrationTriggers?.report('jump');
       }),
-      // L: hear the narrator again (not while a menu, pocket world, or film holds the visitor).
+      // Replay only the current environment’s narration.
       input.on('replay', () => {
         const filmPlaying = app.interiorWorld?.cinema?.playback.snapshot().state === 'playing';
-        if (!input.uiCaptured && !app.pocketHost.isActive && !filmPlaying) app.narrationTriggers?.replay();
+        if (input.uiCaptured || filmPlaying) return;
+        if (app.pocketHost.isActive) app.pocketAudio.replay();
+        else app.narrationTriggers?.replay();
       }),
     );
 

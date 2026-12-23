@@ -58,6 +58,8 @@ export class Sky {
           daylight: { value: 0 },
           twilight: { value: 0 },
           time: landscapeClock,
+          skyTex: { value: null },
+          hasSkyTex: { value: 0 },
         },
         vertexShader: /* glsl */ `
           varying vec3 vRay;
@@ -79,6 +81,8 @@ export class Sky {
           uniform float daylight;
           uniform float twilight;
           uniform float time;
+          uniform sampler2D skyTex;
+          uniform float hasSkyTex;
           varying vec3 vRay;
 
           float hash(vec2 p) {
@@ -130,9 +134,9 @@ export class Sky {
 
             // Independent density, offset, scale, and parallax values make
             // distant dust, mid-field stars, and near points read as depth.
-            vec3 distant = starLayer(sky, 230.0, 0.80, 0.010, vec2(7.1, 19.4), 0.085);
-            vec3 middle = starLayer(sky, 120.0, 0.90, 0.026, vec2(31.6, 4.8), 0.06);
-            vec3 near = starLayer(sky, 58.0, 0.945, 0.065, vec2(53.2, 72.9), 0.042);
+            vec3 distant = starLayer(sky, 340.0, 0.84, 0.008, vec2(7.1, 19.4), 0.028);
+            vec3 middle = starLayer(sky, 170.0, 0.92, 0.022, vec2(31.6, 4.8), 0.020);
+            vec3 near = starLayer(sky, 78.0, 0.955, 0.055, vec2(53.2, 72.9), 0.015);
             float visibleSky = smoothstep(-0.035, 0.16, h);
             float bandCenter = 0.59 + sin(sky.x * 6.283 + 0.7) * 0.055;
             float galacticBand = exp(-pow((sky.y - bandCenter) * 9.0, 2.0));
@@ -142,39 +146,35 @@ export class Sky {
             float darkLane = 1.0 - 0.75 * smoothstep(0.45, 0.72, skyNoise(ray * 8.0 + 21.0));
             float starCloud = galacticBand * (0.45 + dustKnots * 0.55) * darkLane;
 
+            // Real CC0 Milky Way starfield panorama when loaded.
+            if (hasSkyTex > 0.5) {
+              vec3 pano = texture2D(skyTex, sky).rgb;
+              colour += pano * visibleSky * 0.68;
+            }
+
             // Drakken Blood Ring: an enormous vitrified biospheric scar,
-            // not a halo, portal, energy field, or Starsilk filament.
-            // Gorevault produces atrocity feedstock; Ringthroat extrudes it
-            // toward orbit. The sky shader is a distant *visual proxy* for
-            // hard reflective deep-crimson matter, not a second 3D renderer.
-            //
-            // South arrival faces north: the scar climbs from the western
-            // horizon through the north sky, like the supplied reference.
+            // smooth crystalline striations and fine debris glints.
             float bloodRingElevation = 0.65 + 0.22 * sin((sky.x - 0.25) * 4.2 - 0.35);
             float bloodRingDistance = sky.y - bloodRingElevation;
-            float scarGrain = sin(sky.x * 103.0) * 0.0017
-                            + sin(sky.x * 273.0 + 0.9) * 0.0009;
-            float scarHalfWidth = 0.014 + scarGrain;
+            float scarGrain = sin(sky.x * 103.0) * 0.0014
+                            + sin(sky.x * 273.0 + 0.9) * 0.0007;
+            float scarHalfWidth = 0.013 + scarGrain;
             float bloodRingBody = 1.0 - smoothstep(
-              scarHalfWidth * 0.67, scarHalfWidth, abs(bloodRingDistance)
+              scarHalfWidth * 0.55, scarHalfWidth, abs(bloodRingDistance)
             );
             float bloodRingVisibility = smoothstep(-0.025, 0.085, h)
               * (1.0 - smoothstep(0.30, 0.48, abs(sky.x - 0.25)));
 
-            // Piecewise reflective red glass; fine fractures catch light along
-            // the band, while sparse chips float just beyond the fracture edge.
-            vec2 glassCell = floor(vec2(sky.x * 410.0,
-              bloodRingDistance * 370.0));
-            float glassFacet = hash(glassCell + vec2(11.0, 37.0));
-            float glassSeam = pow(
-              abs(sin(sky.x * 570.0 + bloodRingDistance * 155.0)), 24.0
-            );
+            float striationA = skyNoise(vec3(sky.x * 95.0, bloodRingDistance * 240.0, 2.0));
+            float striationB = skyNoise(vec3(sky.x * 260.0 + 4.1, bloodRingDistance * 520.0, 7.0));
+            float glassFacet = smoothstep(0.25, 0.85, 0.65 * striationA + 0.35 * striationB);
+            float glassSeam = pow(max(0.0, sin(sky.x * 420.0 + bloodRingDistance * 180.0 + striationA * 3.0)), 18.0);
             float glassVein = exp(-pow(
-              (bloodRingDistance - 0.004 * sin(sky.x * 160.0)) * 330.0, 2.0
+              (bloodRingDistance - 0.0035 * sin(sky.x * 160.0)) * 380.0, 2.0
             ));
-            float floatingGlass = step(0.982, hash(glassCell + vec2(83.0, 5.0)))
-              * (1.0 - smoothstep(scarHalfWidth * 1.2, scarHalfWidth * 3.3,
-                abs(bloodRingDistance)));
+            float debrisNoise = skyNoise(vec3(sky.x * 180.0, bloodRingDistance * 280.0, 13.0));
+            float floatingGlass = smoothstep(0.78, 0.94, debrisNoise)
+              * (1.0 - smoothstep(scarHalfWidth * 1.1, scarHalfWidth * 2.6, abs(bloodRingDistance)));
 
 
             // One shader-space moon now anchors the same direction as the
@@ -241,6 +241,22 @@ export class Sky {
     this.mesh.renderOrder = -1;
     this.mesh.frustumCulled = false;
 
+    if (typeof Image !== 'undefined') {
+      const skyUrl = new URL('../assets/cc0/sky-night-stars.webp', import.meta.url).href;
+      const tex = scope.track(new THREE.Texture());
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      const img = new Image();
+      img.onload = () => {
+        if (scope.isDisposed) return;
+        tex.image = img;
+        tex.needsUpdate = true;
+        material.uniforms.skyTex.value = tex;
+        material.uniforms.hasSkyTex.value = 1;
+      };
+      img.src = skyUrl;
+    }
   }
 
   /** Session preview; null restores the exact canonical night. */

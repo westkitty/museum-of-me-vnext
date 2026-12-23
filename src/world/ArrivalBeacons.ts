@@ -21,10 +21,10 @@ export class ArrivalBeacons {
       color: 0xffbb76, toneMapped: false,
     }));
     const beam = softenBeam(scope.track(new THREE.MeshBasicMaterial({
-      color: 0xffca92, transparent: true, opacity: 0.045,
+      color: 0xffca92, transparent: true, opacity: 0.024,
       depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
       fog: false,
-    })), 4.2);
+    })), 2.4);
     const baseGeometry = scope.track(new THREE.CylinderGeometry(1.25, 1.65, 3.6, 8));
     const crownGeometry = scope.track(new THREE.CylinderGeometry(0.48, 0.58, 0.18, 12));
     const beamGeometry = scope.track(new THREE.CylinderGeometry(1.9, 0.42, 32, 24, 1, true));

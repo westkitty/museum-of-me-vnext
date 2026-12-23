@@ -1,5 +1,7 @@
 import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
+import { applyHologramScan, LivingSignatureClock } from '../../../render/LivingSignature';
+import { isGraphicsSliceEnabled } from '../../../render/graphicsFlags';
 import { INTERACTION_ONLY_LAYER } from '../../../interaction/InteractionManager';
 import w09Line01Url from '../../../assets/audio/pocket-narration/w09-01.m4a';
 import w09Line02Url from '../../../assets/audio/pocket-narration/w09-02.m4a';
@@ -34,7 +36,12 @@ export function createW09WorldFactory(onReady?: (handle: W09PreviewHandle) => vo
     if (signal.aborted) throw new DOMException('W09 load aborted', 'AbortError');
     const { scope, root, collision, player } = ctx;
     const stone = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'W09_observatory_stone'), color: 0x343c55, roughness: 0.85, metalness: 0.2 }));
-    const brass = scope.track(new THREE.MeshStandardMaterial({ color: 0xb69761, roughness: 0.38, metalness: 0.72, emissive: 0x33240e, emissiveIntensity: 0.3 }));
+    const sigClock = new LivingSignatureClock();
+    const brass = applyHologramScan(
+      scope.track(new THREE.MeshStandardMaterial({ color: 0xb69761, roughness: 0.38, metalness: 0.72, emissive: 0x33240e, emissiveIntensity: 0.3 })),
+      sigClock,
+      { color: 0x8ad8ff, strength: 0.16, enabled: isGraphicsSliceEnabled('p6') },
+    );
     const star = scope.track(new THREE.MeshBasicMaterial({ color: 0xb9dcff, toneMapped: false }));
     const ember = scope.track(new THREE.MeshBasicMaterial({ color: 0xf5bb79, toneMapped: false }));
     const bridgeMat = scope.track(new THREE.MeshStandardMaterial({ color: 0x5b728e, metalness: 0.65, roughness: 0.25, emissive: 0x1a4972, emissiveIntensity: 0.35 }));
@@ -270,6 +277,7 @@ export function createW09WorldFactory(onReady?: (handle: W09PreviewHandle) => vo
         }
       },
       variableUpdate() {
+        sigClock.update(localTime, ctx.reducedMotion());
         rings[0].rotation.y = localTime * 0.12;
         rings[1].rotation.x = 0.4 + localTime * 0.08;
         rings[2].rotation.z = 0.5 + localTime * 0.06;

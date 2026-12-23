@@ -6,6 +6,8 @@ import { buildSettingProps } from '../../props/SettingPropKit';
 import { buildW03Crown } from './w03Crown';
 import { buildW03Machine, type Ride } from './w03Machine';
 import { buildW03Scenery } from './w03Scenery';
+import { isW03SparkAccentEnabled, mountW03SparkAccent, type W03SparkAccentHandle } from './w03SparkAccent';
+import { registerW03SparkGear, W03_SPARK_GEAR_ID, W03_SPARK_GEAR_LARGE_ID } from './w03SparkGearAsset';
 import {
   ARM_HUB, armAligned, armWindowLeft, CROWN, CROWN_RAMP, ESCAPEMENT_GALLERY, FALL_RESET_Y, FORECAST_GALLERY,
   latchOpen, LIFT, LIFT_TOP, liftPhase, liftWindowLeft, ORRERY_LANDING, ORRERY_POS, PLAZA, ROUTE_CHECKPOINTS,
@@ -122,6 +124,21 @@ export function createW03WorldFactory(onReady?: (handle: W03PreviewHandle) => vo
       }
     }
     root.add(dialRims, dialHands, dialHubs);
+
+    // Optional decoration only; loading never delays opening W03.
+    let sparkAccent: W03SparkAccentHandle | null = null;
+    let sparkAccentLarge: W03SparkAccentHandle | null = null;
+    if (typeof ctx.assets?.load === 'function' && isW03SparkAccentEnabled()) {
+      registerW03SparkGear();
+      void mountW03SparkAccent(ctx, signal, W03_SPARK_GEAR_ID).then((handle) => {
+        if (handle.mounted) sparkAccent = handle;
+      });
+      void mountW03SparkAccent(ctx, signal, W03_SPARK_GEAR_LARGE_ID, {
+        x: 21.1, y: 3.25, diameter: 2.0, speed: -0.14, name: 'w03-spark-gallery-gear-large',
+      }).then((handle) => {
+        if (handle.mounted) sparkAccentLarge = handle;
+      });
+    }
 
     // Iron support columns under every landing, into the clockwork abyss.
     const columnGeo = scope.track(new THREE.CylinderGeometry(0.7, 1.0, 30, 10));
@@ -364,6 +381,8 @@ export function createW03WorldFactory(onReady?: (handle: W03PreviewHandle) => vo
         time += dt;
         const r = reduced();
         machine.syncVisuals();
+        sparkAccent?.update(machine.t, r);
+        sparkAccentLarge?.update(machine.t, r);
         scenery.update(time, finaleProgress, r);
         crown.update(machine.t, time, released, primed, finaleProgress, r);
         for (const lamp of lamps) {

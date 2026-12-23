@@ -1,5 +1,7 @@
 import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
+import { applyCausticShimmer, LivingSignatureClock } from '../../../render/LivingSignature';
+import { isGraphicsSliceEnabled } from '../../../render/graphicsFlags';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addLightRig, addPlatform, addPocketVistaRing, addRail, gradientSkyDome, type PocketPreviewHandle } from '../kit/worldKit';
 import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
@@ -26,7 +28,12 @@ export function createL01WorldFactory(onReady?: (handle: L01PreviewHandle) => vo
   return (ctx: PocketWorldContext, signal: AbortSignal): PocketWorldInstance => {
     if (signal.aborted) throw new DOMException('L01 load aborted', 'AbortError');
     const { root, scope, collision, player } = ctx;
-    const stone = scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'L01_salt_weathered_stone'), color: 0x485760, roughness: 0.94, flatShading: true }));
+    const sigClock = new LivingSignatureClock();
+    const stone = applyCausticShimmer(
+      scope.track(new THREE.MeshStandardMaterial({ map: sparkFinish(scope, 'L01_salt_weathered_stone'), color: 0x485760, roughness: 0.94, flatShading: true })),
+      sigClock,
+      { color: 0x76e8f2, strength: 0.18, scale: 0.28, enabled: isGraphicsSliceEnabled('p6') },
+    );
     const pathMat = scope.track(new THREE.MeshStandardMaterial({ color: 0xc3bc9b, roughness: 0.7, emissive: 0x263047, emissiveIntensity: 0.3 }));
     const brass = scope.track(new THREE.MeshStandardMaterial({ color: 0xd6b269, metalness: 0.65, roughness: 0.4 }));
     const lightMat = scope.track(new THREE.MeshBasicMaterial({ color: 0xffe8a2, toneMapped: false }));
@@ -217,6 +224,7 @@ export function createL01WorldFactory(onReady?: (handle: L01PreviewHandle) => vo
       },
       variableUpdate(dt) {
         if (!ctx.reducedMotion()) seaTime.value = (seaTime.value + Math.max(0, Math.min(dt, 0.1))) % 4096;
+        sigClock.update(seaTime.value, ctx.reducedMotion());
         natureWildlife.update(dt, ctx.reducedMotion());
         beamPivot.rotation.y = -beamAngle;
         lens.scale.setScalar(1 + panoramaProgress * 0.25);

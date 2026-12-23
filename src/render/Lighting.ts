@@ -78,20 +78,20 @@ export class Lighting {
     // Three real exterior lights are justified: one holds the entrance under
     // the canopy and two wash the facade. Searchlight cones elsewhere are
     // emissive geometry, not additional scene lights.
-    const arrival = new THREE.PointLight(0xb9e4ff, 300, 90, 2);
+    const arrival = new THREE.PointLight(0xffdfad, 360, 96, 2);
     arrival.position.set(0, 10, 132);
     this.group.add(arrival);
     this.managed.push(arrival);
 
     for (const x of [-20, 20]) {
-      const flood = new THREE.PointLight(0x6fcaff, 250, 68, 2);
+      const flood = new THREE.PointLight(0xffcf8f, 320, 76, 2);
       flood.name = 'night-exterior-floodlight';
       flood.position.set(x, 7, 117);
       this.group.add(flood);
       this.managed.push(flood);
     }
 
-    const oculus = new THREE.PointLight(0xfff7e8, 260, 90, 2);
+    const oculus = new THREE.PointLight(0xfff7e8, 340, 96, 2);
     oculus.position.set(0, DOME_APEX_Y - 3, 0);
     this.group.add(oculus);
     this.managed.push(oculus);
@@ -103,7 +103,7 @@ export class Lighting {
         const along = w.hallFrom + ((i + 0.5) / count) * (w.hallTo - w.hallFrom);
         const p = place(d, along, 0, w.floorY + w.hallHeight - 1.6);
         const strong = i % 2 === 0;
-        const lamp = new THREE.PointLight(0xffe6bd, strong ? 130 : 70, strong ? 46 : 34, 2);
+        const lamp = new THREE.PointLight(0xffe6bd, strong ? 165 : 95, strong ? 46 : 34, 2);
         lamp.position.set(p[0], p[1], p[2]);
         this.group.add(lamp);
         this.managed.push(lamp);

@@ -1,4 +1,9 @@
 import * as THREE from 'three';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { landscapeDetail } from './LandscapeShading';
 import {
   attributeCompiles,
@@ -8,7 +13,7 @@ import {
   programsCreatedSince,
   type CompiledProgram,
 } from './compileAttribution';
-import { bakeEnvironment, type EnvironmentKind } from './MuseumEnvironments';
+import { bakeEnvironment, hasHdriEnvironment, loadHdriEnvironment, type EnvironmentKind } from './MuseumEnvironments';
 import { QUALITY, type QualitySettings, type QualityTier } from './QualityTiers';
 import { SustainedFrameWait } from '../util/yieldToEventLoop';
 
@@ -33,7 +38,13 @@ export class RendererHost {
   private environmentWarmupStarted = false;
   private environmentWarmupPromise: Promise<void> | null = null;
   private readonly environmentTargets = new Map<EnvironmentKind, THREE.WebGLRenderTarget>();
+  private readonly hdriUpgraded = new Set<EnvironmentKind>();
+  private readonly hdriInFlight = new Set<EnvironmentKind>();
   private environmentKind: EnvironmentKind = 'night';
+  private composer: EffectComposer | null = null;
+  private bloomPass: UnrealBloomPass | null = null;
+  private gradePass: ShaderPass | null = null;
+  private composerTarget: THREE.WebGLRenderTarget | null = null;
   readonly warmTelemetry = {
     objects: 0, textures: 0, lastTextureInitCpuMs: 0, lastCompileWallMs: 0,
     /** Whole-world warm-ups: shader variants compiled one at a time, then geometry uploaded in batches. */
@@ -78,6 +89,7 @@ export class RendererHost {
     this.environmentWarmupPromise = null;
     this.applyShadowSettings();
     this.resize();
+    this.setupPostProcessing();
     void this.warmEnvironment();
   };
 
@@ -128,6 +140,7 @@ export class RendererHost {
     canvas.addEventListener('webglcontextrestored', this.onContextRestored);
     window.addEventListener('resize', this.onResize);
     this.resize();
+    this.setupPostProcessing();
   }
 
   get quality(): QualitySettings {
@@ -144,6 +157,7 @@ export class RendererHost {
     this.resolutionScale = 1;
     this.applyShadowSettings();
     this.resize();
+    this.setupPostProcessing();
   }
 
   /** Pixel budget can change without changing simulation, geometry or assets. */
@@ -225,7 +239,33 @@ export class RendererHost {
       target = bakeEnvironment(this.renderer, kind);
       this.environmentTargets.set(kind, target);
     }
+    this.maybeUpgradeHdri(kind);
     return target;
+  }
+
+  private maybeUpgradeHdri(kind: EnvironmentKind): void {
+    if (this.disposed || this.contextLost) return;
+    if (!hasHdriEnvironment(kind) || this.hdriUpgraded.has(kind) || this.hdriInFlight.has(kind)) return;
+    if (typeof window === 'undefined' || typeof fetch === 'undefined') return;
+    this.hdriInFlight.add(kind);
+    void loadHdriEnvironment(this.renderer, kind).then(
+      (hdriTarget) => {
+        this.hdriInFlight.delete(kind);
+        if (!hdriTarget) return;
+        if (this.disposed || this.contextLost) {
+          hdriTarget.dispose();
+          return;
+        }
+        const previous = this.environmentTargets.get(kind);
+        this.environmentTargets.set(kind, hdriTarget);
+        this.hdriUpgraded.add(kind);
+        previous?.dispose();
+        if (this.environmentKind === kind) this.applyEnvironment();
+      },
+      () => {
+        this.hdriInFlight.delete(kind);
+      },
+    );
   }
 
   private applyEnvironment(): void {
@@ -238,6 +278,8 @@ export class RendererHost {
   private releaseEnvironments(): void {
     for (const target of this.environmentTargets.values()) target.dispose();
     this.environmentTargets.clear();
+    this.hdriUpgraded.clear();
+    this.hdriInFlight.clear();
   }
 
   private async precompileWithEnvironment(environment: THREE.Texture): Promise<void> {
@@ -517,6 +559,64 @@ export class RendererHost {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    if (this.composer) {
+      this.composer.setPixelRatio(dpr);
+      this.composer.setSize(w, h);
+      this.bloomPass?.resolution.set(w, h);
+    }
+  }
+
+  private isBloomEnabled(): boolean {
+    if (this.settings.tier !== 'medium' && this.settings.tier !== 'high') return false;
+    const search = typeof window !== 'undefined' ? (window.location?.search ?? '') : '';
+    if (search && new URLSearchParams(search).get('bloom') === '0') return false;
+    return true;
+  }
+
+  private disposePostProcessing(): void {
+    this.bloomPass?.dispose();
+    this.gradePass?.dispose();
+    this.composer?.dispose();
+    this.composerTarget?.dispose();
+    this.bloomPass = null;
+    this.gradePass = null;
+    this.composer = null;
+    this.composerTarget = null;
+  }
+
+  private setupPostProcessing(): void {
+    this.disposePostProcessing();
+    if (this.disposed || !this.isBloomEnabled()) return;
+    try {
+      const w = Math.max(1, this.lastResizeW || window.innerWidth || this.canvas.clientWidth || 1);
+      const h = Math.max(1, this.lastResizeH || window.innerHeight || this.canvas.clientHeight || 1);
+      const dpr = this.effectivePixelRatio;
+      const target = new THREE.WebGLRenderTarget(Math.max(1, Math.round(w * dpr)), Math.max(1, Math.round(h * dpr)), {
+        type: THREE.HalfFloatType,
+      });
+      const composer = new EffectComposer(this.renderer, target);
+      composer.setPixelRatio(dpr);
+      composer.setSize(w, h);
+      const renderPass = new RenderPass(this.scene, this.camera);
+      const bloomPass = new UnrealBloomPass(
+        new THREE.Vector2(w, h),
+        this.settings.tier === 'high' ? 0.30 : 0.24,
+        0.65,
+        0.92,
+      );
+      const gradePass = new ShaderPass(CINEMATIC_GRADE_SHADER);
+      const outputPass = new OutputPass();
+      composer.addPass(renderPass);
+      composer.addPass(bloomPass);
+      composer.addPass(gradePass);
+      composer.addPass(outputPass);
+      this.composerTarget = target;
+      this.bloomPass = bloomPass;
+      this.gradePass = gradePass;
+      this.composer = composer;
+    } catch {
+      this.disposePostProcessing();
+    }
   }
 
   /** Resolves after the next frame the single app loop draws (the only frame loop). */
@@ -573,7 +673,8 @@ export class RendererHost {
     if (this.uploadQueue.length) this.uploadBatch();
     const programsBefore = this.renderer.info.programs?.length ?? 0;
     const highestBefore = highestProgramId((this.renderer.info.programs ?? []) as unknown as CompiledProgram[]);
-    this.renderer.render(this.scene, this.camera);
+    if (this.composer) this.composer.render();
+    else this.renderer.render(this.scene, this.camera);
     // A program created inside the visible frame is a stall the visitor sees.
     const compiled = (this.renderer.info.programs?.length ?? 0) - programsBefore;
     if (compiled > 0) {
@@ -608,19 +709,51 @@ export class RendererHost {
     this.canvas.removeEventListener('webglcontextlost', this.onContextLost);
     this.canvas.removeEventListener('webglcontextrestored', this.onContextRestored);
     this.scene.environment = null;
+    this.disposePostProcessing();
     this.releaseEnvironments();
     this.renderer.dispose();
   }
 }
 
+const CINEMATIC_GRADE_SHADER = {
+  uniforms: {
+    tDiffuse: { value: null },
+  },
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    uniform sampler2D tDiffuse;
+    varying vec2 vUv;
+    void main() {
+      vec4 tex = texture2D(tDiffuse, vUv);
+      vec3 c = max(tex.rgb, vec3(0.0));
+      // Subtle linear contrast + cool-shadow / warm-highlight filmic split.
+      float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      float shadowW = 1.0 - smoothstep(0.0, 0.35, luma);
+      float highW = smoothstep(0.35, 1.2, luma);
+      c *= mix(vec3(1.0), vec3(0.95, 0.99, 1.07), shadowW * 0.45);
+      c *= mix(vec3(1.0), vec3(1.04, 1.01, 0.96), highW * 0.4);
+      // Gentle vignette that frames the architecture without darkening edges.
+      vec2 d = vUv - 0.5;
+      float vig = 1.0 - dot(d, d) * 0.28;
+      gl_FragColor = vec4(c * vig, tex.a);
+    }
+  `,
+};
+
 const ENVIRONMENT_INTENSITY: Readonly<Record<EnvironmentKind, number>> = {
-  gallery: 0.58,
-  night: 0.72,
-  ocean: 0.72,
-  brass: 0.68,
-  neon: 0.78,
-  conservatory: 0.66,
-  alpine: 0.74,
+  gallery: 1.15,
+  night: 1.1,
+  ocean: 1.15,
+  brass: 1.25,
+  neon: 1.2,
+  conservatory: 1.1,
+  alpine: 1.15,
 };
 
 const UPLOAD_BYTES_PER_FRAME = 400_000;

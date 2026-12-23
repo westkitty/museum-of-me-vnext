@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { ResourceScope } from '../assets/ResourceScope';
 import { radialFloorMask } from '../world/RadialFloorMask';
+import { isGraphicsSliceEnabled } from './graphicsFlags';
 
 /**
  * Light you can see without paying for a light: soft-edged beams, lamp halos
@@ -10,6 +11,7 @@ import { radialFloorMask } from '../world/RadialFloorMask';
 
 /** Fades a cone/cylinder beam at its silhouette and along its length (uv.y). */
 export function softenBeam(material: THREE.MeshBasicMaterial, gain = 2.4, source: 'bottom' | 'top' = 'bottom'): THREE.MeshBasicMaterial {
+  const nearFade = isGraphicsSliceEnabled('p4') ? 'smoothstep(0.6, 3.8, length(vBeamView))' : 'smoothstep(0.4, 3.5, length(vBeamView))';
   material.customProgramCacheKey = () => `museum-soft-beam-1:${source}`;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.beamGain = { value: gain };
@@ -24,7 +26,8 @@ export function softenBeam(material: THREE.MeshBasicMaterial, gain = 2.4, source
       .replace('#include <opaque_fragment>', `
         float beamFacing = abs(dot(normalize(vBeamNormal), normalize(vBeamView)));
         float beamAlong = ${source === 'bottom' ? 'vBeamAlong' : '1.0 - vBeamAlong'};
-        diffuseColor.a *= beamGain * pow(beamFacing, 1.8) * pow(1.0 - clamp(beamAlong, 0.0, 1.0), 1.35) * smoothstep(0.4, 3.5, length(vBeamView));
+        float baseFade = smoothstep(0.0, 0.14, beamAlong);
+        diffuseColor.a *= beamGain * pow(beamFacing, 3.0) * baseFade * pow(1.0 - clamp(beamAlong, 0.0, 1.0), 2.1) * ${nearFade};
         #include <opaque_fragment>`);
   };
   return material;

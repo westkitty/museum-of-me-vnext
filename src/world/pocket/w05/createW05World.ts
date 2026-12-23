@@ -1,5 +1,7 @@
 import { sparkFinish } from '../../SparkFinish';
 import * as THREE from 'three';
+import { applyFoliageSway, LivingSignatureClock } from '../../../render/LivingSignature';
+import { isGraphicsSliceEnabled } from '../../../render/graphicsFlags';
 import type { PocketWorldContext, PocketWorldFactory, PocketWorldInstance } from '../types';
 import { addPlatform, addPocketVistaRing, addRail, addRamp, inRect, orientedWall, paintVertices, type PocketPreviewHandle, type Rect } from '../kit/worldKit';
 import { NaturePocketWildlife } from '../kit/NaturePocketWildlife';
@@ -244,7 +246,12 @@ export function createW05WorldFactory(onReady?: (handle: W05PreviewHandle) => vo
     // ---- Fern Hall decor, the cistern, the deck call lever (Act II).
     const frondGeo = scope.track(new THREE.ConeGeometry(0.25, 2.4, 5));
     frondGeo.translate(0, 1.2, 0);
-    const fernMat = scope.track(new THREE.MeshStandardMaterial({ color: 0x3c7f3a, roughness: 0.8 }));
+    const sigClock = new LivingSignatureClock();
+    const fernMat = applyFoliageSway(
+      scope.track(new THREE.MeshStandardMaterial({ color: 0x3c7f3a, roughness: 0.8 })),
+      sigClock,
+      { amplitude: 0.06, baseY: 0, enabled: isGraphicsSliceEnabled('p6') },
+    );
     const fernSpots: [number, number, number][] = [[-8.6, -2, 0], [-8.6, -7, 0], [-8.6, -12, 0], [8.6, -1.6, 0], [8.6, -12.6, 0], [-8.6, -32, 6], [8.6, -32, 6], [-8.6, -24, 6], [8.6, -24, 6]];
     const fronds = new THREE.InstancedMesh(frondGeo, fernMat, fernSpots.length * 9);
     const e = new THREE.Euler();
@@ -627,6 +634,7 @@ export function createW05WorldFactory(onReady?: (handle: W05PreviewHandle) => vo
       variableUpdate(dt) {
         time += dt;
         const r = reduced();
+        sigClock.update(time, r);
         const b = finaleProgress;
         const eb = b * b * (3 - 2 * b);
         pond.syncVisuals();

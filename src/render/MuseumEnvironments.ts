@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+import { isGraphicsSliceEnabled } from './graphicsFlags';
 
 /**
  * The two light rooms every reflective surface in the museum sees: a lit
@@ -75,6 +77,9 @@ function oceanScene(): THREE.Scene {
   panel(scene, 0x7ce8f5, 5.5, [14, 0.4, 14], [0, 22, 0]);
   for (const [x, z] of [[-18, -12], [18, 12]] as const) panel(scene, 0x4bc8c0, 2.4, [4, 2, 4], [x, 4, z]);
   panel(scene, 0xffd28a, 1.8, [6, 1.2, 1.2], [0, 3, -24]);
+  if (isGraphicsSliceEnabled('p4')) {
+    panel(scene, 0x9ef8ff, 2.1, [10, 0.6, 0.6], [0, -6, 18]);
+  }
   return scene;
 }
 
@@ -86,6 +91,9 @@ function brassScene(): THREE.Scene {
   for (const x of [-6, 0, 6]) panel(scene, 0xffd28e, x === 0 ? 11 : 6.5, [1.2, 0.3, 14], [x, 12, 0]);
   panel(scene, 0x8cb8e8, 2.8, [0.4, 4, 8], [-15, 6, 0]);
   panel(scene, 0xffa654, 3.2, [0.4, 2.4, 8], [15, 5, 0]);
+  if (isGraphicsSliceEnabled('p4')) {
+    panel(scene, 0xffe4ad, 2.4, [12, 0.6, 0.4], [0, 2.2, 16]);
+  }
   return scene;
 }
 
@@ -108,6 +116,9 @@ function conservatoryScene(): THREE.Scene {
   panel(scene, 0xe8fff0, 7.5, [12, 0.3, 12], [0, 14, 0]);
   panel(scene, 0x62d99b, 2.6, [18, 2, 0.4], [0, 4, -18]);
   panel(scene, 0xffe6a8, 2.2, [0.4, 3, 12], [16, 6, 0]);
+  if (isGraphicsSliceEnabled('p4')) {
+    panel(scene, 0x9ef0c8, 1.8, [14, 0.5, 0.5], [0, 2.5, 17]);
+  }
   return scene;
 }
 
@@ -119,6 +130,9 @@ function alpineScene(): THREE.Scene {
   panel(scene, 0xffffff, 9.5, [8, 0.4, 8], [-6, 20, -6]);
   panel(scene, 0xffcfa0, 3.8, [16, 2.2, 0.6], [12, 4, -26]);
   panel(scene, 0x7cb8e8, 2.4, [16, 2, 0.6], [-14, 5, 24]);
+  if (isGraphicsSliceEnabled('p4')) {
+    panel(scene, 0xd8ecff, 2.2, [12, 0.6, 0.6], [0, 3.2, 24]);
+  }
   return scene;
 }
 
@@ -129,6 +143,35 @@ function disposeScene(scene: THREE.Scene): void {
     mesh.geometry.dispose();
     (mesh.material as THREE.Material).dispose();
   });
+}
+
+const HDRI_URLS: Partial<Record<EnvironmentKind, string>> = {
+  night: new URL('../assets/cc0/env-night.hdr', import.meta.url).href,
+  gallery: new URL('../assets/cc0/env-gallery.hdr', import.meta.url).href,
+  ocean: new URL('../assets/cc0/env-ocean.hdr', import.meta.url).href,
+};
+
+export function hasHdriEnvironment(kind: EnvironmentKind): boolean {
+  return Boolean(HDRI_URLS[kind]);
+}
+
+/** Loads a real unclipped CC0 HDRI and bakes it into a PMREM target. */
+export async function loadHdriEnvironment(
+  renderer: THREE.WebGLRenderer,
+  kind: EnvironmentKind,
+): Promise<THREE.WebGLRenderTarget | null> {
+  const url = HDRI_URLS[kind];
+  if (!url || typeof fetch === 'undefined') return null;
+  const loader = new RGBELoader();
+  const hdr = await loader.loadAsync(url);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  try {
+    pmrem.compileEquirectangularShader();
+    return pmrem.fromEquirectangular(hdr);
+  } finally {
+    hdr.dispose();
+    pmrem.dispose();
+  }
 }
 
 /** Bakes one environment; the caller owns the returned target. */

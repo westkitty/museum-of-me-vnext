@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { WING_BY_ID, faceDirection, ATRIUM_HEIGHT, LEVEL_1_Y, SANCTUARY_FLOOR_Y, type ZoneId } from '../world/layout';
 import type { WingId } from '../content/types';
+import { isGraphicsSliceEnabled } from './graphicsFlags';
 
 /**
  * Museum-wide architectural shading, written into the existing PBR materials.
@@ -31,17 +32,17 @@ interface FinishStyle {
 const PLAIN: FinishStyle = { panel: [2.4, 1.2], stagger: 1, joint: 0.008, flute: 0, slab: 2, polish: 0.62, cove: 0.1 };
 
 const STYLES: Partial<Record<FinishZone, FinishStyle>> = {
-  rotunda: { panel: [2.6, 1.3], stagger: 1, joint: 0.007, flute: 0, slab: 2, polish: 0.5, cove: 0.05, radial: true },
-  balcony: { panel: [2.6, 1.3], stagger: 1, joint: 0.007, flute: 0, slab: 1.6, polish: 0.55, cove: 0.06 },
-  north: { panel: [1.5, 4.6], stagger: 0, joint: 0.012, flute: 0, slab: 3, polish: 0.4, cove: 0.34 },
-  east: { panel: [2.25, 2.25], stagger: 0, joint: 0.012, flute: 0, slab: 2.25, polish: 0.46, cove: 0.2 },
-  south: { panel: [3.6, 1.5], stagger: 1, joint: 0.01, flute: 0, slab: 2.4, polish: 0.58, cove: 0.15 },
-  west: { panel: [1.8, 3.1], stagger: 0, joint: 0.014, flute: 0, slab: 1.8, polish: 0.54, cove: 0.17 },
-  media: { panel: [2.4, 2.7], stagger: 0, joint: 0.01, flute: 1, slab: 1.8, polish: 0.56, cove: 0.17 },
-  infra: { panel: [1.2, 2.4], stagger: 0, joint: 0.012, flute: 0, slab: 1.2, polish: 0.56, cove: 0.16 },
-  sanctuary: { panel: [2.2, 1.1], stagger: 1, joint: 0.008, flute: 0, slab: 1.6, polish: 0.7, cove: 0.16 },
+  rotunda: { panel: [2.6, 1.3], stagger: 1, joint: 0.007, flute: 0, slab: 2, polish: 0.38, cove: 0.11, radial: true },
+  balcony: { panel: [2.6, 1.3], stagger: 1, joint: 0.007, flute: 0, slab: 1.6, polish: 0.42, cove: 0.12 },
+  north: { panel: [1.5, 4.6], stagger: 0, joint: 0.012, flute: 0, slab: 3, polish: 0.32, cove: 0.56 },
+  east: { panel: [2.25, 2.25], stagger: 0, joint: 0.012, flute: 0, slab: 2.25, polish: 0.36, cove: 0.34 },
+  south: { panel: [3.6, 1.5], stagger: 1, joint: 0.01, flute: 0, slab: 2.4, polish: 0.44, cove: 0.26 },
+  west: { panel: [1.8, 3.1], stagger: 0, joint: 0.014, flute: 0, slab: 1.8, polish: 0.4, cove: 0.28 },
+  media: { panel: [2.4, 2.7], stagger: 0, joint: 0.01, flute: 1, slab: 1.8, polish: 0.42, cove: 0.28 },
+  infra: { panel: [1.2, 2.4], stagger: 0, joint: 0.012, flute: 0, slab: 1.2, polish: 0.42, cove: 0.28 },
+  sanctuary: { panel: [2.2, 1.1], stagger: 1, joint: 0.008, flute: 0, slab: 1.6, polish: 0.54, cove: 0.26 },
   // The atrium waits in the dark: no cove light of its own before it is lit.
-  atrium: { panel: [3.4, 1.7], stagger: 1, joint: 0.012, flute: 0, slab: 3.4, polish: 0.55, cove: 0 },
+  atrium: { panel: [3.4, 1.7], stagger: 1, joint: 0.012, flute: 0, slab: 3.4, polish: 0.45, cove: 0 },
 };
 
 export type FinishZone = ZoneId | 'shell' | 'atrium';
@@ -77,6 +78,7 @@ export function finishUniforms(zone: FinishZone, accent: THREE.Color, kind: Fini
     finLook: { value: new THREE.Vector4(kind === 'inlay' ? 1 : style.flute, style.slab, style.polish, style.cove) },
     finAccent: { value: accent.clone() },
     finMode: { value: new THREE.Vector2(kind === 'runner' ? 1 : kind === 'inlay' ? 2 : 0, style.radial ? 1 : 0) },
+    finP2: { value: isGraphicsSliceEnabled('p2') ? 1 : 0 },
   };
 }
 
@@ -110,6 +112,7 @@ uniform vec4 finPanel;
 uniform vec4 finLook;
 uniform vec3 finAccent;
 uniform vec2 finMode;
+uniform float finP2;
 
 float finHash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -157,9 +160,10 @@ Finish finishSurface() {
     vec3 t = normalize(vec3(n.z, 0.0, -n.x));
     float u = dot(vFinPos, t);
     vec2 uv = vec2(u, height);
-    f.tint *= texture2D(map, uv * 0.19).g;
-    float grain = texture2D(map, uv * 0.061 + 0.37).g;
-    f.tint *= mix(0.94, 1.05, smoothstep(0.86, 1.0, grain));
+    vec3 texSample = texture2D(map, uv * 0.26).rgb;
+    f.tint *= mix(vec3(dot(texSample, vec3(0.333))), texSample, 0.65);
+    float grain = texture2D(map, uv * 0.07 + 0.37).g;
+    f.tint *= mix(0.9, 1.08, smoothstep(0.82, 1.0, grain));
     vec2 px = fwidth(uv);
     float course = floor(height / finPanel.y);
     float du = finEdge(u + finPanel.z * 0.5 * finPanel.x * mod(course, 2.0), finPanel.x);
@@ -169,6 +173,13 @@ Finish finishSurface() {
     float joint = max(finLine(du, finPanel.w, px.x), finLine(dv, finPanel.w, px.y));
     f.tint *= (0.965 + 0.07 * tone) * (1.0 - 0.42 * joint);
     f.rough = mix(0.82, 1.06, tone);
+    #ifdef USE_ROUGHNESSMAP
+      f.rough *= mix(0.55, 1.45, texture2D(roughnessMap, uv * 0.26).g);
+    #endif
+    #ifdef USE_NORMALMAP
+      vec3 wallN = texture2D(normalMap, uv * 0.26).xyz * 2.0 - 1.0;
+      f.bump += (t * wallN.x + vec3(0.0, 1.0, 0.0) * wallN.y) * normalScale.x * 0.65;
+    #endif
     float bu = finBevel(du, 0.045, px.x);
     float bv = finBevel(dv, 0.045, px.y);
     f.bump += t * bu * 0.34 + vec3(0.0, 1.0, 0.0) * bv * 0.34;
@@ -181,6 +192,9 @@ Finish finishSurface() {
     // Dado: a shade deeper below hand height, closed by one fine reveal.
     float dado = 1.0 - smoothstep(1.06, 1.1, height);
     f.tint *= 1.0 - 0.1 * dado;
+    float basePatina = (1.0 - smoothstep(0.0, 0.85, height)) * finP2;
+    f.tint *= 1.0 - 0.06 * basePatina;
+    f.rough = clamp(f.rough + 0.08 * basePatina, 0.08, 1.0);
     float reveal = finLine(height - 1.12, 0.014, px.y);
     f.tint *= 1.0 - 0.5 * reveal;
     f.bump.y += finBevel(height - 1.12, 0.05, px.y) * 0.5;
@@ -217,9 +231,10 @@ Finish finishSurface() {
       f.rough = 1.5;
       return f;
     }
-    f.tint *= texture2D(map, uv * 0.21).g;
-    float grain = texture2D(map, uv * 0.047 + 0.19).g;
-    f.tint *= mix(0.93, 1.05, smoothstep(0.86, 1.0, grain));
+    vec3 floorSample = texture2D(map, uv * 0.28).rgb;
+    f.tint *= mix(vec3(dot(floorSample, vec3(0.333))), floorSample, 0.65);
+    float grain = texture2D(map, uv * 0.055 + 0.19).g;
+    f.tint *= mix(0.9, 1.08, smoothstep(0.82, 1.0, grain));
     if (finMode.y > 0.5 && dot(vFinPos.xz, vFinPos.xz) < 250.0) {
       // Rotunda: radial slabs in three courses around the oculus.
       float r = length(vFinPos.xz);
@@ -233,8 +248,17 @@ Finish finishSurface() {
       float joint = max(finLine(arc, 0.008, pr), finLine(ringD, 0.008, pr)) * step(1.0, r);
       f.tint *= (0.93 + 0.085 * tone) * (1.0 - 0.4 * joint);
       float inlay = mod(ringIndex, 2.0) * step(0.5, fract(a * 0.5));
-      f.tint *= 1.0 - 0.07 * inlay;
+      f.tint *= 1.0 - (0.07 + 0.025 * finP2) * inlay;
       f.rough = finLook.z * mix(0.75, 1.15, tone);
+      #ifdef USE_ROUGHNESSMAP
+        f.rough *= mix(0.55, 1.45, texture2D(roughnessMap, uv * 0.28).g);
+      #endif
+      #ifdef USE_NORMALMAP
+        vec3 rotN = texture2D(normalMap, uv * 0.28).xyz * 2.0 - 1.0;
+        vec3 rotRight = vec3(-finAxis.y, 0.0, finAxis.x);
+        vec3 rotFwd = vec3(finAxis.x, 0.0, finAxis.y);
+        f.bump += (rotRight * rotN.x + rotFwd * rotN.y) * normalScale.x * 0.55;
+      #endif
       f.occlusion *= 1.0 - 0.3 * finOccluded(15.4 - max(max(abs(vFinPos.x), abs(vFinPos.z)), (abs(vFinPos.x) + abs(vFinPos.z)) * 0.70710678), 0.9);
       f.occlusion *= 1.0 - 0.36 * finOccluded(r - 4.1, 0.35) * step(4.0, r);
       return f;
@@ -246,6 +270,15 @@ Finish finishSurface() {
     float joint = max(finLine(du, 0.007, px.x), finLine(dv, 0.007, px.y));
     f.tint *= (0.93 + 0.12 * tone) * (1.0 - 0.45 * joint);
     f.rough = finLook.z * mix(0.72, 1.2, tone) + 0.25 * joint;
+    #ifdef USE_ROUGHNESSMAP
+      f.rough *= mix(0.55, 1.45, texture2D(roughnessMap, uv * 0.28).g);
+    #endif
+    #ifdef USE_NORMALMAP
+      vec3 floorN = texture2D(normalMap, uv * 0.28).xyz * 2.0 - 1.0;
+      vec3 flRight = vec3(-finAxis.y, 0.0, finAxis.x);
+      vec3 flFwd = vec3(finAxis.x, 0.0, finAxis.y);
+      f.bump += (flRight * floorN.x + flFwd * floorN.y) * normalScale.x * 0.6;
+    #endif
     if (inWing) {
       float wall = finHall.z - lateral;
       if (inBay) {
@@ -302,12 +335,14 @@ export function applyArchitecturalFinish(
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${VERTEX_PARS}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n${VERTEX_MAIN}`);
+    const parsAnchor = shader.fragmentShader.includes('#include <clipping_planes_pars_fragment>')
+      ? '#include <clipping_planes_pars_fragment>'
+      : '#include <map_pars_fragment>';
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>\n${FRAGMENT_PARS}`)
+      .replace(parsAnchor, `${parsAnchor}\n${FRAGMENT_PARS}`)
       .replace('#include <map_fragment>', 'Finish fin = finishSurface();\ndiffuseColor.rgb *= fin.tint;')
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(roughness * fin.rough, 0.08, 1.0);')
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-normal = normalize(normal + (viewMatrix * vec4(fin.bump, 0.0)).xyz);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(roughness * fin.rough, 0.06, 1.0);')
+      .replace('#include <normal_fragment_maps>', `normal = normalize(normal + (viewMatrix * vec4(fin.bump, 0.0)).xyz);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 totalEmissiveRadiance += fin.glow * (0.25 + diffuseColor.rgb);`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
